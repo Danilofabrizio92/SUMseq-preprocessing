@@ -1,0 +1,27 @@
+#######################
+# CONFIGURATION FILE  #
+#######################
+
+##################
+# SECTION input #
+##################
+general:
+  root: '/scratch/pefstath/BM_Atlas/'
+
+  # table with first column sampleID and second column sample barcode in format where CB+UMI are denoted by N, followed by the pre-index
+  # e.g. NNNNNNNNNNNNNNNNNNNNNNNNCCGTAAATTAC
+  barcodes: '/scratch/pefstath/BM_Atlas/fastq_dir/230708_VH00558_369_AAAWL7GHV/sampleSheet.txt'
+
+  # reference genome
+  refGenome: '/scratch/pefstath/BM_Atlas/reference/STAR_index/'
+
+  demuxdir: 'demultiplex_dir/230708_VH00558_369_AAAWL7GHV/'
+
+##################
+# SECTION output #
+##################
+
+output:
+
+  # STRING. Absolute path to the output directory. Will be created if not yet present.
+  outdir: 'STARsolo/230708_VH00558_369_AAAWL7GHV'
