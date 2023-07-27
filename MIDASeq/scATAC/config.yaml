@@ -1,0 +1,30 @@
+#######################
+# CONFIGURATION FILE  #
+#######################
+
+###################
+# SECTION general #
+###################
+general:
+
+  # Sample file; same as the one used for demultiplex.sh
+  sampleFile: "/scratch/pefstath/BM_Atlas/scripts/ATAC/sampleSheet.txt"
+
+  # cell barcode whitelist
+  whitelist: "/scratch/pefstath/BM_Atlas/737K-cratac-v1.revComp.txt"
+
+  # genome
+  referenceGenome: '/scratch/pefstath/BM_Atlas/reference/hg38.fa'
+  # chromap index
+  chromapIndex: "/scratch/pefstath/BM_Atlas/reference/ATAC/index"
+
+  # conda env with chromap and fastp
+  condaEnv: "/home/pefstath/.conda/envs/"
+
+##################
+# SECTION output #
+##################
+output:
+
+  # STRING. Absolute path to the output directory. Will be created if not yet present.
+  outdir: "/scratch/pefstath/BM_Atlas/ATAC/230711_VH00558_371_AAAWKYHHV/"
