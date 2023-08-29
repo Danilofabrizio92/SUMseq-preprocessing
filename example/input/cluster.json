@@ -1,0 +1,40 @@
+
+{
+  "__default__": {
+    "queueSLURM": "htc",
+    "group": "zaugg",
+    "nCPUs": "{threads}",
+    "memory": 10000,
+    "maxTime": "04:00:00",
+    "qos": "normal",
+    "name": "{rule}.{wildcards}",
+    "output": "/g/scb2/zaugg/carnold/Projects/RNA-Seq/example/stable/output/LOGS_AND_BENCHMARKS/{rule}.{wildcards}.out",
+    "error": "/g/scb2/zaugg/carnold/Projects/RNA-Seq/example/stable/output/LOGS_AND_BENCHMARKS/{rule}.{wildcards}.err",
+    "resources": ""
+  },
+  "fastqc_BT": {
+    "memory": 5000,
+    "maxTime": "2:00:00"
+  },
+  "trim_cutadapt": {
+    "memory": 20000,
+    "maxTime": "2:00:00"
+  },
+  "fastqc_AT": {
+    "memory": 5000,
+    "maxTime": "2:00:00"
+  },
+  "alignSTAR": {
+    "memory": 40000,
+    "maxTime": "10:00:00",
+    "resources": "--tmp=100G --gres=tmp:107374182400"
+  },
+  "duplicate_removal": {
+    "memory": 20000,
+    "maxTime": "10:00:00"
+  },
+  "geneCounts_featureCounts": {
+    "memory": 10000,
+    "maxTime": "5:00:00"
+  }
+}

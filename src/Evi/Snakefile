@@ -1,0 +1,203 @@
+
+
+# CA: Dont put this here hard-coded, but for a final version, put it as part of the command line argument --config
+configfile: "config.yaml"
+
+
+#Importing necessary modules and setting directory and input variables from the config file
+rootDir = config["output"]["outdirRNA"] ## Setting the output directory path
+samples = config["general"]["sampleFile"] ## Setting the path of the file containing the sample information
+refGenome = config["general"]["refGenome"]
+types = config["STARsolo"]["types"]
+cbFilter = config["STARsolo"]["cbFilter"]
+BCstart = config["STARsolo"]["BCstart"]
+BClen = config["STARsolo"]["BClen"]
+UMIstart = config["STARsolo"]["UMIstart"]
+UMIlen = config["STARsolo"]["UMIlen"]
+filters = config["STARsolo"]["filters"]
+features = config["STARsolo"]["features"]
+UMIfiltering = config["STARsolo"]["UMIfiltering"]
+dedup =  config["STARsolo"]["dedup"]
+
+# CA: Put this first maybe, code above may already need this.
+import pandas ## Importing the pandas module for data manipulation
+import numpy ## Importing the numpy module for numerical computing
+
+# CA: Also add a minimum snakemake version, like so:
+from snakemake.utils import min_version
+# Enforce a minimum Snakemake version because of various features that may not be available in older versions, adjust accordingly
+min_version("7.0.0")
+
+
+
+# CA: You can also add author and license information
+__author__  = "Evi The Upcoming Snakemake Queen"
+__license__ = "Malaka"
+
+BC = pandas.read_table(samples, header=None)
+BC["sample_barcode"] = BC[0]+"_"+BC[1]
+sampleNames = numpy.unique(BC.loc[:,"sample_barcode"])
+print(sampleNames)
+
+
+# CA: You can consider adding these handlers and replace your print statement from above:
+onsuccess:
+    print("\n\n###############################\n# Workflow finished, no error #\n###############################\n\n")
+
+onerror:
+    print("\n\n#####################\n# An error occurred #\n#####################\n\n")
+
+onstart:
+    print("Reading samples and metadata....\n")
+    print ("Running workflow for the following samples:\n " + ' \n '.join(map(str, sampleNames)))
+
+
+
+# CA: Define localrules (rules that are always executed locally, never on cluster because they are trivial and run fast)
+localrules: all
+
+rule all:
+    input:
+        expand(rootDir + '{samples}/R1.{sample}.html', samples = sampleNames), # CA: I made a small edit here to make it more verbose that we collect all sanmples here, not jsut one
+        expand(rootDir + '{samples}/Aligned.sortedByCoord.out.bam', samples = sampleNames)
+
+# CA: The name of this rule could be a bit more verbose. Join what?
+rule join:
+    input:
+        bc_fastq = "cell_barcode.fastq.gz",
+        umi_fastq = "UMI_scifiIndex.fastq.gz",
+        flowcell_id = "flowcell_id.txt"
+    # CA: Add threads and make it explivcit even if only one thread is used. Also add message
+    output:
+        out_fastq = "out.fastq.gz"
+        # CA: when using awk and single-quotes etc, the syntax can become tricky. If you get errors, check my pipelines for guidance on how to do it
+        # CA: Why you connect the command with | _ Should be &&
+    shell:
+        """
+        join <(zcat {input.bc_fastq} | nl) <(zcat {input.umi_fastq} | nl) |
+        awk -F ' ' '{{if ($2 ~ /^@{input.flowcell_id}/ ) {{print $4" "$5;}} else {{print $2$3;}}}}' |
+        gzip > {output.out_fastq}
+        """
+
+rule demultiplex_reads:
+    input:
+        out_fastq = "out.fastq.gz", # CA: I would replace this with rules.join.output.out_fastq so you dont have to type filenames again, and the dependency becomes more clear. Same for all other rules below
+        R1 = "R1.txt",
+    # CA: This wont work I think, as outDir will be a vector of directories, is this really how demultiplex needs it?
+    # CA: Add threads and make it explivcit even if only one thread is used. Also add message
+    params:
+        outDir = expand(rootDir + '{sample}/demux', sample=sampleNames)
+    output:
+        R1 = expand(rootDir + '{sample}/demux/{sample}_1.txt.gz', sample =sampleNames),
+        R2 = expand(rootDir + '{sample}/demux/{sample}_2.txt.gz', sample =sampleNames)
+    # CA: You may want to add a real params section here to make some of the paramters that are hard-coded now in the shell command more flexible and expose them more.
+    # CA: Like so:
+    # params: clipBarcode = false and then put {params.clipBarcode} in the shell section
+    # CA: All tool executables if you really want to keep it like this should probably be also part of the config file, not hard-coded here
+    shell:
+        """
+        /home/marttine/je/je_2.0.RC/je demultiplex \
+            F1={input.R1} \
+            F2={input.out_fastq} \
+            BF={sampleNames} \
+            BPOS=READ_2 \
+            BM=READ_2 \
+            MM=2 \
+            CLIP_BARCODE=false \
+            KEEP_UNASSIGNED_READ=true \
+            FORCE=TRUE \
+            O={params.outDir}
+        """
+
+
+rule fastp:
+    input:
+    # CA: Pretty sure that the input here is wrongly specified. This rule should run ONCE PER SAMPLE right? So sample needs to be a wildcard, as in output.
+        R1 = expand(rootDir + '{sample}/demux/{sample}_1.txt.gz', sample =sampleNames), # CA: See above, refer to rule output
+        R2 = expand(rootDir + '{sample}/demux/{sample}_2.txt.gz', sample =sampleNames)
+    output:
+        html = rootDir + '{sample}/CBUMI.{sample}.html',
+        html2 = rootDir + '{sample}/R1.{sample}.html',
+        json = rootDir + '{sample}/CBUMI.{sample}.fastp.json',
+        json2 = rootDir + '{sample}/R1.{sample}.fastp.json'
+    message: "Running fastp for {wildcards.sample}"
+    threads: 4
+    shell: # CA: Connect commands by &&. I also think fastp can handle paired-end in one command line call and not two separate ones. Replace it.
+        """
+        /g/scb/zaugg/marttine/miniconda3/bin/fastp -i {input.R2} \
+        -w {threads} --verbose \
+        -h {output.html} \
+        -j {output.json} \
+        -R {wildcards.sample} \
+        --reads_to_process 100000000
+
+        /g/scb/zaugg/marttine/miniconda3/bin/fastp -i {input.R1} \
+        -w {threads} --verbose \
+        -h {output.html2} \
+        -j {output.json2} \
+        -R {wildcards.sample} \
+        --reads_to_process 10000000
+        """
+
+
+#Then I run STAR solo for mapping and gene-cell matrix generation.
+rule STARsolo:
+    input:
+    # CA: Also wrong here, see rule above. Should be a wildcard
+        R1 = expand(rootDir + '{sample}/demux/{sample}_1.txt.gz', sample = sampleNames),
+        R2 = expand(rootDir + '{sample}/demux/{sample}_2.txt.gz', sample = sampleNames)
+    output:
+        matrix = expand(rootDir + '{sample}/Aligned.sortedByCoord.out.bam', sample = sampleNames)
+        #matrix = rootDir + '{sample}/Aligned.sortedByCoord.out.bam'
+    #message: "Aligning {wildcards.sample}"
+    # CA: Put message back in :)
+    threads: 16
+    params:
+        genomeIndexDir = refGenome,
+        outdir = expand(rootDir + '{sample}/', sample=sampleNames),
+        R2tmp = expand(rootDir + '{sample}_2.filt.txt.gz', sample=sampleNames) # CA: Why this is here? Files belong to output. If a temp file, mark as temp().
+        #CA: Many hidden parameters here, I would make it explicit and add the others in params (see suggestion above). All variables you nrefer to in the shell should be defined here so it is imemdiately clear where they come from
+    shell:
+    # CA: Connect commands by &&. Are you sure you need the gzip step? Doesnt STAR have a way to automatically compress the feature file etc?
+    # CA: Dont oput absolute file names like /g/scb/zaugg/marttine/scifi-RNA-seq_processing/737K-cratac-v1.revComp.txt in here. Should be part of the config file.
+        """
+        /g/scb/zaugg/marttine/conda-envs/scifiSeq/bin/STAR \
+        --runThreadN {threads} \
+        --genomeDir {params.genomeIndexDir} \
+        --readFilesIn {input.R1} {input.R2} \
+        --soloCBwhitelist /g/scb/zaugg/marttine/scifi-RNA-seq_processing/737K-cratac-v1.revComp.txt \
+        --soloType {types} \
+        --soloCBmatchWLtype {cbFilter} \
+        --soloCBstart {BCstart} \
+        --soloCBlen {BClen} \
+        --soloUMIstart {UMIstart} \
+        --soloBarcodeReadLength 37 \
+        --soloUMIlen {UMIlen} \
+        --soloUMIfiltering {UMIfiltering} \
+        --soloUMIdedup {dedup} \
+        --soloCellFilter {filters} \
+        --soloFeatures {features} \
+        --outFilterScoreMin 30 \
+        --outFileNamePrefix {params.outdir} \
+        --readFilesCommand zcat \
+        --outSAMtype BAM SortedByCoordinate \
+        --clip3pAdapterSeq AAAAAAAA \
+        --soloMultiMappers EM \
+        --quantMode GeneCounts
+
+        find {params.outdir} -type f -name '*features*' | xargs gzip
+        find {params.outdir} -type f -name '*barcodes*' | xargs gzip
+        find {params.outdir} -type f -name '*matrix*' | xargs gzip
+        """
+
+# CA: add message and threads
+# CA: Using script is good and nice, but your R script is currently not adapted for it and wont work. Check my examples. YOu need to work with the snakemake object in R that becomes available in your workspace when using script to retrieve the input and output files etc.
+# CA: Consider using the tidyverse also in R, and think about how R will actually run. Currently, you dont specify neither a module nor a conda nor a singularity container for it
+rule parse:
+    input:
+        Log =  expand(rootDir + '{sample}/demux/Log.final.out', sample=sampleNames)
+    output:
+        out= 'starMetrics-table.txt',
+    #params:
+    script:
+        'parse.R'
