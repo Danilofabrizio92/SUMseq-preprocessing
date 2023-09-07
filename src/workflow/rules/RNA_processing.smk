@@ -28,23 +28,23 @@ rule all:
 # Step 1: bcl2fastq to generate fastq files
 rule bcl2fastq:
     input:
-        RunDir = rootDir + "/SUM-seq_example_data/RNA" # SUM-seq_example_data will be replaced with raw_data and "RNA" will be replaced with RNA runID. Find a way to take this information from the config file or smth like runID_RNA?
+        RunDir = f"{rootDir}/SUM-seq_example_data/RNA" # SUM-seq_example_data will be replaced with raw_data and "RNA" will be replaced with RNA runID. Find a way to take this information from the config file or smth like runID_RNA?
     output:
-        OutDir = bcl2fastqDir
+        OutDir = f"{bcl2fastqDir}/mockfile.txt" 
     message: "Running bcl2fastq for '{runID}_RNA'"
     threads: 20
     params:
+        OutDir = bcl2fastqDir,
         mask = 0,
-        threads = 40,
-
+        threads = 40
     shell:
         """
         bcl2fastq -R {input.RunDir} \
-        -o {output.OutDir} \
+        -o {params.OutDir} \
         --create-fastq-for-index-reads \
         --mask-short-adapter-reads {params.mask} \
         -r {params.threads} -p {params.threads} -w {params.threads} \
-        --no-lane-splitting
+        --no-lane-splitting  && touch {params.outdir}/mockfile.txt
         """
 
 # Step 2: Join the Scifi and Bead barcodes in one fastq file
