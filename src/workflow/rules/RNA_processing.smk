@@ -58,13 +58,15 @@ rule joint_barcodes:
         R2_read = rules.bcl2fastq.output.R2_read
     output:
         R2_appended = f"{rootDir}{fastqDir}/R2.appended.fastq"
+        R2_appended.gz = f"{rootDir}{fastqDir}/R2.appended.fastq.gz"
     message: "Merging fastq barcode files"
     threads: 40
     params:
+        threads = 40
     shell:
         """
-        pigz -p 40 -d {input.I2_read}
-        pigz -p 40 -d {input.R2_read}
+        pigz -p {params.threads} -d {input.I2_read}
+        pigz -p {params.threads} -d {input.R2_read}
         paste -d '\\n' {input.I2_read} {input.R2_read} | sed -n 'p;n;n;N;s/\\n//p' > {output.R2_appended}
         pigz -p 40 {output.R2_appended}
         """
@@ -72,8 +74,8 @@ rule joint_barcodes:
 # Step 3: Demultiplex based on the Scifi-sample barcode
 rule je_demultiplex:
     input:
-        R1_read = "Undetermined_S0_R1_001.fastq.gz",
-        R2_appended = rules.joint_barcodes.output.R2_appended,
+        R1_read = rules.bcl2fastq.output.R1_read
+        R2_appended.gz = rules.joint_barcodes.output.R2_appended.gz,
         sampleSheet = barcodes
     output:
         DemuxDir = demuxDir  # Define the directory output
