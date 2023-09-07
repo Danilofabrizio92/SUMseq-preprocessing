@@ -15,6 +15,7 @@ runID = config["general"]["runID"]  # Move it to the config file
 rootDir = config["general"]["root"] #path to scratch under the name of the aspera folder eg 230708_VH00558
 refGenomeIdxDir = config["general"]["refGenome"]
 bcl2fastqDir = config["RNA"]["bcl2fastqDir"]
+fastqDir = config["RNA"]["fastqDir"]
 demuxDir = config["general"]["demuxdir"]
 barcodes = config["general"]["barcodes"]
 whiteList = config["general"]["whiteList"]
@@ -25,16 +26,19 @@ rule all:
         expand(rootDir  + '{sample}/R1.{sample}.html', sample=sampleBarcode),
         expand(rootDir  + '{sample}/Aligned.sortedByCoord.out.bam', sample=sampleBarcode)
 
-# Step 1: bcl2fastq to generate fastq files
+# Step 1: bcl2fastq to generate fastq files from bclfiles provided by the sequencing facility
 rule bcl2fastq:
     input:
         RunDir = f"{rootDir}/SUM-seq_example_data/RNA" # SUM-seq_example_data will be replaced with raw_data and "RNA" will be replaced with RNA runID. Find a way to take this information from the config file or smth like runID_RNA?
     output:
-        OutDir = f"{bcl2fastqDir}/mockfile.txt" 
+        I1_read = f"{rootDir}{bcl2fastqDir}/Undetermined_S*_I1_.*.fastq.gz"
+        I2_read = f"{rootDir}{bcl2fastqDir}/Undetermined_S*_I2_.*.fastq.gz"
+        R1_read = f"{rootDir}{bcl2fastqDir}/Undetermined_S*_R1_.*.fastq.gz"
+        R2_read = f"{rootDir}{bcl2fastqDir}/Undetermined_S*_R2_.*.fastq.gz"
     message: "Running bcl2fastq for '{runID}_RNA'"
     threads: 20
     params:
-        OutDir = bcl2fastqDir,
+        OutDir =  rootDir + bcl2fastqDir, #or maybe like f"{rootDir}{bcl2fastqDir}" ? 
         mask = 0,
         threads = 40
     shell:
@@ -44,18 +48,19 @@ rule bcl2fastq:
         --create-fastq-for-index-reads \
         --mask-short-adapter-reads {params.mask} \
         -r {params.threads} -p {params.threads} -w {params.threads} \
-        --no-lane-splitting  && touch {params.outdir}/mockfile.txt
+        --no-lane-splitting 
         """
 
 # Step 2: Join the Scifi and Bead barcodes in one fastq file
 rule joint_barcodes:
     input:
-        I2_read = "Undetermined_S0_I2_001.fastq",
-        R2_read = "Undetermined_S0_R2_001.fastq"
+        I2_read = rules.bcl2fastq.output.I2_read
+        R2_read = rules.bcl2fastq.output.R2_read
     output:
-        R2_appended = "R2.appended.fastq"
+        R2_appended = f"{rootDir}{fastqDir}/R2.appended.fastq"
     message: "Merging fastq barcode files"
     threads: 40
+    params:
     shell:
         """
         pigz -p 40 -d {input.I2_read}
