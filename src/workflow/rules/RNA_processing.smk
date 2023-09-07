@@ -6,19 +6,20 @@
 ## A pipeline to pre-process SUM-seq RNA data
 # Load necessary modules
 module purge
-module load STAR/2.7.11a-GCC-12.3.0
 module load bcl2fastq2
+module load STAR/2.7.11a-GCC-12.3.0
 module load Java/11.0.18
 
 # Define dirs and paths to files - These should be defined in your config file
-run = "RunID from Aspera"  # Move it to the config file
-rootDir = config["general"]["root"]
+runID = config["general"]["runID"]  # Move it to the config file
+rootDir = config["general"]["root"] #path to scratch under the name of the aspera folder eg 230708_VH00558
+refGenomeIdxDir = config["general"]["refGenome"]
+bcl2fastqDir = config["RNA"]["bcl2fastqDir"]
 demuxDir = config["general"]["demuxdir"]
 barcodes = config["general"]["barcodes"]
-refGenome = config["general"]["refGenome"]
 whiteList = config["general"]["whiteList"]
 
-
+#Define here the last file that will be generated from this pipeline 
 rule all:
     input:
         expand(rootDir  + '{sample}/R1.{sample}.html', sample=sampleBarcode),
@@ -27,18 +28,22 @@ rule all:
 # Step 1: bcl2fastq to generate fastq files
 rule bcl2fastq:
     input:
-        RunDir = "/scratch/pefstath/BM_Atlas/{run}/"
+        RunDir = rootDir + "/SUM-seq_example_data/RNA" # SUM-seq_example_data will be replaced with raw_data and "RNA" will be replaced with RNA runID. Find a way to take this information from the config file or smth like runID_RNA?
     output:
-        OutDir = "/scratch/pefstath/BM_Atlas/bcl2fastq_out"
-    message: "Running bcl2fastq for '{run}'"
+        OutDir = bcl2fastqDir
+    message: "Running bcl2fastq for '{runID}_RNA'"
     threads: 20
+    params:
+        mask = 0,
+        threads = 40,
+
     shell:
         """
         bcl2fastq -R {input.RunDir} \
         -o {output.OutDir} \
         --create-fastq-for-index-reads \
-        --mask-short-adapter-reads 0 \
-        -r 40 -p 40 -w 40 \
+        --mask-short-adapter-reads {params.mask} \
+        -r {params.threads} -p {params.threads} -w {params.threads} \
         --no-lane-splitting
         """
 
@@ -148,7 +153,7 @@ rule STARsolo:
     message: "Aligning {wildcards.sample}..."
     threads: 16
     params:
-        genomeIndexDir = refGenome,
+        genomeIndexDir = refGenomeIdxDir,
         whiteListFile = whiteList,
         type = 'CB_UMI_Simple',
         cbFilter = '1MM_multi_Nbase_pseudocounts',
