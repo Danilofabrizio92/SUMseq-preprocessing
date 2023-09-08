@@ -1,0 +1,39 @@
+#######################
+# CONFIGURATION FILE  #
+#######################
+
+##################
+# SECTION input #
+##################
+general:
+
+  root: '/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/'
+  runID: 'test_run' #runID from aspera folder (230708_VH00558) would be the part of the name that is same for both RNA and ATAC
+  # reference genome
+  refGenome: '/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/hg38_idx_ref_genome' 
+
+  #Path to the whitelist
+  whiteList: /g/scb/zaugg/pefstath/SUM-seq/src/workflow/resources/10x_barcodeWhitelist/737K-cratac-v1.revComp.txt
+
+RNA:
+  bcl2fastqDir: 'SUM-seq_analysis/RNA/bcl2fastq_out
+ # table with first column sampleID and second column sample barcode in format where CB+UMI are denoted by N, followed by the pre-index
+  # e.g. NNNNNNNNNNNNNNNNNNNNNNNNCCGTAAATTAC
+  barcodes: '/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/SUM-seq_example_data/RNA/samplesheet.txt'
+  
+  #Here the merged fastq file with the scifi barcode is stored
+  fastqDir: 'SUM-seq_analysis/RNA/fastq_files'
+
+  #Sample sheet with sample names and barcodes for RNA
+  sampleSheet: 'SUM-seq_example_data/RNA/samplesheet.txt'
+
+  #Directory pointing out to the demultiplexed fastq files
+  demuxDir: 'SUM-seq_analysis/RNA/je_demux_out'
+  #Path to the tool
+  je_path: '/home/pefstath/tools/je_2.0.2.RC/je'
+  #path to the tool
+  fastp_path: '/home/pefstath/.conda/envs/MIDASeq/bin/fastp'
+  #Directory pointing out to the fastp output files
+  fastpDir: 'SUM-seq_analysis/RNA/fastp_out'
+  #Directory pointing out to the STARsolo output files. Will be created if not yet present.
+  STARDir: 'SUM-seq_analysis/RNA/STARsolo'
