@@ -10,20 +10,17 @@
 #################
 
 # Config file to use
-configFile="config_singleEnd.yaml"
-
-# Snakefile to use. use the path to your own snakefile from the Git repo that you cloned
-snakefile="/absolute/path/to/your/Snakefile"
+configFile="config.yaml"
 
 # Here, we used the main Snakefile in the project folder, for development purposes
-snakefile="/g/zaugg/carnold/Projects/RNA-Seq/src/Snakefile"
+snakefile="/g/zaugg/carnold/Projects/Pipelines/SUM-seq/src/workflow/Snakefile"
 
 #######################
 # PERFORMANCE OPTIONS #
 #######################
 
 # Use a dry run for testing purposes?
-dryRun=false
+dryRun=true
 
 # Number of cores to use. For local execution, the minimum of this the real number of cores and this number is taken.
 # When in cluster mode, the maximum number of CPUs per rule. See the separate cluster specification
@@ -47,7 +44,7 @@ useConda=false
 condaDir="/g/zaugg/zaugg_shared/Programs/Snakemake/conda"
 
 # Should singularity be used?
-useSingularity=true
+useSingularity=false
 
 # Singularity prefix. Only relevant if useSingularity=true. Defaults to "/g/zaugg/zaugg_shared/Programs/Snakemake/singularity"
 singularityPrefix="/g/zaugg/zaugg_shared/Programs/Snakemake/singularity"

@@ -1,11 +1,23 @@
+
+############################
+## SUM-RNA-seq pipeline ##
+############################
+
+## A pipeline to pre-process SUM-seq data
+
 from snakemake.utils import min_version
+from snakemake.utils import validate
+import pandas
+import yaml
+from pathlib import Path
+import numpy
 
 # TODO decide for minimal version
 min_version("7.17.0")
 
-configfile: "config/config.yaml"
+configfile: "example/input/config.yaml"
 
-report: "report/workflow.rst"
+report: "example/report/workflow.rst"
 
 
 # this container defines the underlying OS for each job when using the workflow with --use-conda --use-singularity
@@ -14,11 +26,12 @@ container: "docker://continuumio/miniconda3"
 
 
 include: "rules/common.smk"
-include: "rules/ATAC_processing.smk"
-include: "rules/RNA_processing.smk"
-include: "rules/integration.smk"
-
 
 rule all:
     input:
-        all_input,
+        generateAllInputFiles()
+
+
+include: "rules/ATAC_processing.smk"
+include: "rules/RNA_processing.smk"
+include: "rules/integration.smk"

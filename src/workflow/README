@@ -1,0 +1,5 @@
+Run the workflow with:
+
+snakemake --dry-run --profile profiles/slurm
+
+This uses by default the config file in examples/input/config.yaml
