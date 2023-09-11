@@ -38,26 +38,24 @@ if config["RNA"]["inputType_RNA"] == "bcl":
             R2_read = rules.bcl2fastq.output.R2_read
         output:
             R2_appended = fastqDir + "/R2.appended.fastq.gz"
-        message: "Merging fastq barcode files"
+        message: "Merging fastq I2 and R2 barcode files"
         threads: 16
         params:
         shell:
             """
-            paste -d '\\n' <(zcat {input.I2_read}) <(zcat {input.R2_read}) | sed -n 'p;n;n;N;s/\\n//p' | pigz -p {threads} > {output.R2_appended}
+            paste -d '\\n' <(zcat {input.I2_read}) <(zcat {input.R2_read}) | sed -n 'p;n;n;N;s/\\n//p' | pigz -p{threads} > {output.R2_appended}
             """
 
 # Step 3: Demultiplex based on the Scifi-sample barcode
 
-
-
 # TODO: Specify file names from the barcode description file here
 rule je_demultiplex:
     input:
-        # R1_read = rules.bcl2fastq.output.R1_read if inputType_RNA == "bcl" else TODO
-        # R2_appended = rules.joint_barcodes.output.R2_appended  if inputType_RNA == "bcl" else TODO,
+        R1_read = rules.bcl2fastq.output.R1_read if config["RNA"]["inputType_RNA"] == "bcl" else lambda wildcards: getFastqForSampleName(wildcards.sample)[0],
+        R2_appended = rules.joint_barcodes.output.R2_appended  if config["RNA"]["inputType_RNA"] == "bcl" else lambda wildcards: getFastqForSampleName(wildcards.sample)[1],
         # sampleSheet = sampleSheet
-        R1_read = rules.bcl2fastq.output.R1_read,
-        R2_appended = rules.joint_barcodes.output.R2_appended,
+        #R1_read = rules.bcl2fastq.output.R1_read,
+        #R2_appended = rules.joint_barcodes.output.R2_appended,
         sampleSheet = config["RNA"]["barcodes"]
     output:
         # TODO: Take the file names from the automatically generated sample sheet file
@@ -118,12 +116,13 @@ rule je_demultiplex:
 #         -R {wildcards.sample} \
 #         --reads_to_process {params.reads}
 #         """
-rule fastp:
+rule fastp_RNA:
     input:
         sample=[rules.je_demultiplex.output.R1_demuxFile, rules.je_demultiplex.output.R2_demuxFile]
     output:
         html= fastpDir + "/{sample}.html",
         json= fastpDir + "/{sample}.json"
+    message: "Run fastp for sample {wildcards.sample}"
     log:
         logDir  + "/fastp/pe_wo_trimming/{sample}.log"
     params:

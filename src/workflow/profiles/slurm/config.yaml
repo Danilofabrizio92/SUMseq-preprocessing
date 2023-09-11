@@ -14,11 +14,10 @@ notemp: true
 keep-going: True
 reason: True
 
-# Cluster options
-slurm: False
-max-jobs-per-second: 10
-max-status-checks-per-second: 10
-show-failed-logs: True
+## Rules for incomplete rule exits
+rerun-incomplete: True
+keep-incomplete: False
+
 
 # Container, modules and conda
 use-singularity: False
@@ -28,22 +27,32 @@ use-singularity: False
 use-conda: True
 use-envmodules: True
 
-## Rules for incomplete rule exits
-rerun-incomplete: True
-keep-incomplete: False
-
-
+# Cluster options
+slurm: False
+max-jobs-per-second: 10
+max-status-checks-per-second: 10
+show-failed-logs: True
 
 default-resources:
-        - "slurm_account=zaugg"
-        - "slurm_partition=htc"
-# set-threads:
-#         - raw1024tiff512=12
-#         - suite2pMC=32
-#         - caimanMC=64
-#         - caimanFullCNMF=16
-#         - caimanIterativeMaskGeneration=36
+  - "slurm_account=zaugg"
+  - "slurm_partition=htc"
+
+set-threads:
+  - bcl2fastq=20
+  - joint_barcodes=16
+  - fastp_RNA=8
+  - STARsolo=16
+
 # set-resources:
-#         - raw1024tiff512:runtime=105
-#         - raw1024tiff512:job-name="raw1024tiff512"
-#         - raw1024tiff512:mem_mb_per_cpu=256000
+#   bcl2fastq:
+#     mem_mb: TODO
+#     runtime: "1h"
+#   joint_barcodes:
+#     mem_mb: TODO
+#     runtime: "1h"
+#   fastp_RNA:
+#     mem_mb: TODO
+#     runtime: "1h"
+#   STARsolo:
+#     mem_mb: TODO
+#     runtime: "1h"

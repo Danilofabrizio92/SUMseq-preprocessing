@@ -58,3 +58,12 @@ def generateAllInputFiles():
     )
 
     return wanted_input
+
+
+# TODO change
+def getFastqForSampleName(sampleName):
+    """text"""
+    inputFiles = []
+    inputFiles.append(numpy.asarray(samplesData.loc[samplesData["sampleName"] == sampleName, "path_inputForward"]))
+    inputFiles.append(numpy.asarray(samplesData.loc[samplesData["sampleName"] == sampleName, "path_inputReverse"]))
+    return inputFiles
