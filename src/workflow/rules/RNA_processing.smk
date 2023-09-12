@@ -1,4 +1,33 @@
-#
+#############
+# FUNCTIONS #
+#############
+
+def readAndCheck_sampleTable_RNA(file_sampleTable):
+    """ TODO describe"""
+    samples = pandas.read_table(file_sampleTable, header = None)
+    # Rename first 2 columns
+    samples = samples.rename({0: 'sampleName', 1: 'barcode'}, axis='columns').set_index("sampleName", drop=False)
+    return samples
+
+#####################
+# RNA PREPROCESSING #
+#####################
+sampleTable_RNA = readAndCheck_sampleTable_RNA(config["RNA"]["barcodes"])
+
+allSamplesUnique_RNA = sampleTable_RNA["sampleName"].tolist()
+
+files_demux_RNA = [s + "_R1.fastq.gz" for s in allSamplesUnique_RNA] + [s + "_R2.fastq.gz" for s in allSamplesUnique_RNA]
+
+# Delete STAR temp directory before starting (STAR errors out otherwise)
+if os.path.exists(config["Performance"]["STAR_tempDir"]):
+    shutil.rmtree(config["Performance"]["STAR_tempDir"])
+
+os.mkdir(config["Performance"]["STAR_tempDir"])
+
+#########
+# RULES #
+#########
+
 # runInfo file: S0 / 001, where this comes from
 # no-lane-splitting: always S0 or 001
 
@@ -48,23 +77,17 @@ if config["RNA"]["inputType_RNA"] == "bcl":
 
 # Step 3: Demultiplex based on the Scifi-sample barcode
 
-# TODO: Specify file names from the barcode description file here
 rule je_demultiplex:
     input:
         R1_read = rules.bcl2fastq.output.R1_read if config["RNA"]["inputType_RNA"] == "bcl" else lambda wildcards: getFastqForSampleName(wildcards.sample)[0],
         R2_appended = rules.joint_barcodes.output.R2_appended  if config["RNA"]["inputType_RNA"] == "bcl" else lambda wildcards: getFastqForSampleName(wildcards.sample)[1],
-        # sampleSheet = sampleSheet
-        #R1_read = rules.bcl2fastq.output.R1_read,
-        #R2_appended = rules.joint_barcodes.output.R2_appended,
         sampleSheet = config["RNA"]["barcodes"]
     output:
-        # TODO: Take the file names from the automatically generated sample sheet file
-        R1_demuxFile = demuxDir + "/{sample}_1.fastq.gz",
-        R2_demuxFile = demuxDir + "/{sample}_2.fastq.gz",
-        R1_unassignedFile = demuxDir + "/{sample}_1.unassigned.fastq.gz",
-        R2_unassignedFile = demuxDir + "/{sample}_2.unassigned.fastq.gz"
-    log: logDir + "/je_demultiplex./{sample}.log"
-    message: "Demultiplexing with je for sample {wildcards.sample}"
+        allSamples = expand("{dir}/{sampleFiles}", dir = demuxDir, sampleFiles = files_demux_RNA),
+        R1_unassignedFile = demuxDir + "/unassigned_1.fastq.gz",
+        R2_unassignedFile = demuxDir + "/unassigned_2.fastq.gz"
+    log: logDir + "/je_demultiplex.log"
+    message: "Demultiplexing with je for {input.R1_read} and {input.R2_appended}"
     envmodules: "je/2.0.2.RC-Java"
     threads: 1
     params:
@@ -118,7 +141,7 @@ rule je_demultiplex:
 #         """
 rule fastp_RNA:
     input:
-        sample=[rules.je_demultiplex.output.R1_demuxFile, rules.je_demultiplex.output.R2_demuxFile]
+        sample=expand("{dir}/{{sample}}_{suffix}.fastq.gz", dir = demuxDir, suffix = ["R1", "R2"])
     output:
         html= fastpDir + "/{sample}.html",
         json= fastpDir + "/{sample}.json"
@@ -134,8 +157,7 @@ rule fastp_RNA:
 # Rule STARsolo: Alignment and feature counting
 rule STARsolo:
     input:
-        R1_demuxFile =  rules.je_demultiplex.output.R1_demuxFile,
-        R2_demuxFile =  rules.je_demultiplex.output.R2_demuxFile,
+        R1_R2 =  rules.fastp_RNA.input,
         whiteListFile = config["general"]["whiteList"],
         indexDir = config["RNA"]["STAR_index"]
     output:
@@ -159,14 +181,24 @@ rule STARsolo:
         features = 'GeneFull',
         UMIfiltering = 'MultiGeneUMI_CR',
         dedup = '1MM_CR',
-        outDir = lambda wc: STARDir + '/{wc.sample}'
+        outDir  = lambda wildcards: STARDir + '/' + wildcards.sample,
+        tempDir = lambda wildcards: config["Performance"]["STAR_tempDir"] + '/' + wildcards.sample,
 
     shell:
         """
         ulimit -n {params.ulimitMax}  &&
-        STAR --runThreadN {threads} \
+        if [ -z "${{TMPDIR:-}}" ]
+            then
+               STAR_TMPDIR_STR=""
+            else
+              STAR_TMPDIR_STR="--outTmpDir {params.tempDir}"
+              rm -rf {params.tempDir}
+            fi &&
+        STAR \
+          $STAR_TMPDIR_STR \
+        --runThreadN {threads} \
         --genomeDir {input.indexDir} \
-        --readFilesIn {input.R1_demuxFile} {input.R2_demuxFile} \
+        --readFilesIn {input.R1_R2} \
         --soloCBwhitelist {input.whiteListFile} \
         --soloType {params.type} \
         --soloCBmatchWLtype {params.cbFilter} \

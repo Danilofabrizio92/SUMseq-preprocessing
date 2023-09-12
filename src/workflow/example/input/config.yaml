@@ -16,8 +16,11 @@ general:
 
 
 
-performance:
-  # TODO
+Performance:
+
+  # File system must support FIFO. Cannot be on /g/scb, for example.
+  # BE AWARE: Directory will be deleted (!) before running STAR
+  STAR_tempDir: "/tmpdata/STAR"
 
 
 RNA:

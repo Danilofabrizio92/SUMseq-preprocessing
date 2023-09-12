@@ -9,6 +9,8 @@ from snakemake.utils import min_version
 from snakemake.utils import validate
 import pandas
 import yaml
+import os
+import shutil
 from pathlib import Path
 import numpy
 
@@ -26,12 +28,11 @@ container: "docker://continuumio/miniconda3"
 
 
 include: "rules/common.smk"
+include: "rules/ATAC_processing.smk"
+include: "rules/RNA_processing.smk"
+include: "rules/integration.smk"
+
 
 rule all:
     input:
         generateAllInputFiles()
-
-
-include: "rules/ATAC_processing.smk"
-include: "rules/RNA_processing.smk"
-include: "rules/integration.smk"

@@ -3,15 +3,24 @@
 # TODO: Implement later
 # validate(config, schema="schemas/config.schema.yaml")
 
-# TODO: barcodes unknown here
+###########################################
+# Onstart, onsuccess and onerror handlers #
+###########################################
 
-# Sample table for barcodes
-# BC = pandas.read_csv(barcodes,sep=" ", header=None)
-# valid_idx = BC[0].notnull() & BC[1].notnull()
-# BC.loc[valid_idx, "sample_barcode"] = BC[0][valid_idx] + "_" + BC[1][valid_idx]
-# sampleBarcode = numpy.unique(BC["sample_barcode"].astype(str))
-# print(sampleBarcode)
+# The onsuccess handler is executed if the workflow finished without error.
+onsuccess:
+    print("\n\n###############################\n# Workflow finished, no error #\n###############################\n\n")
 
+# Else, the onerror handler is executed.
+onerror:
+    print("\n\n#####################\n# An error occurred #\n#####################\n\n")
+
+# onstart handler will be executed before the workflow starts. Note that dry-runs do not trigger any of the handlers
+onstart:
+    print("Reading samples and metadata....\n")
+    print ("Running workflow for the following samples for RNA:\n " + ' \n '.join(map(str, allSamplesUnique_RNA)))
+
+# TODO: Make clear thats RNA
 
 # Remove trailing slashes
 ROOT_dir = os.path.normpath(config["general"]["outDir"])
@@ -26,11 +35,17 @@ STARDir  = ROOT_dir + "/RNA/3.STAR"
 # Define dirs and paths to files - These should be defined in your config file
 #runID = config["general"]["runID"]  # Move it to the config file
 
-#sampleSheet = config["RNA"]["sampleSheet"]
 
-# TODO
-allSamplesUnique = ["sample1", "sample2"]
-allSamplesUnique = ["sample1"]
+
+
+
+
+#############
+# FUNCTIONS #
+#############
+
+
+
 
 def generateAllInputFiles():
     """
@@ -47,14 +62,14 @@ def generateAllInputFiles():
                 "{dir}/{sample}/Solo.out/GeneFull/raw/{file}"
             ],
             dir = STARDir,
-            sample = allSamplesUnique,
+            sample = allSamplesUnique_RNA,
             file = ["features.tsv.gz", "barcodes.tsv.gz", "matrix.mtx.gz"]
         )
     )
 
     # fastp output files: Later make part of multiqc
     wanted_input.extend(
-        expand("{dir}/{sample}.html", dir = fastpDir, sample = allSamplesUnique)
+        expand("{dir}/{sample}.html", dir = fastpDir, sample = allSamplesUnique_RNA)
     )
 
     return wanted_input
