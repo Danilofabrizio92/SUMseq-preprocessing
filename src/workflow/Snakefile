@@ -15,7 +15,7 @@ from pathlib import Path
 import numpy
 
 # TODO decide for minimal version
-min_version("7.17.0")
+min_version("7.29.0")
 
 configfile: "example/input/config.yaml"
 

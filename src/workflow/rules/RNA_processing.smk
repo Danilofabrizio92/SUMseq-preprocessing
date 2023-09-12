@@ -117,28 +117,6 @@ rule je_demultiplex:
 
 
 # Rule fastp: Quality profiling
-
-# rule fastp:
-#     input:
-#         read = demuxDir + "/{sample}_{read}.txt.gz"
-#     output:
-#         html = fastpDir + '/{sample}/CBUMI.{sample}_{read}.html',
-#         json = fastpDir + '/{sample}/CBUMI.{sample}_{read}.fastp.json',
-#     message: "Running fastp for {wildcards.sample} and {wildcards.read}"
-#     log: logDir + "/fastp./{sample}_{read}.log"
-#     threads: 16
-#     params:
-#         reads = 100000000 # TODO why
-#     shell:
-#         """
-#         {fastpPathDir} -i {input.read} \ #how should I fix the fastpPathDir?
-#         -w {threads}
-#         --verbose \
-#         -h {output.html} \
-#         -j {output.json} \
-#         -R {wildcards.sample} \
-#         --reads_to_process {params.reads}
-#         """
 rule fastp_RNA:
     input:
         sample=expand("{dir}/{{sample}}_{suffix}.fastq.gz", dir = demuxDir, suffix = ["R1", "R2"])
