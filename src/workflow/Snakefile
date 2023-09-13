@@ -14,7 +14,7 @@ import shutil
 from pathlib import Path
 import numpy
 
-# TODO decide for minimal version
+# To allow the profile yaml to be I sugges
 min_version("7.29.0")
 
 configfile: "example/input/config.yaml"

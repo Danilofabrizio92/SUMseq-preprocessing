@@ -9,6 +9,15 @@ def readAndCheck_sampleTable_RNA(file_sampleTable):
     samples = samples.rename({0: 'sampleName', 1: 'barcode'}, axis='columns').set_index("sampleName", drop=False)
     return samples
 
+# TODO not yet working, try pipeline with fastq as input but for this, the required input has to be clarified first
+def getFastqForSampleName(sampleName, readType):
+    """text"""
+    inputFile = []
+
+    # Return either the R1, R2, I2 or I2 file
+    inputFile.append(numpy.asarray(samplesData.loc[samplesData["sampleName"] == sampleName, "path_inputForward"]))
+    return inputFile
+
 #####################
 # RNA PREPROCESSING #
 #####################
@@ -18,7 +27,7 @@ allSamplesUnique_RNA = sampleTable_RNA["sampleName"].tolist()
 
 files_demux_RNA = [s + "_R1.fastq.gz" for s in allSamplesUnique_RNA] + [s + "_R2.fastq.gz" for s in allSamplesUnique_RNA]
 
-# Delete STAR temp directory before starting (STAR errors out otherwise)
+# Delete STAR temp directory before starting (STAR errors out otherwise if it already exists)
 if os.path.exists(config["Performance"]["STAR_tempDir"]):
     shutil.rmtree(config["Performance"]["STAR_tempDir"])
 
@@ -59,28 +68,28 @@ if config["RNA"]["inputType_RNA"] == "bcl":
             {params.otherOptions}
             """
 
-    # Step 2: Join the Scifi and Bead barcodes in one fastq file
-    # Use process substitution here to avoid unnecessary IO
-    rule joint_barcodes:
-        input:
-            I2_read = rules.bcl2fastq.output.I2_read,
-            R2_read = rules.bcl2fastq.output.R2_read
-        output:
-            R2_appended = fastqDir + "/R2.appended.fastq.gz"
-        message: "Merging fastq I2 and R2 barcode files"
-        threads: 16
-        params:
-        shell:
-            """
-            paste -d '\\n' <(zcat {input.I2_read}) <(zcat {input.R2_read}) | sed -n 'p;n;n;N;s/\\n//p' | pigz -p{threads} > {output.R2_appended}
-            """
+# Step 2: Join the Scifi and Bead barcodes in one fastq file
+# Use process substitution here to avoid unnecessary IO
+rule joint_barcodes:
+    input:
+        I2_read = rules.bcl2fastq.output.I2_read if config["RNA"]["inputType_RNA"] == "bcl" else lambda wc: getFastqForSampleName(wc.sample, "I2"),
+        R2_read = rules.bcl2fastq.output.R2_read if config["RNA"]["inputType_RNA"] == "bcl" else lambda wc: getFastqForSampleName(wc.sample, "R2")
+    output:
+        R2_appended = fastqDir + "/R2.appended.fastq.gz"
+    message: "Merging fastq I2 and R2 barcode files"
+    threads: 16
+    params:
+    shell:
+        """
+        paste -d '\\n' <(zcat {input.I2_read}) <(zcat {input.R2_read}) | sed -n 'p;n;n;N;s/\\n//p' | pigz -p{threads} > {output.R2_appended}
+        """
 
 # Step 3: Demultiplex based on the Scifi-sample barcode
 
 rule je_demultiplex:
     input:
-        R1_read = rules.bcl2fastq.output.R1_read if config["RNA"]["inputType_RNA"] == "bcl" else lambda wildcards: getFastqForSampleName(wildcards.sample)[0],
-        R2_appended = rules.joint_barcodes.output.R2_appended  if config["RNA"]["inputType_RNA"] == "bcl" else lambda wildcards: getFastqForSampleName(wildcards.sample)[1],
+        R1_read = rules.bcl2fastq.output.R1_read if config["RNA"]["inputType_RNA"] == "bcl" else lambda wc: getFastqForSampleName(wc.sample, "R1"),
+        R2_appended = rules.joint_barcodes.output.R2_appended,
         sampleSheet = config["RNA"]["barcodes"]
     output:
         allSamples = expand("{dir}/{sampleFiles}", dir = demuxDir, sampleFiles = files_demux_RNA),
@@ -159,8 +168,8 @@ rule STARsolo:
         features = 'GeneFull',
         UMIfiltering = 'MultiGeneUMI_CR',
         dedup = '1MM_CR',
-        outDir  = lambda wildcards: STARDir + '/' + wildcards.sample,
-        tempDir = lambda wildcards: config["Performance"]["STAR_tempDir"] + '/' + wildcards.sample,
+        outDir  = lambda wc: STARDir + '/' + wc.sample,
+        tempDir = lambda wc: config["Performance"]["STAR_tempDir"] + '/' + wc.sample,
 
     shell:
         """

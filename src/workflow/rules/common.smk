@@ -20,8 +20,6 @@ onstart:
     print("Reading samples and metadata....\n")
     print ("Running workflow for the following samples for RNA:\n " + ' \n '.join(map(str, allSamplesUnique_RNA)))
 
-# TODO: Make clear thats RNA
-
 # Remove trailing slashes
 ROOT_dir = os.path.normpath(config["general"]["outDir"])
 
@@ -36,16 +34,9 @@ STARDir  = ROOT_dir + "/RNA/3.STAR"
 #runID = config["general"]["runID"]  # Move it to the config file
 
 
-
-
-
-
 #############
 # FUNCTIONS #
 #############
-
-
-
 
 def generateAllInputFiles():
     """
@@ -73,12 +64,3 @@ def generateAllInputFiles():
     )
 
     return wanted_input
-
-
-# TODO change
-def getFastqForSampleName(sampleName):
-    """text"""
-    inputFiles = []
-    inputFiles.append(numpy.asarray(samplesData.loc[samplesData["sampleName"] == sampleName, "path_inputForward"]))
-    inputFiles.append(numpy.asarray(samplesData.loc[samplesData["sampleName"] == sampleName, "path_inputReverse"]))
-    return inputFiles
