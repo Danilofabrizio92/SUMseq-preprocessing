@@ -15,7 +15,7 @@ def getFastqForSampleName(sampleName, readType):
     inputFile = []
 
     # Return either the R1, R2, I2 or I2 file
-    inputFile.append(numpy.asarray(samplesData.loc[samplesData["sampleName"] == sampleName, "path_inputForward"]))
+    inputFile.append(numpy.asarray(samplesData.loc[samplesData["sampleName"] == sampleName, readType))
     return inputFile
 
 #####################
