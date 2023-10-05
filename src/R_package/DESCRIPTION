@@ -1,0 +1,40 @@
+Package: SUMseq
+Title: SUMseq: R package for processing and analyses of SUM-seq data
+Version: 0.1
+Encoding: UTF-8
+Authors@R: c(person("Christian", "Arnold", email = "chrarnold@web.de", role = c("cre","aut")),
+        person("Evi", "Vlachou", email = "evi.vlachou@embl.de", role = c("aut")),
+        person("Judith", "Zaugg", email = "judith.zaugg@embl.de", role = c("aut")))
+Description: TODO
+Imports:
+    futile.logger,
+    checkmate,
+    ArchR,
+    parallel,
+    patchwork,
+    presto,
+    qs,
+    ggpointdensity,
+    viridis,
+    strex,
+    BSgenome.Hsapiens.UCSC.hg38,
+    Matrix,
+    ggplot2,
+    DropletUtils,
+    BiocParallel,
+    pbmcapply,
+    tidyverse,
+    Seurat
+Depends:
+    R (>= 4.2.0)
+Suggests:
+    knitr,
+VignetteBuilder: knitr
+biocViews: ATACSeq, RNASeq
+License: Artistic-2.0
+LazyData: false
+URL: https://grp-zaugg.embl-community.io/SUM-seq
+BugReports: https://git.embl.de/grp-zaugg/SUM-seq/issues
+RoxygenNote: 7.2.3
+Config/testthat/parallel: true
+Config/testthat/edition: 3

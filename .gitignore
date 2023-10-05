@@ -1,2 +1,3 @@
 src/workflow/.snakemake/
 TODO
+.Rproj.user

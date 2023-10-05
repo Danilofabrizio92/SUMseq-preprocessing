@@ -1,0 +1,65 @@
+development:
+  mode: release
+url: https://grp-zaugg.embl-community.io/GRaNIE
+
+template:
+  params:
+    bootswatch: flatly
+    ganalytics: G-530L9SXFM1
+  news:
+    one_page: false
+  includes:
+    in_header: |
+      <!-- Global site tag (gtag.js) - Google Analytics -->
+      <script async src="https://www.googletagmanager.com/gtag/js?id=G-YZH9WY9PBP"></script>
+      <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-YZH9WY9PBP');
+      </script>
+
+navbar:
+  left:
+    - href: index.html
+    - text: Vignettes
+      menu:
+        # - text: Getting Started
+        #   desc: Bla
+        #   href: articles/quickStart.html
+        - text: Package details
+          desc: Learn what the GRaNIE package is and what you can use it for, including all methodological details
+          navbar: Methods
+          href: articles/GRaNIE_packageDetails.html
+        - text: Workflow example
+          desc: Learn how to use the GRaNIE package with a full workflow example
+          href: articles/GRaNIE_workflow.html
+        - text: Single-cell eGRNs
+          desc: Everything you need to know about using GRaNIE with single-cell data
+          href: articles/GRaNIE_singleCell_eGRNs.html
+    - text: Reference
+      href: reference/index.html
+    - text: Changelog & News
+      href: news/index.html
+
+articles:
+# - title: Getting started
+#   desc: Getting started in 1 minute
+#   navbar: Getting started
+#   contents:
+#   - quickStart
+- title: Workflow example
+  desc: Learn how to use the GRaNIE package with a full workflow example
+  navbar: Workflow Vignette
+  contents:
+  - GRaNIE_workflow
+- title: Package details
+  desc: Learn what the GRaNIE package is and what you can use it for, including all methodological details
+  navbar: Methods Vignette
+  contents:
+  - GRaNIE_packageDetails
+- title: Single-cell eGRNs
+  desc: Everything you need to know about using GRaNIE with single-cell data
+  navbar: Single-cell Vignette
+  contents:
+  - GRaNIE_singleCell_eGRNs
