@@ -22,22 +22,23 @@ def readAndCheck_sampleTable_ATAC(file_sampleTable):
 #####################
 sampleTable_ATAC = readAndCheck_sampleTable_ATAC(config["ATAC"]["sampleNames"])
 allSamplesUnique_ATAC = sampleTable_ATAC["sampleName"].tolist()
-files_demux_ATAC = [s + "_R1.fastq.gz" for s in allSamplesUnique_ATAC] + [s + "_R2.fastq.gz" for s in allSamplesUnique_ATAC] + [s + "_I1.fastq.gz" for s in allSamplesUnique_ATAC] + [s + "_I2.fastq.gz" for s in allSamplesUnique_ATAC]
+files_demux_ATAC = [s + "_R1_001.fastq.gz" for s in allSamplesUnique_ATAC] + [s + "_R2_001.fastq.gz" for s in allSamplesUnique_ATAC] + [s + "_I1_001.fastq.gz" for s in allSamplesUnique_ATAC] + [s + "_I2_001.fastq.gz" for s in allSamplesUnique_ATAC]
 
-#rule all:
- #   input:
-        #expand(config["ATAC"]["fastpDir"] + "/{sample}.json", sample = allSamplesUnique_ATAC),
+rule all:
+    input:
+        expand(config["ATAC"]["demuxDir"] + "/{sample}_I1_001.fastq.gz", sample = allSamplesUnique_ATAC),
+        expand(config["ATAC"]["fastpDir"] + "/{sample}.json", sample = allSamplesUnique_ATAC)
        # expand(config["ATAC"]["fragmentDir"] + "/{sample}_fragments.chromap.bed", sample = allSamplesUnique_ATAC)
-      #  expand(config["ATAC"]["demuxDir"] + "/{sample}_I1_001.fastq.gz", sample = allSamplesUnique_ATAC)
 
 if config["ATAC"]["inputType_ATAC"] == "bcl":
     rule bcl_convert:
         input:
-            configFile = demuxDir + "/RunInfo.xml", 
-            sampleTable = config["ATAC"]["sampleNames"]
+            sampleTable = config["ATAC"]["sampleNames"],
+            configFile = config["ATAC"]["bclDir"] + "/RunInfo.xml"
+
         output:
         # see /scratch/pefstath/BM_Atlas/ATAC/230711_VH00558_371_AAAWKYHHV/demultiplex_dir_ATAC
-            allSamples = expand("{dir}/{sampleFiles}", dir = config["ATAC"]["demuxDir"], sampleFiles = files_demux_ATAC),
+            allSamples = expand("{dir}/{sample}", dir = config["ATAC"]["demuxDir"], sample = files_demux_ATAC),
             I1_read = config["ATAC"]["demuxDir"] + "/Undetermined_I1_001.fastq.gz", 
             I2_read = config["ATAC"]["demuxDir"] + "/Undetermined_I2_001.fastq.gz",
             R1_read = config["ATAC"]["demuxDir"] + "/Undetermined_R1_001.fastq.gz",
@@ -61,21 +62,23 @@ if config["ATAC"]["inputType_ATAC"] == "bcl":
             --bcl-num-decompression-threads {threads} 
             """
 
-# Rule fastp: Quality profiling
-#rule fastp_ATAC:
- #   input:
-#        sample=expand("{dir}/{{sample}}_{suffix}.fastq.gz", dir = demuxDir, suffix = ["S1_R1_001", "S1_R2_001"])
- #   output:
- #       html= config["ATAC"]["fastpDir"] + "/{sample}.html",
- #       json= config["ATAC"]["fastpDir"] + "/{sample}.json"
-  #  message: "Run fastp for sample {wildcards.sample}"
- #   log:
- #      config["general"]["logDir"]  + "/fastp/pe_wo_trimming/{sample}.log"
-  #  params:
- #      extra="--reads_to_process 100000000"
-  #  threads: 8
-  #  wrapper:
-  #      "v2.6.0/bio/fastp"
+
+rule fastp_ATAC:
+    input:
+        rules.bcl_convert.output.allSamples
+        #sample=expand("{dir}/{{sample}}_{suffix}.fastq.gz", dir = demuxDir, suffix = ["R1_001", "R2_001"])
+    output:
+        html= config["ATAC"]["fastpDir"] + "/{sample}.html",
+        json= config["ATAC"]["fastpDir"] + "/{sample}.json"
+    message: "Run fastp for sample {wildcards.sample}"
+    log:
+       config["general"]["logDir"]  + "/fastp/pe_wo_trimming/{sample}.log"
+    params:
+       extra="--reads_to_process 100000000"
+    threads: 8
+    wrapper:
+        "v2.6.0/bio/fastp"
+
 
 
         
@@ -106,3 +109,4 @@ if config["ATAC"]["inputType_ATAC"] == "bcl":
       #  --barcode-whitelist {params.whiteListFile} 
       #  -t {threads}
       #  """
+

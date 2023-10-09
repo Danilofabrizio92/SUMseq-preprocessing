@@ -20,7 +20,7 @@ general:
 ATAC:
   inputType_ATAC: "bcl"
   sampleNames: '/scratch/pefstath/BM_Atlas/scripts/ATAC/sampleSheet_sumseqtest.txt'
-  bclDir: '/scratch/pefstath/BM_Atlas/230711_VH00558_371_AAAWKYHHV'
+  bclDir: '/scratch/carnold/BM_Atlas' #/scratch/pefstath/BM_Atlas/230711_VH00558_371_AAAWKYHHV
   demuxDir: '/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/SUM-seq_analysis/ATAC/demuxDir'
   fastpDir: '/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/SUM-seq_analysis/ATAC/fastpDir'
   fragmentDir: '/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/SUM-seq_analysis/ATAC/bedDir'
