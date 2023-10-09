@@ -4,7 +4,7 @@
 [![Snakemake](https://img.shields.io/badge/snakemake-≥7.20.0-brightgreen.svg)](https://snakemake.github.io)
 [![Snakemake-Report](https://img.shields.io/badge/snakemake-report-green.svg)](https://cdn.rawgit.com/snakemake-workflows/rna-seq-kallisto-sleuth/main/.test/report.html)
 
-A Snakemake workflow for preprocessing of SUM-seq data.
+A Snakemake workflow for preprocessing of SUMsseq data.
 
 
 ## Usage
