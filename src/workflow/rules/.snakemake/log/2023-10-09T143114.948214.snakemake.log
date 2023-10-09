@@ -1,3 +1,0 @@
-NameErrorin line 40 of /g/scb/zaugg/pefstath/SUMseq/src/workflow/rules/Snakefile:
-name 'demuxDir' is not defined
-  File "/g/scb/zaugg/pefstath/SUMseq/src/workflow/rules/Snakefile", line 40, in <module>

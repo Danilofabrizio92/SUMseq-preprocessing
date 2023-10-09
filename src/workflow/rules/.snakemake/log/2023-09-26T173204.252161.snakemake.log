@@ -1,3 +1,0 @@
-NameErrorin line 48 of /g/scb/zaugg/pefstath/SUM-seq/src/workflow/rules/Snakefile:
-name 'true' is not defined
-  File "/g/scb/zaugg/pefstath/SUM-seq/src/workflow/rules/Snakefile", line 48, in <module>

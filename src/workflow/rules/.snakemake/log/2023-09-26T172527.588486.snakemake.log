@@ -1,4 +1,0 @@
-NameErrorin line 11 of /g/scb/zaugg/pefstath/SUM-seq/src/workflow/rules/Snakefile:
-name 'pandas' is not defined
-  File "/g/scb/zaugg/pefstath/SUM-seq/src/workflow/rules/Snakefile", line 18, in <module>
-  File "/g/scb/zaugg/pefstath/SUM-seq/src/workflow/rules/Snakefile", line 11, in readAndCheck_sampleTable_ATAC
