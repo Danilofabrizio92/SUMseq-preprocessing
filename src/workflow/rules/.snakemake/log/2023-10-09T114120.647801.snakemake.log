@@ -1,0 +1,9 @@
+Building DAG of jobs...
+MissingInputException in rule chromap in line 82 of /g/scb/zaugg/pefstath/SUMseq/src/workflow/rules/Snakefile:
+Missing input files for rule chromap:
+    output: /g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/SUM-seq_analysis/ATAC/bedDir/hBM_Alive_DIGI_fragments.chromap.bed
+    wildcards: sample=hBM_Alive_DIGI
+    affected files:
+        /g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/SUM-seq_analysis/ATAC/demuxDir/hBM_Alive_DIGI_I2_001.fastq.gz
+        /g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/SUM-seq_analysis/ATAC/demuxDir/hBM_Alive_DIGI_R1_001.fastq.gz
+        /g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/SUM-seq_analysis/ATAC/demuxDir/hBM_Alive_DIGI_R2_001.fastq.gz

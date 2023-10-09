@@ -1,0 +1,36 @@
+Building DAG of jobs...
+MissingInputException in rule all in line 28 of /g/scb/zaugg/pefstath/SUMseq/src/workflow/rules/Snakefile:
+Missing input files for rule all:
+    affected files:
+        /g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/SUM-seq_analysis/ATAC/demuxDir/hBM_Alive_HLI_I1_001.fastq.gz
+        /g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/SUM-seq_analysis/ATAC/demuxDir/CD34_cond2_t14_RTPC2xII_I1_001.fastq.gz
+        /g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/SUM-seq_analysis/ATAC/demuxDir/hBM_rare_DIGI_I1_001.fastq.gz
+        /g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/SUM-seq_analysis/ATAC/demuxDir/CD34_t0_HLI_I1_001.fastq.gz
+        /g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/SUM-seq_analysis/ATAC/demuxDir/CD34_cond2_t14_RTPC4xI_I1_001.fastq.gz
+        /g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/SUM-seq_analysis/ATAC/demuxDir/hBM_rare_HLI_I1_001.fastq.gz
+        /g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/SUM-seq_analysis/ATAC/demuxDir/CD34_cond2_t10_HLII_I1_001.fastq.gz
+        /g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/SUM-seq_analysis/ATAC/demuxDir/CD34_cond2_t14_DIGII_I1_001.fastq.gz
+        /g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/SUM-seq_analysis/ATAC/demuxDir/CD34_cond1_t10_HLI_I1_001.fastq.gz
+        /g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/SUM-seq_analysis/ATAC/demuxDir/hBM_Alive_HLII_I1_001.fastq.gz
+        /g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/SUM-seq_analysis/ATAC/demuxDir/CD34_cond2_t14_PEG_HLI_I1_001.fastq.gz
+        /g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/SUM-seq_analysis/ATAC/demuxDir/CD34_cond2_t7_HLII_I1_001.fastq.gz
+        /g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/SUM-seq_analysis/ATAC/demuxDir/hBM_Tcells_HLI_I1_001.fastq.gz
+        /g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/SUM-seq_analysis/ATAC/demuxDir/CD34_cond1_t14_HLII_I1_001.fastq.gz
+        /g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/SUM-seq_analysis/ATAC/demuxDir/CD34_cond2_t14_PEG_DIGII_I1_001.fastq.gz
+        /g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/SUM-seq_analysis/ATAC/demuxDir/CD34_cond2_t14_PEG_HLII_I1_001.fastq.gz
+        /g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/SUM-seq_analysis/ATAC/demuxDir/CD34_cond1_t14_DIGI_I1_001.fastq.gz
+        /g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/SUM-seq_analysis/ATAC/demuxDir/CD34_cond2_t14_RTPC2xI_I1_001.fastq.gz
+        /g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/SUM-seq_analysis/ATAC/demuxDir/CD34_cond1_t10_HLII_I1_001.fastq.gz
+        /g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/SUM-seq_analysis/ATAC/demuxDir/hBM_Alive_DIGII_I1_001.fastq.gz
+        /g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/SUM-seq_analysis/ATAC/demuxDir/CD34_cond2_t14_PEG_DIGI_I1_001.fastq.gz
+        /g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/SUM-seq_analysis/ATAC/demuxDir/hBM_Tcells_DIGI_I1_001.fastq.gz
+        /g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/SUM-seq_analysis/ATAC/demuxDir/hBM_Alive_DIGI_I1_001.fastq.gz
+        /g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/SUM-seq_analysis/ATAC/demuxDir/CD34_t0_HLII_I1_001.fastq.gz
+        /g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/SUM-seq_analysis/ATAC/demuxDir/CD34_cond2_t10_HLI_I1_001.fastq.gz
+        /g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/SUM-seq_analysis/ATAC/demuxDir/CD34_cond1_t7_HLII_I1_001.fastq.gz
+        /g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/SUM-seq_analysis/ATAC/demuxDir/CD34_cond2_t7_HLI_I1_001.fastq.gz
+        /g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/SUM-seq_analysis/ATAC/demuxDir/CD34_cond1_t14_HLI_I1_001.fastq.gz
+        /g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/SUM-seq_analysis/ATAC/demuxDir/CD34_cond2_t14_RTPC4xII_I1_001.fastq.gz
+        /g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/SUM-seq_analysis/ATAC/demuxDir/CD34_cond2_t14_HLII_I1_001.fastq.gz
+        /g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/SUM-seq_analysis/ATAC/demuxDir/CD34_cond2_t14_HLI_I1_001.fastq.gz
+        /g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/SUM-seq_analysis/ATAC/demuxDir/CD34_cond1_t7_HLI_I1_001.fastq.gz

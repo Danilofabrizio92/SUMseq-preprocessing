@@ -1,0 +1,8 @@
+Building DAG of jobs...
+MissingInputException in rule fastp_ATAC in line 64 of /g/scb/zaugg/pefstath/SUMseq/src/workflow/rules/Snakefile:
+Missing input files for rule fastp_ATAC:
+    output: /g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/SUM-seq_analysis/ATAC/fastpDir/hBM_Alive_DIGI_S1.html, /g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/SUM-seq_analysis/ATAC/fastpDir/hBM_Alive_DIGI_S1.json
+    wildcards: sample=hBM_Alive_DIGI_S1
+    affected files:
+        /g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/SUM-seq_analysis/ATAC/demuxDir/hBM_Alive_DIGI_S1_R2_001.fastq.gz
+        /g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/SUM-seq_analysis/ATAC/demuxDir/hBM_Alive_DIGI_S1_R1_001.fastq.gz

@@ -1,0 +1,3 @@
+KeyErrorin line 94 of /g/scb/zaugg/pefstath/SUM-seq/src/workflow/rules/Snakefile:
+'genomeIdx'
+  File "/g/scb/zaugg/pefstath/SUM-seq/src/workflow/rules/Snakefile", line 94, in <module>
