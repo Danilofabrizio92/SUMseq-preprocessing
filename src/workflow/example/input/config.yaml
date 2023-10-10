@@ -14,7 +14,9 @@ general:
   #Path to the whitelist (used for aligning RNA reads): Here relative to Snakefile
   whiteList: resources/10x_barcodeWhitelist/737K-cratac-v1.revComp.txt
 
-
+  
+  genomeFasta: '/scratch/pefstath/BM_Atlas/reference/hg38.fa'
+  logDir: '/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/SUM-seq_analysis/ATAC/logDir'
 
 Performance:
 
@@ -46,4 +48,11 @@ RNA:
 
 
 ATAC:
-  # TODO
+  inputType_ATAC: "bcl"
+  sampleNames: '/scratch/pefstath/BM_Atlas/scripts/ATAC/sampleSheet_sumseqtest.txt'
+  bclDir: '/scratch/carnold/BM_Atlas' #/scratch/pefstath/BM_Atlas/230711_VH00558_371_AAAWKYHHV
+  demuxDir: '/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/SUM-seq_analysis/ATAC/demuxDir'
+  fastpDir: '/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/SUM-seq_analysis/ATAC/fastpDir'
+  fragmentDir: '/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/SUM-seq_analysis/ATAC/bedDir'
+  chromapIndex: '/scratch/pefstath/BM_Atlas/reference/ATAC/index'
+  chromap: '/home/pefstath/.conda/envs/chromap/bin/chromap'
