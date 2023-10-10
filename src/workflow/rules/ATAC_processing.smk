@@ -8,7 +8,6 @@ configfile: "config.yaml"
 
 #do I have to load the pyhton module?ls
 chromap = config["ATAC"]["chromap"]
-demuxDir = config["ATAC"]["bclDir"]
 
 import pandas
 
@@ -27,8 +26,8 @@ files_demux_ATAC = [s + "_R1_001.fastq.gz" for s in allSamplesUnique_ATAC] + [s 
 rule all:
     input:
         expand(config["ATAC"]["demuxDir"] + "/{sample}_I1_001.fastq.gz", sample = allSamplesUnique_ATAC),
-        expand(config["ATAC"]["fastpDir"] + "/{sample}.json", sample = allSamplesUnique_ATAC)
-       # expand(config["ATAC"]["fragmentDir"] + "/{sample}_fragments.chromap.bed", sample = allSamplesUnique_ATAC)
+        expand(config["ATAC"]["fastpDir"] + "/{sample}.json", sample = allSamplesUnique_ATAC),
+        expand(config["ATAC"]["fragmentDir"] + "/{sample}_fragments.chromap.bed", sample = allSamplesUnique_ATAC)
 
 if config["ATAC"]["inputType_ATAC"] == "bcl":
     rule bcl_convert:
@@ -79,34 +78,33 @@ rule fastp_ATAC:
     wrapper:
         "v2.6.0/bio/fastp"
 
-
-
         
-#rule chromap:
- #   input:
-  #      cellBarcode = config["ATAC"]["demuxDir"] + '/{sample}_I2_001.fastq.gz',
-   #     R1 = config["ATAC"]["demuxDir"] + '/{sample}_R1_001.fastq.gz',
-    #    R2 = config["ATAC"]["demuxDir"] + '/{sample}_R2_001.fastq.gz'
-   # output:
-    #    bed = config["ATAC"]["fragmentDir"] + '/{sample}_fragments.chromap.bed'
-   # message: "Generating fragment file for sample {wildcards.sample} with Chromap..."
-   # threads:20
-   # log:  config["general"]["logDir"] + "/chromap./{sample}.log"
-   # params:
-    #    whiteListFile = config["general"]["whiteList"],
-     #   genomeFasta = config["general"]["genomeFasta"],
-      #  chromapIndex = config["ATAC"]["chromapIndex"]
-   # shell:
-    #    """
-     #   chromap
-      #  --preset atac \
-      #  -x {params.chromapIndex} \
-      #  -r {params.genomeFasta}
-      #  -1 {input.R1} \
-      #  -2 {input.R2} \
-      #  -o {output.bed} \
-      #  -b {input.cellBarcode} 
-      #  --barcode-whitelist {params.whiteListFile} 
-      #  -t {threads}
-      #  """
+rule chromap:
+    input:
+        rules.bcl_convert.output.allSamples,
+        cellBarcode = config["ATAC"]["demuxDir"] + '/{sample}_I2_001.fastq.gz',
+        R1 = config["ATAC"]["demuxDir"] + '/{sample}_R1_001.fastq.gz',
+        R2 = config["ATAC"]["demuxDir"] + '/{sample}_R2_001.fastq.gz'
+    output:
+        bed = config["ATAC"]["fragmentDir"] + '/{sample}_fragments.chromap.bed'
+    message: "Generating fragment file for sample {wildcards.sample} with Chromap..."
+    threads:20
+    log:  config["general"]["logDir"] + "/chromap./{sample}.log"
+    params:
+        whiteListFile = config["general"]["whiteList"],
+        genomeFasta = config["general"]["genomeFasta"],
+        chromapIndex = config["ATAC"]["chromapIndex"]
+    shell:
+        """
+        chromap
+        --preset atac \
+        -x {params.chromapIndex} \
+        -r {params.genomeFasta}
+        -1 {input.R1} \
+        -2 {input.R2} \
+        -o {output.bed} \
+        -b {input.cellBarcode} 
+        --barcode-whitelist {params.whiteListFile} 
+        -t {threads}
+        """
 
