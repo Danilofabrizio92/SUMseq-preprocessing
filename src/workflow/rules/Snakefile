@@ -5,8 +5,8 @@ configfile: "config.yaml"
 #############
 
 #module load Python/3.11.3-GCCcore-12.3.0
+#do I have to load the pyhton module?
 
-#do I have to load the pyhton module?ls
 chromap = config["ATAC"]["chromap"]
 
 import pandas
@@ -103,8 +103,8 @@ rule chromap:
         -1 {input.R1} \
         -2 {input.R2} \
         -o {output.bed} \
-        -b {input.cellBarcode} 
-        --barcode-whitelist {params.whiteListFile} 
+        -b {input.cellBarcode} \
+        --barcode-whitelist {params.whiteListFile} \
         -t {threads}
         """
 
