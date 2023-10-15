@@ -30,8 +30,7 @@ container: "docker://continuumio/miniconda3"
 include: "rules/common.smk"
 include: "rules/ATAC_processing.smk"
 include: "rules/RNA_processing.smk"
-include: "rules/integration.smk"
-
+‚
 
 rule all:
     input:
