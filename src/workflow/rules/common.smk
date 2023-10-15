@@ -18,7 +18,8 @@ onerror:
 # onstart handler will be executed before the workflow starts. Note that dry-runs do not trigger any of the handlers
 onstart:
     print("Reading samples and metadata....\n")
-    print ("Running workflow for the following samples for RNA:\n " + ' \n '.join(map(str, allSamplesUnique_RNA)))
+    if config["general"]["processRNA"]  print ("Running workflow for the following samples for RNA:\n " + ' \n '.join(map(str, allSamplesUnique_RNA)))
+    if config["general"]["processATAC"] print ("Running workflow for the following samples for ATAC:\n " + ' \n '.join(map(str, allSamplesUnique_ATAC)))
 
 # Remove trailing slashes
 ROOT_dir = os.path.normpath(config["general"]["outDir"])
@@ -29,6 +30,10 @@ demuxDir = ROOT_dir + "/RNA/2.Demux"
 fastpDir = ROOT_dir + "/RNA/QC/fastp"
 STARDir  = ROOT_dir + "/RNA/3.STAR"
 
+logDir_ATAC      = ROOT_dir + "/ATAC/LOGS"
+demuxDir_ATAC    = ROOT_dir + "/ATAC/2.Demux"
+fastpDir_ATAC    = ROOT_dir + "/ATAC/QC/fastp"
+fragmentDir_ATAC = ROOT_dir + "/ATAC/4.fragmentDir"
 
 # Define dirs and paths to files - These should be defined in your config file
 #runID = config["general"]["runID"]  # Move it to the config file
@@ -45,22 +50,34 @@ def generateAllInputFiles():
 
     wanted_input = []
 
-    # STAR output files
-    wanted_input.extend(
-        expand(
-            [
-                "{dir}/{sample}/Aligned.sortedByCoord.out.bam",
-                "{dir}/{sample}/Solo.out/GeneFull/raw/{file}"
-            ],
-            dir = STARDir,
-            sample = allSamplesUnique_RNA,
-            file = ["features.tsv.gz", "barcodes.tsv.gz", "matrix.mtx.gz"]
+    # RNA
+    if config["general"]["processRNA"]:
+        wanted_input.extend(
+            expand(
+                [
+                    "{dir}/{sample}/Aligned.sortedByCoord.out.bam",
+                    "{dir}/{sample}/Solo.out/GeneFull/raw/{file}",
+                    "{dir2}/{sample}.html"
+                ],
+                dir = STARDir,
+                dir2 = fastpDir, 
+                sample = allSamplesUnique_RNA,
+                file = ["features.tsv.gz", "barcodes.tsv.gz", "matrix.mtx.gz"]
+            )
         )
-    )
 
-    # fastp output files: Later make part of multiqc
-    wanted_input.extend(
-        expand("{dir}/{sample}.html", dir = fastpDir, sample = allSamplesUnique_RNA)
-    )
+    # ATAC
+    if config["general"]["processATAC"]:
+        wanted_input.extend(
+            expand(
+                [
+                    "{dir}/{sample}_fragments.bed",
+                    "{dir}/{sample}.html",
+                ],
+                dir = fragmentDir_ATAC,
+                dir2 = fastpDir_ATAC, 
+                sample = allSamplesUnique_ATAC
+            )
+        )
 
     return wanted_input

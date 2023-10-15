@@ -7,6 +7,11 @@ general:
   # Root output dir
   outDir: '/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/SUM-seq_analysis'
 
+
+  processRNA: True
+
+  processATAC: True
+
   # runID from aspera folder (230708_VH00558) would be the part of the name that is same for both RNA and ATAC. Currently not used
   # runID: 'test_run'
 
@@ -14,9 +19,7 @@ general:
   #Path to the whitelist (used for aligning RNA reads): Here relative to Snakefile
   whiteList: resources/10x_barcodeWhitelist/737K-cratac-v1.revComp.txt
 
-  
-  genomeFasta: '/scratch/pefstath/BM_Atlas/reference/hg38.fa'
-  logDir: '/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/SUM-seq_analysis/ATAC/logDir'
+  genomeFasta: '/g/zaugg/carnold/Projects/Pipelines/SUMseq/resources/genomes/hg38/Chromap/hg38.fa.gz'
 
 Performance:
 
@@ -38,7 +41,7 @@ RNA:
   barcodes: 'example/input/metadata/demuxSampleSheet_RNA.txt'
 
   # Folder to the STAR index folder for the genome reference.
-  STAR_index: '/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/hg38_idx_ref_genome'
+  STAR_index: '/g/zaugg/carnold/Projects/Pipelines/SUMseq/resources/genomes/hg38/STAR/hg38_idx_ref_genome'
 
   # #Here the merged fastq file with the scifi barcode is stored
   # fastqDir: 'SUM-seq_analysis/RNA/fastq_files'
@@ -48,11 +51,13 @@ RNA:
 
 
 ATAC:
+  # Either "bcl" or "fastq"
   inputType_ATAC: "bcl"
-  sampleNames: '/scratch/pefstath/BM_Atlas/scripts/ATAC/sampleSheet_sumseqtest.txt'
+
   bclDir: '/scratch/carnold/BM_Atlas' #/scratch/pefstath/BM_Atlas/230711_VH00558_371_AAAWKYHHV
-  demuxDir: '/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/SUM-seq_analysis/ATAC/demuxDir'
-  fastpDir: '/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/SUM-seq_analysis/ATAC/fastpDir'
-  fragmentDir: '/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/SUM-seq_analysis/ATAC/bedDir'
-  chromapIndex: '/scratch/pefstath/BM_Atlas/reference/ATAC/index'
-  chromap: '/home/pefstath/.conda/envs/chromap/bin/chromap'
+
+  sampleNames: 'example/input/metadata/sampleNames_ATAC.txt'
+  
+  # Chromap index
+  chromapIndex: '/g/zaugg/carnold/Projects/Pipelines/SUMseq/resources/resources/genomes/hg38/Chromap/index'
+ 
