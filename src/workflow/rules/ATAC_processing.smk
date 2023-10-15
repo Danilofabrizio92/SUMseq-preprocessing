@@ -98,3 +98,37 @@ rule chromap:
         --bc-error-threshold {params.bcErrorThreshold} \
         -t {threads}
         """
+
+
+
+rule mergeFragmentFiles:
+    input:
+        bed        = fragmentDir_ATAC  + '/{sample}_fragments.bed'  #TODO: iterate over multiple samples here
+    output:
+        bed        = fragmentDir_ATAC  + '/{TODO}_fragmentsMerged.bed'
+    message: "Merged fragment file for TODO"
+    threads: 24
+    log:  logDir_ATAC + "/processMergedFragmentFiles.{TODO}.log"
+    params: 
+    script: "mergeFragmentFiles.R"
+
+
+rule processMergedFragmentFiles:
+    input:
+        bed        = fragmentDir_ATAC  + '/{TODO}_fragmentsMerged.bed'
+    output:
+        bed        = temp(fragmentDir_ATAC  + '/{TODO}_fragmentsMerged.s.bed'),
+        bedgz      = fragmentDir_ATAC  + '/{TODO}_fragmentsMerged.s.bed.gz',
+        bedgzIndex = fragmentDir_ATAC  + '/{TODO}_fragmentsMerged.s.bed.gz.tbi',
+    message: "Processing merged fragment file for TODO"
+    threads: 24
+    log:  logDir_ATAC + "/processMergedFragmentFiles.{TODO}.log"
+    params: 
+    shell:
+        """
+        sort --parallel {threads} -k 1,1 -k2,2n -o {output.bed} {input.bed};
+        bgzip -@ {threads} {output.bed};
+        tabix -p bed {output.bedgz};
+        """
+
+    # TODO: FOR EACH merged file
