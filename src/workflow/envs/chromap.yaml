@@ -1,0 +1,16 @@
+name: chromap
+channels:
+  - conda-forge
+  - bioconda
+  - defaults
+  - r
+dependencies:
+  - _libgcc_mutex=0.1=conda_forge
+  - _openmp_mutex=4.5=2_gnu
+  - chromap=0.2.5=hdcf5f25_2
+  - libgcc-ng=13.2.0=h807b86a_2
+  - libgomp=13.2.0=h807b86a_2
+  - libstdcxx-ng=13.2.0=h7e041cc_2
+  - libzlib=1.2.13=hd590300_5
+  - zlib=1.2.13=hd590300_5
+prefix: /home/carnold/miniconda3/envs/chromap

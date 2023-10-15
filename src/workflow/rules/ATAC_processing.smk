@@ -79,7 +79,7 @@ rule chromap:
         bed = fragmentDir_ATAC  + '/{sample}_fragments.bed'
     message: "Generating fragment file for sample {wildcards.sample} with Chromap..."
     threads: 20
-    conda: TODO
+    conda: "envs/chromap.yaml"
     log:  logDir_ATAC + "/chromap/{sample}.log"
     params: 
         bcErrorThreshold = "2",
