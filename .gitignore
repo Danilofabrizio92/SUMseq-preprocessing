@@ -3,3 +3,5 @@ TODO
 .Rproj.user
 .snakemake
 ._*
+*.DS_Store
+.Rhistory
