@@ -15,12 +15,12 @@ def getFastqForSampleName(sampleName, readType):
     inputFile = []
 
     # Return either the R1, R2, I2 or I2 file
-    inputFile.append(numpy.asarray(samplesData.loc[samplesData["sampleName"] == sampleName, readType))
+    inputFile.append(numpy.asarray(samplesData.loc[samplesData["sampleName"] == sampleName, readType]))
     return inputFile
 
-#####################
-# RNA PREPROCESSING #
-#####################
+####################
+#RNA PREPROCESSING #
+####################
 sampleTable_RNA = readAndCheck_sampleTable_RNA(config["RNA"]["barcodes"])
 
 allSamplesUnique_RNA = sampleTable_RNA["sampleName"].tolist()
@@ -31,11 +31,12 @@ files_demux_RNA = [s + "_R1.fastq.gz" for s in allSamplesUnique_RNA] + [s + "_R2
 if os.path.exists(config["Performance"]["STAR_tempDir"]):
     shutil.rmtree(config["Performance"]["STAR_tempDir"])
 
-os.mkdir(config["Performance"]["STAR_tempDir"])
+path = Path(config["Performance"]["STAR_tempDir"])
+path.mkdir(parents=True, exist_ok=True)
 
-#########
-# RULES #
-#########
+########
+#RULES #
+########
 
 # runInfo file: S0 / 001, where this comes from
 # no-lane-splitting: always S0 or 001
@@ -44,7 +45,7 @@ os.mkdir(config["Performance"]["STAR_tempDir"])
 if config["RNA"]["inputType_RNA"] == "bcl":
     rule bcl2fastq:
         input:
-            configFile = config["RNA"]["bcl_dir"] + "/RunInfo.xml" # One exemplary file from the many files needed to run bcl2fastq
+            configFile = config["RNA"]["bclDir"] + "/RunInfo.xml" # One exemplary file from the many files needed to run bcl2fastq
         output:
         # see /scratch/pefstath/BM_Atlas/bcl2fastq_out/230708_VH00558_369_AAAWL7GHV
             I1_read = fastqDir + "/Undetermined_S0_I1_001.fastq.gz",
@@ -55,7 +56,7 @@ if config["RNA"]["inputType_RNA"] == "bcl":
         envmodules: "bcl2fastq2/2.20.0-GCC-11.2.0"
         threads: 20
         params:
-            inputDir = config["RNA"]["bcl_dir"],
+            inputDir = config["RNA"]["bclDir"],
             OutDir =  fastqDir,
             mask = 0,
             otherOptions = "--create-fastq-for-index-reads --no-lane-splitting"
@@ -208,4 +209,4 @@ rule STARsolo:
         gzip {output.features} && gzip {output.barcode} && gzip {output.matrix}
         """
 
-# TODO: Knee plot rule missing
+#TODO: Knee plot rule missing

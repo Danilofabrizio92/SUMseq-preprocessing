@@ -18,8 +18,8 @@ onerror:
 # onstart handler will be executed before the workflow starts. Note that dry-runs do not trigger any of the handlers
 onstart:
     print("Reading samples and metadata....\n")
-    if config["general"]["processRNA"]  print ("Running workflow for the following samples for RNA:\n " + ' \n '.join(map(str, allSamplesUnique_RNA)))
-    if config["general"]["processATAC"] print ("Running workflow for the following samples for ATAC:\n " + ' \n '.join(map(str, allSamplesUnique_ATAC)))
+    if config["general"]["processRNA"]:  print ("Running workflow for the following samples for RNA:\n " + ' \n '.join(map(str, allSamplesUnique_RNA)))
+    if config["general"]["processATAC"]: print ("Running workflow for the following samples for ATAC:\n " + ' \n '.join(map(str, allSamplesUnique_ATAC)))
 
 # Remove trailing slashes
 ROOT_dir = os.path.normpath(config["general"]["outDir"])
@@ -60,7 +60,7 @@ def generateAllInputFiles():
                     "{dir2}/{sample}.html"
                 ],
                 dir = STARDir,
-                dir2 = fastpDir, 
+                dir2 = fastpDir,
                 sample = allSamplesUnique_RNA,
                 file = ["features.tsv.gz", "barcodes.tsv.gz", "matrix.mtx.gz"]
             )
@@ -72,10 +72,10 @@ def generateAllInputFiles():
             expand(
                 [
                     "{dir}/{sample}_fragments.bed",
-                    "{dir}/{sample}.html",
+                    "{dir2}/{sample}.html",
                 ],
                 dir = fragmentDir_ATAC,
-                dir2 = fastpDir_ATAC, 
+                dir2 = fastpDir_ATAC,
                 sample = allSamplesUnique_ATAC
             )
         )

@@ -15,17 +15,17 @@ sampleTable_ATAC = readAndCheck_sampleTable_ATAC(config["ATAC"]["sampleNames"])
 allSamplesUnique_ATAC = sampleTable_ATAC["sampleName"].tolist()
 files_demux_ATAC = [s + "_R1_001.fastq.gz" for s in allSamplesUnique_ATAC] + [s + "_R2_001.fastq.gz" for s in allSamplesUnique_ATAC] + [s + "_I1_001.fastq.gz" for s in allSamplesUnique_ATAC] + [s + "_I2_001.fastq.gz" for s in allSamplesUnique_ATAC]
 
+# Check https://support-docs.illumina.com/SW/DRAGEN_v41/Content/SW/DRAGEN/SampleSheet.htm?Highlight=sampleSheet for right format
 
 if config["ATAC"]["inputType_ATAC"] == "bcl":
     rule bcl_convert:
         input:
             sampleTable = config["ATAC"]["sampleNames"],
             configFile = config["ATAC"]["bclDir"] + "/RunInfo.xml"
-
         output:
         # see /scratch/pefstath/BM_Atlas/ATAC/230711_VH00558_371_AAAWKYHHV/demultiplex_dir_ATAC
             allSamples = expand("{dir}/{sample}", dir = demuxDir_ATAC, sample = files_demux_ATAC),
-            I1_read = demuxDir_ATAC + "/Undetermined_I1_001.fastq.gz", 
+            I1_read = demuxDir_ATAC + "/Undetermined_I1_001.fastq.gz",
             I2_read = demuxDir_ATAC + "/Undetermined_I2_001.fastq.gz",
             R1_read = demuxDir_ATAC + "/Undetermined_R1_001.fastq.gz",
             R2_read = demuxDir_ATAC + "/Undetermined_R2_001.fastq.gz"
@@ -46,7 +46,7 @@ if config["ATAC"]["inputType_ATAC"] == "bcl":
             --sample-sheet {input.sampleTable} \
             --bcl-num-conversion-threads {threads} \
             --bcl-num-compression-threads {threads} \
-            --bcl-num-decompression-threads {threads} 
+            --bcl-num-decompression-threads {threads}
             """
 
 
@@ -66,7 +66,7 @@ rule fastp_ATAC:
     wrapper:
         "v2.6.0/bio/fastp"
 
-    
+
 rule chromap:
     input:
         cellBarcode = demuxDir_ATAC + '/{sample}_I2_001.fastq.gz',
@@ -81,7 +81,7 @@ rule chromap:
     threads: 20
     conda: "envs/chromap.yaml"
     log:  logDir_ATAC + "/chromap/{sample}.log"
-    params: 
+    params:
         bcErrorThreshold = "2",
         preset = "atac"
     shell:
@@ -99,36 +99,39 @@ rule chromap:
         -t {threads}
         """
 
+# Mikaels original version, let's keep this here for now in case we need to revert back
+# rule mergeFragmentFiles:
+#     input:
+#         bed  = expand('{dir}/{sample}_fragments.bed', dir = fragmentDir_ATAC, sample = allSamplesUnique_ATAC)
+#     output:
+#         bed  = fragmentDir_ATAC  + '/allSamples_fragments.merged.bed'
+#     message: "Merged fragment file for all samples"
+#     threads: 16
+#     log:  logDir_ATAC + "/mergeFragmentFiles.log"
+#     params:
+#     shell:
+#         """
+#         Rscript scripts/ATAC/mergeFragmentFiles.R \
+#          --input {input.bed} \
+#          --output {output.bed} \
+#          --threads {threads}
+#         """
 
-
-rule mergeFragmentFiles:
+# I transformed Mikaels R solution to a pure shell version, simpler and hopefulyl also quicker / less memory consuming
+rule processFragmentFiles:
     input:
-        bed        = fragmentDir_ATAC  + '/{sample}_fragments.bed'  #TODO: iterate over multiple samples here
+        bed      = expand('{dir}/{sample}_fragments.bed', dir = fragmentDir_ATAC, sample = allSamplesUnique_ATAC)
     output:
-        bed        = fragmentDir_ATAC  + '/{TODO}_fragmentsMerged.bed'
-    message: "Merged fragment file for TODO"
-    threads: 24
-    log:  logDir_ATAC + "/processMergedFragmentFiles.{TODO}.log"
-    params: 
-    script: "mergeFragmentFiles.R"
-
-
-rule processMergedFragmentFiles:
-    input:
-        bed        = fragmentDir_ATAC  + '/{TODO}_fragmentsMerged.bed'
-    output:
-        bed        = temp(fragmentDir_ATAC  + '/{TODO}_fragmentsMerged.s.bed'),
-        bedgz      = fragmentDir_ATAC  + '/{TODO}_fragmentsMerged.s.bed.gz',
-        bedgzIndex = fragmentDir_ATAC  + '/{TODO}_fragmentsMerged.s.bed.gz.tbi',
-    message: "Processing merged fragment file for TODO"
-    threads: 24
-    log:  logDir_ATAC + "/processMergedFragmentFiles.{TODO}.log"
-    params: 
+        bed      = fragmentDir_ATAC  + '/allSamples_fragments.merged.s.bed.gz',
+        bedIndex = fragmentDir_ATAC  + '/allSamples_fragments.merged.s.bed.gz.tbi'
+    message: "Processing fragment files and concatanate them"
+    threads: 16
+    log:  logDir_ATAC + "/processFragmentFiles.log"
+    params:
     shell:
         """
-        sort --parallel {threads} -k 1,1 -k2,2n -o {output.bed} {input.bed};
-        bgzip -@ {threads} {output.bed};
-        tabix -p bed {output.bedgz};
+        awk '{print $1, $2, $3, $4"_"FILENAME, $5}' {input.bed} | sort --parallel {threads} -k 1,1 -k2,2n | bgzip -@ {threads} > {output.bed} &&
+        tabix -p bed {output.bed}
         """
 
-    # TODO: FOR EACH merged file
+    # TODO: More rules that dont need data-specific thresholds?

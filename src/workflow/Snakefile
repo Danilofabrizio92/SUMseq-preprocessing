@@ -14,7 +14,7 @@ import shutil
 from pathlib import Path
 import numpy
 
-# To allow the profile yaml to be I sugges
+# To allow the profile yaml to be in a more general format
 min_version("7.29.0")
 
 configfile: "example/input/config.yaml"
@@ -30,7 +30,7 @@ container: "docker://continuumio/miniconda3"
 include: "rules/common.smk"
 include: "rules/ATAC_processing.smk"
 include: "rules/RNA_processing.smk"
-‚
+
 
 rule all:
     input:

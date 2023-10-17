@@ -13,7 +13,7 @@
 configFile="config.yaml"
 
 # Here, we used the main Snakefile in the project folder, for development purposes
-snakefile="/g/zaugg/carnold/Projects/Pipelines/SUM-seq/src/workflow/Snakefile"
+snakefile="/g/zaugg/carnold/Projects/Pipelines/SUMseq/src/workflow/Snakefile"
 
 #######################
 # PERFORMANCE OPTIONS #
