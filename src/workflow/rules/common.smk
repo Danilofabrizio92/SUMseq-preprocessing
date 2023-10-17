@@ -37,6 +37,8 @@ fastpDir_ATAC    = ROOT_dir + "/ATAC/QC/fastp"
 fastqcDir_ATAC   = ROOT_dir + "/ATAC/QC/fastqc"
 fragmentDir_ATAC = ROOT_dir + "/ATAC/4.fragmentDir"
 
+multiqcDir       = ROOT_dir + "/QC_RNA+ATAC/multiqc"
+
 # Define dirs and paths to files - These should be defined in your config file
 #runID = config["general"]["runID"]  # Move it to the config file
 
@@ -60,11 +62,13 @@ def generateAllInputFiles():
                     "{dir}/{sample}/Aligned.sortedByCoord.out.bam",
                     "{dir}/{sample}/Solo.out/GeneFull/raw/{file}",
                     "{dir2}/{sample}.html",
-                    "{dir3}/{sample}_{read}.html"
+                    "{dir3}/{sample}_{read}.html",
+                    "{dir4}/multiqc.html"
                 ],
                 dir = STARDir,
                 dir2 = fastpDir,
                 dir3 = fastqcDir,
+                dir4 = multiqcDir,
                 sample = allSamplesUnique_RNA,
                 file = ["features.tsv.gz", "barcodes.tsv.gz", "matrix.mtx.gz"],
                 read = ["R1", "R2"]

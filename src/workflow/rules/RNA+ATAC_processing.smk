@@ -1,0 +1,16 @@
+
+# Taken from https://snakemake-wrappers.readthedocs.io/en/stable/wrappers/multiqc.html
+# Adjust end so that multiqc always runs in the end
+rule multiqc_dir:
+    input:
+        end_RNA  = expand("{dir}/{sample}/Aligned.sortedByCoord.out.bam", dir = STARDir, sample = allSamplesUnique_RNA),
+        end_ATAC = expand("{dir}/allSamples_fragments.merged.s.bed.gz", dir = fragmentDir_ATAC)
+    output: multiqcDir + "/multiqc.html"
+    params:
+        extra = "--config  " + "resources/multiqc/multiqc_config.yaml"
+    log: logDir + "/multiqc.log"
+    wrapper:
+        "v2.6.0/bio/multiqc"
+
+
+# DO NOT PUT RULES AFTER multiqc but before and adjust multiqc input to enforce that it runs last

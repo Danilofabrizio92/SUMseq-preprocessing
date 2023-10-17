@@ -144,10 +144,10 @@ rule processFragmentFiles:
     params:
     shell:
         """
-        awk '{print $1, $2, $3, $4"_"FILENAME, $5}' {input.bed} | sort --parallel {threads} -k 1,1 -k2,2n | bgzip -@ {threads} > {output.bed} &&
+        awk '{{print $1, $2, $3, $4"_"FILENAME, $5}}' {input.bed} | sort --parallel {threads} -k 1,1 -k2,2n | bgzip -@ {threads} > {output.bed} &&
         tabix -p bed {output.bed}
         """
 
 # TODO: More rules that dont need data-specific thresholds?
-# multiqc
+
 # general ArchR object generation

@@ -224,4 +224,3 @@ rule STARsolo:
         """
 
 #TODO: Knee plot rule missing
-# fastqc

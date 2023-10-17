@@ -1,0 +1,30 @@
+module_order:
+    - fastqc:
+        name: 'FastQC (before trimming)'
+        info: 'This section of the report shows FastQC results before adapter trimming.'
+        path_filters:
+              - '*beforeTrimming*_fastqc.zip'
+    - trimmomatic:
+        name: 'Trimmomatic (PE)'
+        info: 'This section of the report shows the trimmomatic results for pair ended reads'
+        path_filters: '*LOGS_AND_BENCHMARKS*trimming_PE_TrimmomaticOutput*.log'
+    - trimmomatic:
+        name: 'Trimmomatic (SE)'
+        info: 'This section of the report shows the trimmomatic results for single ended reads'
+        path_filters: '*LOGS_AND_BENCHMARKS*trimming_PE_TrimmomaticOutput*.log'
+    - fastqc:
+        name: 'FastQC (after trimming)'
+        info: 'This section of the report shows FastQC results after adapter trimming.'
+        path_filters:
+              - '*afterTrimming*_fastqc.zip'
+    - bowtie2:
+        name: 'Bowtie2'
+        info: 'This section of the report shows the Bowtie2 alignement results'
+        path_filters:
+            - '*LOGS_AND_BENCHMARKS/Bowtie2_alignment.*.log'
+
+    - macs2:
+        name: "Macs2 (Non-Stringent)"
+        info: 'This section shows the Macs2 results after non stringent peak calling.'
+        path_filters:
+            - '*PeakCalling/nonStringent*.nonStringent_peaks.xls'
