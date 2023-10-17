@@ -1,0 +1,58 @@
+##########################################
+# SNAKEMAKE PROFILE FOR SUM-Seq PIPELINE #
+##########################################
+
+# Performance
+cores: 16
+local-cores: 2
+latency-wait: 300
+restart-times: 0
+
+# Development options
+printshellcmds: True
+notemp: true
+keep-going: True
+reason: True
+
+## Rules for incomplete rule exits
+rerun-incomplete: True
+keep-incomplete: False
+
+
+# Container, modules and conda
+use-singularity: False
+# singularity-prefix: "/g/zaugg/zaugg_shared/Programs/Snakemake/singularity"
+# singularity-args: "--bind /g/scb,/g/scb2,/g/zaugg,/scratch"
+
+use-conda: True
+use-envmodules: True
+
+# Cluster options
+slurm: False
+max-jobs-per-second: 10
+max-status-checks-per-second: 10
+show-failed-logs: True
+
+default-resources:
+  - "slurm_account=zaugg"
+  - "slurm_partition=htc"
+
+set-threads:
+  bcl2fastq: 20
+  joint_barcodes: 16
+  fastp_RNA: 8
+  STARsolo: 16
+
+set-resources:
+  bcl2fastq:
+    mem_mb: 35000
+    runtime: "20:00:00"
+  joint_barcodes:
+    mem_mb: 10000
+    runtime: "15:00:00"
+  fastp_RNA:
+    mem_mb: 10000
+    runtime: "02:00:00"
+  STARsolo:
+    mem_mb: 40000
+    runtime: "05:00:00"

@@ -18,7 +18,7 @@ general:
 
 
   #Path to the barcode whitelist, needed for both RNA and ATAC processing. Relative to the directory from which you invoke snakemake
-  whiteList: "../../resources/10x_barcodeWhitelist/737K-cratac-v1.revComp.txt"
+  whiteList: "resources/10x_barcodeWhitelist/737K-cratac-v1.revComp.txt"
 
   genomeFasta: "/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/resources/genomes/hg38/Chromap/hg38.fa.gz"
 
@@ -41,7 +41,7 @@ RNA:
   # e.g. NNNNNNNNNNNNNNNNNNNNNNNNCCGTAAATTAC
 
   # Path to the barcode sample sheet. Relative to the directory from which you invoke snakemake
-  barcodes: 'metadata/demuxSampleSheet_RNA.txt'
+  barcodes: 'example/input/metadata/demuxSampleSheet_RNA.txt'
 
   # Folder to the STAR index folder for the genome reference.
   STAR_index: '/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/resources/genomes/hg38/STAR/hg38_idx_ref_genome'
@@ -61,7 +61,7 @@ ATAC:
   bclDir: '/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/data/ATAC/bcl/230711_VH00558_371_AAAWKYHHV'
 
   # Path to the sample sheet. Relative to the directory from which you invoke snakemake
-  sampleNames: 'metadata/TODO_check/sampleNames_ATAC.txt'
+  sampleNames: 'example/input/metadata/TODO_check/sampleNames_ATAC.txt'
 
   # Chromap index
   chromapIndex: '/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/resources/genomes/hg38/Chromap/index'
