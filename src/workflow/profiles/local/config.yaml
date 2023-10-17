@@ -42,17 +42,3 @@ set-threads:
   joint_barcodes: 16
   fastp_RNA: 8
   STARsolo: 16
-
-set-resources:
-  bcl2fastq:
-    mem_mb: 35000
-    runtime: "20:00:00"
-  joint_barcodes:
-    mem_mb: 10000
-    runtime: "15:00:00"
-  fastp_RNA:
-    mem_mb: 10000
-    runtime: "02:00:00"
-  STARsolo:
-    mem_mb: 40000
-    runtime: "05:00:00"
