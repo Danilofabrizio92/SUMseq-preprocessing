@@ -24,15 +24,17 @@ onstart:
 # Remove trailing slashes
 ROOT_dir = os.path.normpath(config["general"]["outDir"])
 
-logDir   = ROOT_dir + "/RNA/LOGS"
-fastqDir = ROOT_dir + "/RNA/1.fastq"
-demuxDir = ROOT_dir + "/RNA/2.Demux"
-fastpDir = ROOT_dir + "/RNA/QC/fastp"
-STARDir  = ROOT_dir + "/RNA/3.STAR"
+logDir    = ROOT_dir + "/RNA/LOGS"
+fastqDir  = ROOT_dir + "/RNA/1.fastq"
+demuxDir  = ROOT_dir + "/RNA/2.Demux"
+fastpDir  = ROOT_dir + "/RNA/QC/fastp"
+fastqcDir = ROOT_dir + "/RNA/QC/fastqc"
+STARDir   = ROOT_dir + "/RNA/3.STAR"
 
 logDir_ATAC      = ROOT_dir + "/ATAC/LOGS"
 demuxDir_ATAC    = ROOT_dir + "/ATAC/2.Demux"
 fastpDir_ATAC    = ROOT_dir + "/ATAC/QC/fastp"
+fastqcDir_ATAC   = ROOT_dir + "/ATAC/QC/fastqc"
 fragmentDir_ATAC = ROOT_dir + "/ATAC/4.fragmentDir"
 
 # Define dirs and paths to files - These should be defined in your config file
@@ -57,12 +59,15 @@ def generateAllInputFiles():
                 [
                     "{dir}/{sample}/Aligned.sortedByCoord.out.bam",
                     "{dir}/{sample}/Solo.out/GeneFull/raw/{file}",
-                    "{dir2}/{sample}.html"
+                    "{dir2}/{sample}.html",
+                    "{dir3}/{sample}_{read}.html"
                 ],
                 dir = STARDir,
                 dir2 = fastpDir,
+                dir3 = fastqcDir,
                 sample = allSamplesUnique_RNA,
-                file = ["features.tsv.gz", "barcodes.tsv.gz", "matrix.mtx.gz"]
+                file = ["features.tsv.gz", "barcodes.tsv.gz", "matrix.mtx.gz"],
+                read = ["R1", "R2"]
             )
         )
 
@@ -73,10 +78,13 @@ def generateAllInputFiles():
                 [
                     "{dir}/{sample}_fragments.bed",
                     "{dir2}/{sample}.html",
+                    "{dir3}/{sample}_{read}.html"
                 ],
                 dir = fragmentDir_ATAC,
                 dir2 = fastpDir_ATAC,
-                sample = allSamplesUnique_ATAC
+                dir3 = fastqcDir_ATAC,
+                sample = allSamplesUnique_ATAC,
+                read = ["R1_001", "R2_001"]
             )
         )
 

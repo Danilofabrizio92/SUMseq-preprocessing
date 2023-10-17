@@ -66,6 +66,20 @@ rule fastp_ATAC:
     wrapper:
         "v2.6.0/bio/fastp"
 
+# Rule fastp: Quality profiling
+rule fastqc_ATAC:
+    input:
+        sample=expand("{dir}/{{sample}}_{{read}}.fastq.gz", dir = demuxDir_ATAC)
+    output:
+        html = fastqcDir_ATAC + "/{sample}_{read}.html",
+        zip  = fastqcDir_ATAC + "/{sample}_{read}_fastqc.zip"
+    params:
+        extra = "--quiet"
+    log: logDir_ATAC  + "/fastqc/{sample}_{read}.log"
+    threads: 1
+    wrapper:
+        "v2.6.0/bio/fastqc"
+
 
 rule chromap:
     input:
@@ -135,3 +149,5 @@ rule processFragmentFiles:
         """
 
 # TODO: More rules that dont need data-specific thresholds?
+# multiqc
+# general ArchR object generation

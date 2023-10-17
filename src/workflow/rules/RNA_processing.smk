@@ -142,6 +142,20 @@ rule fastp_RNA:
     wrapper:
         "v2.6.0/bio/fastp"
 
+# Rule fastp: Quality profiling
+rule fastqc_RNA:
+    input:
+        sample=expand("{dir}/{{sample}}_{{read}}.fastq.gz", dir = demuxDir)
+    output:
+        html = fastqcDir + "/{sample}_{read}.html",
+        zip  = fastqcDir + "/{sample}_{read}_fastqc.zip"
+    params:
+        extra = "--quiet"
+    log: logDir  + "/fastqc/{sample}_{read}.log"
+    threads: 1
+    wrapper:
+        "v2.6.0/bio/fastqc"
+
 # Rule STARsolo: Alignment and feature counting
 rule STARsolo:
     input:
@@ -210,3 +224,4 @@ rule STARsolo:
         """
 
 #TODO: Knee plot rule missing
+# fastqc
