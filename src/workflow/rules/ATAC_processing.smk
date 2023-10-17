@@ -88,13 +88,13 @@ rule chromap:
         """
         chromap \
         --preset {params.preset} \
-        -x {params.chromapIndex} \
-        -r {params.genomeFasta}
+        -x {input.chromapIndex} \
+        -r {input.genomeFasta}
         -1 {input.R1} \
         -2 {input.R2} \
         -o {output.bed} \
         -b {input.cellBarcode} \
-        --barcode-whitelist {params.whiteListFile} \
+        --barcode-whitelist {input.whiteListFile} \
         --bc-error-threshold {params.bcErrorThreshold} \
         -t {threads}
         """

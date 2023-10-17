@@ -7,5 +7,5 @@ Generally, the output folder is set to a (shared) directory outside the reposito
 
 Then run snakemake as follows:
 
-    - navigate to the `workflow` directory of the repository (where the Snakefile is located) and run snakemake. You may either use the `local` or the `slurm` profile, see the `profiles` folder and the README in there for more explanations. For example, for local execution (on seneca, for example)  type `snakemake --dry-run --profile profiles/local`
+    - navigate to the `workflow` directory of the repository (where the Snakefile is located) and run snakemake. You may either use the `local` or the `slurm` profile, see the `profiles` folder and the README in there for more explanations. For example, for local execution (on seneca, for example)  type `snakemake --profile profiles/local --dry-run`
     
