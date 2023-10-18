@@ -70,7 +70,7 @@ def generateAllInputFiles():
                 dir3 = fastqcDir,
                 dir4 = multiqcDir,
                 sample = allSamplesUnique_RNA,
-                file = ["features.tsv.gz", "barcodes.tsv.gz", "matrix.mtx.gz"],
+                file = ["features.tsv", "barcodes.tsv", "matrix.mtx"],
                 read = ["R1", "R2"]
             )
         )

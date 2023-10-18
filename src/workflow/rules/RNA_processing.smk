@@ -25,6 +25,7 @@ sampleTable_RNA = readAndCheck_sampleTable_RNA(config["RNA"]["barcodes"])
 
 allSamplesUnique_RNA = sampleTable_RNA["sampleName"].tolist()
 
+# Use standard names of je demultiplex how files are named
 files_demux_RNA = [s + "_R1.fastq.gz" for s in allSamplesUnique_RNA] + [s + "_R2.fastq.gz" for s in allSamplesUnique_RNA]
 
 # Delete STAR temp directory before starting (STAR errors out otherwise if it already exists)
@@ -164,9 +165,9 @@ rule STARsolo:
         indexDir = config["RNA"]["STAR_index"]
     output:
         bamfile  = STARDir + "/{sample}/Aligned.sortedByCoord.out.bam",
-        features = STARDir + "/{sample}/Solo.out/GeneFull/raw/features.tsv.gz",
-        barcode  = STARDir + "/{sample}/Solo.out/GeneFull/raw/barcodes.tsv.gz",
-        matrix   = STARDir + "/{sample}/Solo.out/GeneFull/raw/matrix.mtx.gz"
+        features = STARDir + "/{sample}/Solo.out/GeneFull/raw/features.tsv",
+        barcode  = STARDir + "/{sample}/Solo.out/GeneFull/raw/barcodes.tsv",
+        matrix   = STARDir + "/{sample}/Solo.out/GeneFull/raw/matrix.mtx"
     message: "Aligning sample {wildcards.sample} with STAR..."
     envmodules: "STAR/2.7.11a-GCC-12.3.0"
     threads: 16
@@ -183,7 +184,7 @@ rule STARsolo:
         features = 'GeneFull',
         UMIfiltering = 'MultiGeneUMI_CR',
         dedup = '1MM_CR',
-        outDir  = lambda wc: STARDir + '/' + wc.sample,
+        outDir  = lambda wc: STARDir + '/' + wc.sample + "/",
         tempDir = lambda wc: config["Performance"]["STAR_tempDir"] + '/' + wc.sample,
 
     shell:
@@ -219,8 +220,7 @@ rule STARsolo:
         --outSAMtype BAM SortedByCoordinate \
         --clip3pAdapterSeq AAAAAAAA \
         --soloMultiMappers EM \
-        --quantMode GeneCounts &&
-        gzip {output.features} && gzip {output.barcode} && gzip {output.matrix}
+        --quantMode GeneCounts
         """
 
 #TODO: Knee plot rule missing

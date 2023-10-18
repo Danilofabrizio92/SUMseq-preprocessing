@@ -19,7 +19,7 @@ rule multiqc_dir:
     input: multiqc_input(config["general"]["processRNA"], config["general"]["processATAC"])
     output: multiqcDir + "/multiqc.html"
     params:
-        extra = "--config  " + "resources/multiqc/multiqc_config.yaml"
+        # extra = "--config  " + "resources/multiqc/multiqc_config.yaml"
     log: logDir + "/multiqc.log"
     wrapper:
         "v2.6.0/bio/multiqc"
