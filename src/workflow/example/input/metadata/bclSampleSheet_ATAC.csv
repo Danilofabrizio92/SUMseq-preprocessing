@@ -2,7 +2,6 @@
 FileFormatVersion,2
 ,
 [BCLConvert_Settings],
-BarcodeMismatchesIndex1,
 CreateFastqForIndexReads,1
 TrimUMI,0
 OverrideCycles,Y55;I11;U16;Y55

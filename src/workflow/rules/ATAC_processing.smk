@@ -36,12 +36,13 @@ if config["ATAC"]["inputType_ATAC"] == "bcl":
         params:
             inputDir = config["ATAC"]["bclDir"],
             outDir =  demuxDir_ATAC,
-            NoLaneSplitting = True
+            NoLaneSplitting = "true"
         shell:
             """
             bcl-convert \
             --bcl-input-directory {params.inputDir} \
-            --output-directory ${params.outDir} \
+            --output-directory {params.outDir} \
+            --force \
             --no-lane-splitting {params.NoLaneSplitting} \
             --sample-sheet {input.sampleTable} \
             --bcl-num-conversion-threads {threads} \
