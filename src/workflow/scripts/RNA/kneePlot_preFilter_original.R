@@ -5,21 +5,24 @@ library(BiocParallel)
 library(pbmcapply)
 library(patchwork)
 
-dir = "/scratch/marttine/macrophageNeuron/RNA/"
-pltdir = "/g/scb/zaugg/zaugg_shared/projects/midaseq/preprocessing/macrophageNeuron/macrophage/RNA/"
+
+
+
+dir = "/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/output/RNA/3.STAR/"
+pltdir = "/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/output/RNA/QC/kneeplot"
+
 
 # samples
-samples = unique(read.table("/g/scb/zaugg/zaugg_shared/projects/midaseq/preprocessing/macrophageNeuron/demuxSampleSheet_RNA.txt")$V1)
-samples = samples[grepl("Macrophages", samples)]
+samples = unique(read.table("/g/scb/zaugg/pefstath/SUMseq/src/workflow/example/input/metadata/sampleSheet_RNA.tsv")$V1)
 
 # read in matrix
 matrix = pbmclapply(samples, function(i) {
   # read matrix
-  mtx = readMM(paste0(dir,i,"/Solo.out/GeneFull_Ex50pAS/raw/matrix.mtx.gz"))
+  mtx = readMM(paste0(dir,i,"/Solo.out/GeneFull/raw/matrix.mtx"))
 
   # assign col/rownames
-  rownames(mtx) = read.table(paste0(dir,i,"/Solo.out/GeneFull_Ex50pAS/raw/features.tsv.gz"))$V2
-  colnames(mtx) = read.table(paste0(dir,i,"/Solo.out/GeneFull_Ex50pAS/raw/barcodes.tsv.gz"))$V1
+  rownames(mtx) = read.table(paste0(dir,i,"/Solo.out/GeneFull/raw/features.tsv"))$V2
+  colnames(mtx) = read.table(paste0(dir,i,"/Solo.out/GeneFull/raw/barcodes.tsv"))$V1
 
   #matrix[[i]] = mtx
   return(mtx)
@@ -29,7 +32,7 @@ names(matrix) = samples
 
 # determine knee/inflection
 brOut = pbmclapply(matrix, function(x) {barcodeRanks(x, BPPARAM = MulticoreParam(workers = 2))}, mc.cores = 4)
-#brOut = pbmclapply(matrix, function(x) {emptyDrops(x, BPPARAM = MulticoreParam(workers = 2))}, mc.cores = 16)
+#brOut = pbmclapply(matrix, function(x) {emptyDrops(x, BPPARAM = MulticoreParam(workers = 2))}, mc.cores = 16) #make a parameter
 names(brOut) = samples
 
 # cell classification by inflection
@@ -151,3 +154,4 @@ filteredMatrix = mergedMatrix[keep,]
 writeMM(filteredMatrix, paste0(pltdir,"matrix.mtx"))
 write.table(colnames(filteredMatrix), paste0(pltdir,"barcodes.tsv"), sep = "\t", row.names = F, quote = F)
 write.table(rownames(filteredMatrix), paste0(pltdir,"features.tsv"), sep = "\t", row.names = F, quote = F)
+

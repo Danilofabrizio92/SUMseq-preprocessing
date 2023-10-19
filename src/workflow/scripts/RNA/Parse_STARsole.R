@@ -1,4 +1,13 @@
 ## Parse STAR outputs
+library(ComplexHeatmap)
+library(RColorBrewer)
+library(draw)
+library(reshape2)
+
+
+dir <- file.path("/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/output/RNA/3.STAR")
+samples=read.table("/g/scb/zaugg/pefstath/SUMseq/src/workflow/example/input/metadata/RNA_samplesheet.txt", header = FALSE)
+
 
 # create an empty list to store STAR logs
 starLog <- list()
@@ -121,3 +130,66 @@ draw(h2 + h3,
      # column_title = "Note, colnames may be misleading, see STAR manual for definitions",
      padding = unit(c(20, 10, 2, 10), "mm"))
 
+----------------------- updated version ------------------------
+
+# Load required libraries
+library(tidyverse)
+library(doParallel)
+library(furrr)
+library(stringr)
+
+# Set up parallel processing
+num_cores <- 4
+cl <- makeCluster(num_cores)
+registerDoParallel(cl)
+
+# Define functions for processing log files and mapping stats
+processLog <- function(file_path) {
+  l <- read.table(file_path, sep = "\t", fill = TRUE)
+  l <- data.frame(metric = sub(":", "", sub(" \\|", "", stringr::str_trim(stringr::str_trim(l$V1, "left"), "right"))),
+                  value = l$V2)
+  l <- l[c(5, 8, 9, 10:21, 23:26, 28:33, 35:36), ]
+  l$id <- sub("_NNN.*", "", file_path)
+  return(l)
+}
+
+processMappingStats <- function(sample, dir) {
+  file_path <- file.path(dir, sample, "/Solo.out/GeneFull/Summary.csv")
+  if (file.exists(file_path)) {
+    m <- read.csv(file_path, header = FALSE, row.names = 1)
+    colnames(m) <- "pct"
+    m$id <- sub("_NNN.*", "", sample)
+    return(m)
+  } else {
+    return(NULL)
+  }
+}
+
+# Process log files in parallel
+dir <- "/scratch/pefstath/BM_Atlas/STARsolo/230708_VH00558_369_AAAWL7GHV/"
+samplesheet <- "/scratch/pefstath/BM_Atlas/fastq_dir/230708_VH00558_369_AAAWL7GHV/sampleSheet.txt"
+samples <- read.table(samplesheet, header = FALSE)
+samples$uniqueID <- paste0(samples$V1, "_", samples$V2)
+
+plan(multisession, workers = num_cores)
+
+starLog <- foreach(sample = samples$uniqueID, .combine = rbind) %dopar% {
+  file_path <- file.path(dir, sample, "/Log.final.out")
+  if (file.exists(file_path)) {
+    processLog(file_path)
+  } else {
+    NULL
+  }
+}
+
+# Process mapping stats in parallel
+mappingStats <- foreach(sample = samples$uniqueID, .combine = list) %dopar% {
+  processMappingStats(sample, dir)
+}
+
+stopCluster(cl)
+
+# Combine and transform the data
+starMetrics <- starLog %>%
+  bind_rows() %>%
+  mutate(value = as.numeric(sub("%", "", value)))
