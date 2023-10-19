@@ -181,9 +181,9 @@ rule STARsolo:
         indexDir = config["RNA"]["STAR_index"]
     output:
         bamfile  = STARDir + "/{sample}/Aligned.sortedByCoord.out.bam",
-        features = STARDir + "/{sample}/Solo.out/GeneFull/raw/features.tsv",
-        barcode  = STARDir + "/{sample}/Solo.out/GeneFull/raw/barcodes.tsv",
-        matrix   = STARDir + "/{sample}/Solo.out/GeneFull/raw/matrix.mtx"
+        features = STARDir + "/{sample}/Solo.out/" + config["RNA"]["countQuantificationType"] + "/raw/features.tsv",
+        barcode  = STARDir + "/{sample}/Solo.out/" + config["RNA"]["countQuantificationType"] + "/raw/barcodes.tsv",
+        matrix   = STARDir + "/{sample}/Solo.out/" + config["RNA"]["countQuantificationType"] + "/raw/matrix.mtx"
     message: "Aligning sample {wildcards.sample} with STAR..."
     envmodules: "STAR/2.7.11a-GCC-12.3.0"
     conda: "../envs/star.yaml"
