@@ -69,6 +69,7 @@ if config["RNA"]["inputType_RNA"] == "bcl":
             R2_read = fastqDir + "/Undetermined_S0_R2_001.fastq.gz"
         message: "Running bcl2fastq for RNA modality"
         envmodules: "bcl2fastq2/2.20.0-GCC-11.2.0"
+        conda: "../envs/bcl2fastq.yaml"
         threads: 16 # See also profile, can be overwritten there
         params:
             inputDir = config["RNA"]["bclDir"],
@@ -198,7 +199,7 @@ rule STARsolo:
         UMIlen = 10,
         barcodeReadLength = 37,
         filter = 'None',
-        features = 'GeneFull',
+        featureQuantification = config["RNA"]["countQuantificationType"],
         UMIfiltering = 'MultiGeneUMI_CR',
         filterScoreMin = 30,
         dedup = '1MM_CR',
@@ -233,7 +234,7 @@ rule STARsolo:
         --soloUMIfiltering {params.UMIfiltering} \
         --soloUMIdedup {params.dedup} \
         --soloCellFilter {params.filter} \
-        --soloFeatures {params.features} \
+        --soloFeatures {params.featureQuantification} \
         --outFilterScoreMin {params.filterScoreMin} \
         --outFileNamePrefix {params.outDir} \
         --readFilesCommand zcat \

@@ -46,6 +46,10 @@ RNA:
   # Folder to the STAR index folder for the genome reference.
   STAR_index: '/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/resources/genomes/hg38/STAR/hg38_idx_ref_genome'
 
+  # Refers to the argument soloFeatures from STAR. Either Gene, SJ, or GeneFull. Default GeneFull.
+  # In addition to the normal gene counts (gene), STARsolo can calculate counts for other transcriptomic features: (1) pre-mRNA counts, useful for single-nucleus RNA-seq. This counts all read that overlap gene loci, i.e. included both exonic and intronic reads (GeneFull) OR (2) counts for annotated and novel splice junctions (SJ)
+  countQuantificationType: "GeneFull"
+
   # #Here the merged fastq file with the scifi barcode is stored
   # fastqDir: 'SUM-seq_analysis/RNA/fastq_files'
   #
