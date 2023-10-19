@@ -5,25 +5,69 @@
 
 def readAndCheck_sampleTable_ATAC(file_sampleTable):
     samples = pandas.read_table(file_sampleTable, header=None)
-    samples.columns = ['sampleName']
+    samples.columns = ['sampleName', 'barcodes']
     return samples
+
+# Check https://support-docs.illumina.com/SW/DRAGEN_v41/Content/SW/DRAGEN/SampleSheet.htm?Highlight=sampleSheet for right format
+def create_bcl_sampleSheet(sampleSheet_simple, sampleSheet_bcl):
+    """Create a sample sheet as required by bcl-convert based on a simplified user format with just sample names and barcode"""
+
+    # Read original file and transform
+    samples = pandas.read_table(sampleSheet_simple, header=None)
+    samples.columns = ['sampleName', 'barcode']
+    samples["combined"] = samples['sampleName'] + "," + samples['barcode']
+
+    with open(sampleSheet_bcl, 'w') as file:
+        file.write("[Header],\n")
+        file.write("FileFormatVersion,2\n")
+        file.write(",\n")
+        file.write("[BCLConvert_Settings],\n")
+        file.write("CreateFastqForIndexReads,1\n")
+        file.write("TrimUMI,0\n")
+        file.write("OverrideCycles,Y55;I11;U16;Y55\n")
+        file.write(",\n")
+        file.write("[BCLConvert_Data],\n")
+        file.write("Sample_ID,index\n")
+
+        for value in samples["combined"]:
+                file.write(str(value) + '\n')
+
+
 
 #####################
 # ATAC PREPROCESSING #
 #####################
-sampleTable_ATAC = readAndCheck_sampleTable_ATAC(config["ATAC"]["sampleNames"])
-allSamplesUnique_ATAC = sampleTable_ATAC["sampleName"].tolist()
-files_demux_ATAC = [s + "_R1_001.fastq.gz" for s in allSamplesUnique_ATAC] + [s + "_R2_001.fastq.gz" for s in allSamplesUnique_ATAC] + [s + "_I1_001.fastq.gz" for s in allSamplesUnique_ATAC] + [s + "_I2_001.fastq.gz" for s in allSamplesUnique_ATAC]
+sampleTable_ATAC = readAndCheck_sampleTable_ATAC(config["ATAC"]["barcodes"])
 
-# Check https://support-docs.illumina.com/SW/DRAGEN_v41/Content/SW/DRAGEN/SampleSheet.htm?Highlight=sampleSheet for right format
+# Create a modified verison of the original sample names that include the "S_" suffix (bcl-convert has this suffix for each sample)
+
+sampleTable_ATAC["S_index"] = sampleTable_ATAC.reset_index().index + 1
+sampleTable_ATAC["sampleName_mod"] = sampleTable_ATAC["sampleName"] + "_S" + sampleTable_ATAC["S_index"].astype(str)
+
+suffixes_ATAC = ["_R1_001.fastq.gz", "_R2_001.fastq.gz", "_I1_001.fastq.gz", "_I2_001.fastq.gz"]
+
+sampleTable_ATAC["R1"] = sampleTable_ATAC["sampleName_mod"] + suffixes_ATAC[0]
+sampleTable_ATAC["R2"] = sampleTable_ATAC["sampleName_mod"] + suffixes_ATAC[1]
+sampleTable_ATAC["I1"] = sampleTable_ATAC["sampleName_mod"] + suffixes_ATAC[2]
+sampleTable_ATAC["I2"] = sampleTable_ATAC["sampleName_mod"] + suffixes_ATAC[3]
+
+allSamplesUnique_ATAC_orig = sampleTable_ATAC["sampleName"].tolist()
+allSamplesUnique_ATAC = sampleTable_ATAC["sampleName_mod"].tolist()
+
+
+files_demux_ATAC = sampleTable_ATAC["R1"].tolist() + sampleTable_ATAC["R2"].tolist() + sampleTable_ATAC["I1"].tolist() + sampleTable_ATAC["I2"].tolist()
+
+# Modify the original barcodes file and make it compatible with bcl-convert
+path_sampleTable_mod =  demuxDir_ATAC + "/" + os.path.basename(config["ATAC"]["barcodes"])
+create_bcl_sampleSheet(config["ATAC"]["barcodes"], path_sampleTable_mod)
+
 
 if config["ATAC"]["inputType_ATAC"] == "bcl":
     rule bcl_convert:
         input:
-            sampleTable = config["ATAC"]["sampleNames"],
+            sampleTable = ancient(path_sampleTable_mod), # As created anew with every run, make sure the timestamp is ignored and doesnt trigger a rerun
             configFile = config["ATAC"]["bclDir"] + "/RunInfo.xml"
         output:
-        # see /scratch/pefstath/BM_Atlas/ATAC/230711_VH00558_371_AAAWKYHHV/demultiplex_dir_ATAC
             allSamples = expand("{dir}/{sample}", dir = demuxDir_ATAC, sample = files_demux_ATAC),
             I1_read = demuxDir_ATAC + "/Undetermined_I1_001.fastq.gz",
             I2_read = demuxDir_ATAC + "/Undetermined_I2_001.fastq.gz",
@@ -31,7 +75,7 @@ if config["ATAC"]["inputType_ATAC"] == "bcl":
             R2_read = demuxDir_ATAC + "/Undetermined_R2_001.fastq.gz"
         message: "Running bcl_convert for ATAC modality"
         envmodules: "bcl-convert/4.0.3-2el7.x86_64"
-        threads: 16
+        threads: 16 # See also profile, can be overwritten there
         resources: #  \ #Minimum 64 GB RAM
         params:
             inputDir = config["ATAC"]["bclDir"],
@@ -45,6 +89,7 @@ if config["ATAC"]["inputType_ATAC"] == "bcl":
             --force \
             --no-lane-splitting {params.NoLaneSplitting} \
             --sample-sheet {input.sampleTable} \
+            --bcl-num-parallel-tiles {threads} \
             --bcl-num-conversion-threads {threads} \
             --bcl-num-compression-threads {threads} \
             --bcl-num-decompression-threads {threads}
@@ -63,7 +108,7 @@ rule fastp_ATAC:
        logDir_ATAC  + "/fastp/pe_wo_trimming/{sample}.log"
     params:
        extra="--reads_to_process 100000000"
-    threads: 8
+    threads: 8 # See also profile, can be overwritten there
     wrapper:
         "v2.6.0/bio/fastp"
 
@@ -77,7 +122,7 @@ rule fastqc_ATAC:
     params:
         extra = "--quiet"
     log: logDir_ATAC  + "/fastqc/{sample}_{read}.log"
-    threads: 1
+    threads: 1 # See also profile, can be overwritten there
     wrapper:
         "v2.6.0/bio/fastqc"
 
@@ -93,7 +138,7 @@ rule chromap:
     output:
         bed = fragmentDir_ATAC  + '/{sample}_fragments.bed'
     message: "Generating fragment file for sample {wildcards.sample} with Chromap..."
-    threads: 20
+    threads: 16 # See also profile, can be overwritten there
     conda: "../envs/chromap.yaml"
     log:  logDir_ATAC + "/chromap/{sample}.log"
     params:
@@ -104,7 +149,7 @@ rule chromap:
         chromap \
         --preset {params.preset} \
         -x {input.chromapIndex} \
-        -r {input.genomeFasta}
+        -r {input.genomeFasta} \
         -1 {input.R1} \
         -2 {input.R2} \
         -o {output.bed} \
@@ -140,8 +185,10 @@ rule processFragmentFiles:
         bed      = fragmentDir_ATAC  + '/allSamples_fragments.merged.s.bed.gz',
         bedIndex = fragmentDir_ATAC  + '/allSamples_fragments.merged.s.bed.gz.tbi'
     message: "Processing fragment files and concatanate them"
-    threads: 16
+    threads: 16 # See also profile, can be overwritten there
     log:  logDir_ATAC + "/processFragmentFiles.log"
+    envmodules: "HTSlib/1.18-GCC-12.3.0" # for bgzip
+    conda: "../envs/htslib.yaml"
     params:
     shell:
         """

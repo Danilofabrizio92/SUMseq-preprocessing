@@ -38,21 +38,63 @@ default-resources:
   - "slurm_partition=htc"
 
 set-threads:
+  # RNA rules
   bcl2fastq: 20
   joint_barcodes: 16
+  je_demultiplex: 1
   fastp_RNA: 8
+  fastqc_RNA: 1
   STARsolo: 16
 
+  # ATAC rules
+  bcl_convert:
+  fastp_ATAC: 8
+  fastqc_ATAC: 1
+  chromap: 16
+  processFragmentFiles: 16
+
+  # Combined rules
+  multiqc_dir: 1
+
 set-resources:
+  # RNA rules
   bcl2fastq:
-    mem_mb: 35000
-    runtime: "20h"
+    mem_mb: 40000
+    runtime: "48h"
   joint_barcodes:
-    mem_mb: 10000
+    mem_mb: 20000
     runtime: "15h"
   fastp_RNA:
+    mem_mb: 10000
+    runtime: "2h"
+  je_demultiplex:
+    mem_mb: 30000
+    runtime: "48h"
+  fastqc_RNA:
     mem_mb: 10000
     runtime: "2h"
   STARsolo:
     mem_mb: 40000
     runtime: "5h"
+
+  # ATAC rules
+  bcl_convert:
+    mem_mb: 40000
+    runtime: "24h"
+  fastp_ATAC:
+    mem_mb: 10000
+    runtime: "5h"
+  fastqc_ATAC:
+    mem_mb: 10000
+    runtime: "2h"
+  chromap:
+    mem_mb: 30000
+    runtime: "10h"
+  processFragmentFiles:
+    mem_mb: 30000
+    runtime: "48h"
+
+  # Combined rules
+  multiqc_dir:
+    mem_mb: 10000
+    runtime: "2h"

@@ -9,24 +9,38 @@ def readAndCheck_sampleTable_RNA(file_sampleTable):
     samples = samples.rename({0: 'sampleName', 1: 'barcode'}, axis='columns').set_index("sampleName", drop=False)
     return samples
 
-# TODO not yet working, try pipeline with fastq as input but for this, the required input has to be clarified first
-def getFastqForSampleName(sampleName, readType):
+def getFastqForSampleName(sampleTable_RNA, sampleName, readType):
     """text"""
     inputFile = []
 
     # Return either the R1, R2, I2 or I2 file
-    inputFile.append(numpy.asarray(samplesData.loc[samplesData["sampleName"] == sampleName, readType]))
+    inputFile.append(numpy.asarray(sampleTable_RNA.loc[sampleTable_RNA["sampleName"] == sampleName, readType]))
     return inputFile
 
 ####################
 #RNA PREPROCESSING #
 ####################
+
 sampleTable_RNA = readAndCheck_sampleTable_RNA(config["RNA"]["barcodes"])
 
 allSamplesUnique_RNA = sampleTable_RNA["sampleName"].tolist()
 
-# Use standard names of je demultiplex how files are named
-files_demux_RNA = [s + "_R1.fastq.gz" for s in allSamplesUnique_RNA] + [s + "_R2.fastq.gz" for s in allSamplesUnique_RNA]
+# Take original 2-column sample sheet table and extend to 4 columns to fix filenames and make it compatible with je-demultiplex
+suffixes = ["_R1.fastq.gz", "_R2.fastq.gz", "_I1.fastq.gz", "_I2.fastq.gz"]
+
+
+sampleTable_RNA["R1"] = sampleTable_RNA["sampleName"] + suffixes[0]
+sampleTable_RNA["R2"] = sampleTable_RNA["sampleName"] + suffixes[1]
+sampleTable_RNA["I1"] = sampleTable_RNA["sampleName"] + suffixes[2]
+sampleTable_RNA["I2"] = sampleTable_RNA["sampleName"] + suffixes[3]
+
+files_demux_RNA = sampleTable_RNA["R1"].tolist() + sampleTable_RNA["R2"].tolist()
+
+path_sampleTable_mod =  fastqDir + "/" + os.path.basename(config["RNA"]["barcodes"])
+
+# Save table to be used as input for je demultiplex
+sampleTable_RNA.to_csv(path_sampleTable_mod, sep='\t', index=False, header=False)
+
 
 # Delete STAR temp directory before starting (STAR errors out otherwise if it already exists)
 if os.path.exists(config["Performance"]["STAR_tempDir"]):
@@ -55,7 +69,7 @@ if config["RNA"]["inputType_RNA"] == "bcl":
             R2_read = fastqDir + "/Undetermined_S0_R2_001.fastq.gz"
         message: "Running bcl2fastq for RNA modality"
         envmodules: "bcl2fastq2/2.20.0-GCC-11.2.0"
-        threads: 20
+        threads: 16 # See also profile, can be overwritten there
         params:
             inputDir = config["RNA"]["bclDir"],
             OutDir =  fastqDir,
@@ -74,12 +88,12 @@ if config["RNA"]["inputType_RNA"] == "bcl":
 # Use process substitution here to avoid unnecessary IO
 rule joint_barcodes:
     input:
-        I2_read = rules.bcl2fastq.output.I2_read if config["RNA"]["inputType_RNA"] == "bcl" else lambda wc: getFastqForSampleName(wc.sample, "I2"),
-        R2_read = rules.bcl2fastq.output.R2_read if config["RNA"]["inputType_RNA"] == "bcl" else lambda wc: getFastqForSampleName(wc.sample, "R2")
+        I2_read = rules.bcl2fastq.output.I2_read if config["RNA"]["inputType_RNA"] == "bcl" else lambda wc: getFastqForSampleName(sampleTable_RNA, wc.sample, "I2"),
+        R2_read = rules.bcl2fastq.output.R2_read if config["RNA"]["inputType_RNA"] == "bcl" else lambda wc: getFastqForSampleName(sampleTable_RNA, wc.sample, "R2")
     output:
         R2_appended = fastqDir + "/R2.appended.fastq.gz"
     message: "Merging fastq I2 and R2 barcode files"
-    threads: 16
+    threads: 16 # See also profile, can be overwritten there
     params:
     shell:
         """
@@ -90,9 +104,9 @@ rule joint_barcodes:
 
 rule je_demultiplex:
     input:
-        R1_read = rules.bcl2fastq.output.R1_read if config["RNA"]["inputType_RNA"] == "bcl" else lambda wc: getFastqForSampleName(wc.sample, "R1"),
+        R1_read = rules.bcl2fastq.output.R1_read if config["RNA"]["inputType_RNA"] == "bcl" else lambda wc: getFastqForSampleName(sampleTable_RNA, wc.sample, "R1"),
         R2_appended = rules.joint_barcodes.output.R2_appended,
-        sampleSheet = config["RNA"]["barcodes"]
+        sampleSheet = ancient(path_sampleTable_mod)  # As created anew with every run, make sure the timestamp is ignored and doesnt trigger a rerun
     output:
         allSamples = expand("{dir}/{sampleFiles}", dir = demuxDir, sampleFiles = files_demux_RNA),
         R1_unassignedFile = demuxDir + "/unassigned_1.fastq.gz",
@@ -100,7 +114,8 @@ rule je_demultiplex:
     log: logDir + "/je_demultiplex.log"
     message: "Demultiplexing with je for {input.R1_read} and {input.R2_appended}"
     envmodules: "je/2.0.2.RC-Java"
-    threads: 1
+    conda: "../envs/je.yaml"
+    threads: 1  # See also profile, can be overwritten there
     params:
         demuxDir = demuxDir,
         BPOS = "READ_2",
@@ -130,7 +145,7 @@ rule je_demultiplex:
 # Rule fastp: Quality profiling
 rule fastp_RNA:
     input:
-        sample=expand("{dir}/{{sample}}_{suffix}.fastq.gz", dir = demuxDir, suffix = ["R1", "R2"])
+        sample=expand("{dir}/{{sample}}{suffix}", dir = demuxDir, suffix = suffixes[0:2]) # Only R1 and R2 here, last index is not included
     output:
         html= fastpDir + "/{sample}.html",
         json= fastpDir + "/{sample}.json"
@@ -139,7 +154,7 @@ rule fastp_RNA:
         logDir  + "/fastp/pe_wo_trimming/{sample}.log"
     params:
         extra="--reads_to_process 100000000"
-    threads: 8
+    threads: 8 # See also profile, can be overwritten there
     wrapper:
         "v2.6.0/bio/fastp"
 
@@ -153,7 +168,7 @@ rule fastqc_RNA:
     params:
         extra = "--quiet"
     log: logDir  + "/fastqc/{sample}_{read}.log"
-    threads: 1
+    threads: 1 # See also profile, can be overwritten there
     wrapper:
         "v2.6.0/bio/fastqc"
 
@@ -170,7 +185,8 @@ rule STARsolo:
         matrix   = STARDir + "/{sample}/Solo.out/GeneFull/raw/matrix.mtx"
     message: "Aligning sample {wildcards.sample} with STAR..."
     envmodules: "STAR/2.7.11a-GCC-12.3.0"
-    threads: 16
+    conda: "../envs/star.yaml"
+    threads: 16 # See also profile, can be overwritten there
     log: logDir + "/STARsolo./{sample}.log"
     params:
         ulimitMax = 10000,
@@ -180,10 +196,14 @@ rule STARsolo:
         BClen = 16,
         UMIstart = 17,
         UMIlen = 10,
+        barcodeReadLength = 37,
         filter = 'None',
         features = 'GeneFull',
         UMIfiltering = 'MultiGeneUMI_CR',
+        filterScoreMin = 30,
         dedup = '1MM_CR',
+        multiMapper = "EM",
+        clip3pAdapterSeq = "AAAAAAAA",
         outDir  = lambda wc: STARDir + '/' + wc.sample + "/",
         tempDir = lambda wc: config["Performance"]["STAR_tempDir"] + '/' + wc.sample,
 
@@ -208,19 +228,17 @@ rule STARsolo:
         --soloCBstart {params.BCstart} \
         --soloCBlen {params.BClen} \
         --soloUMIstart {params.UMIstart} \
-        --soloBarcodeReadLength 37 \
+        --soloBarcodeReadLength {params.barcodeReadLength} \
         --soloUMIlen {params.UMIlen} \
         --soloUMIfiltering {params.UMIfiltering} \
         --soloUMIdedup {params.dedup} \
         --soloCellFilter {params.filter} \
         --soloFeatures {params.features} \
-        --outFilterScoreMin 30 \
+        --outFilterScoreMin {params.filterScoreMin} \
         --outFileNamePrefix {params.outDir} \
         --readFilesCommand zcat \
         --outSAMtype BAM SortedByCoordinate \
-        --clip3pAdapterSeq AAAAAAAA \
-        --soloMultiMappers EM \
+        --clip3pAdapterSeq {params.clip3pAdapterSeq} \
+        --soloMultiMappers {params.multiMapper} \
         --quantMode GeneCounts
         """
-
-#TODO: Knee plot rule missing

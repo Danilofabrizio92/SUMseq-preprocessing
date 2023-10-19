@@ -19,7 +19,7 @@ onerror:
 onstart:
     print("Reading samples and metadata....\n")
     if config["general"]["processRNA"]:  print ("Running workflow for the following samples for RNA:\n " + ' \n '.join(map(str, allSamplesUnique_RNA)))
-    if config["general"]["processATAC"]: print ("Running workflow for the following samples for ATAC:\n " + ' \n '.join(map(str, allSamplesUnique_ATAC)))
+    if config["general"]["processATAC"]: print ("Running workflow for the following samples for ATAC:\n " + ' \n '.join(map(str, allSamplesUnique_ATAC_orig)))
 
 # Remove trailing slashes
 ROOT_dir = os.path.normpath(config["general"]["outDir"])
