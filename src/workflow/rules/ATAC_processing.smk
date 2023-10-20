@@ -189,10 +189,10 @@ rule processFragmentFiles:
     log:  logDir_ATAC + "/processFragmentFiles.log"
     envmodules: "HTSlib/1.18-GCC-12.3.0" # for bgzip
     conda: "../envs/htslib.yaml"
-    params:
+    params: tempDir = fragmentDir_ATAC
     shell:
         """
-        awk '{{print $1, $2, $3, $4"_"FILENAME, $5}}' {input.bed} | sort --parallel {threads} -k 1,1 -k2,2n | bgzip -@ {threads} > {output.bed} &&
+        awk '{{print $1, $2, $3, $4"_"FILENAME, $5}}' {input.bed} | sort --temporary-directory {params.tempDir} --parallel {threads} -k 1,1 -k2,2n | bgzip -@ {threads} > {output.bed} &&
         tabix -p bed {output.bed}
         """
 

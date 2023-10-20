@@ -25,7 +25,11 @@ use-singularity: False
 # singularity-args: "--bind /g/scb,/g/scb2,/g/zaugg,/scratch"
 
 use-conda: True
+conda-prefix: "/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/resources/snakemake/condaEnvironments"
+
 use-envmodules: True
+
+
 
 # Cluster options
 slurm: False
