@@ -38,6 +38,7 @@ demuxDir_ATAC    = ROOT_dir + "/ATAC/2.Demux"
 fastpDir_ATAC    = ROOT_dir + "/ATAC/QC/fastp"
 fastqcDir_ATAC   = ROOT_dir + "/ATAC/QC/fastqc"
 fragmentDir_ATAC = ROOT_dir + "/ATAC/4.fragmentDir"
+ArchR_ATAC       = ROOT_dir + "/ATAC/5.ArchR_projectFolder"
 
 logDir_both      = ROOT_dir + "/RNA+ATAC/LOGS"
 benchmarkDir_both= ROOT_dir + "/RNA+ATAC/benchmarks"
@@ -84,7 +85,7 @@ def generateAllInputFiles():
         wanted_input.extend(
             expand(
                 [
-                    "{dir}/{sample}_fragments.bed",
+                    "{dir}/{sample}_fragments.bed.gz",
                     "{dir2}/{sample}.html",
                     "{dir3}/{sample}_{read}.html"
                 ],

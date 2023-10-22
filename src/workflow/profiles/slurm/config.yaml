@@ -53,7 +53,9 @@ set-threads:
   fastp_ATAC: 8
   fastqc_ATAC: 1
   chromap: 16
-  processFragmentFiles: 16
+  indexFragmentFiles: 16
+  mergeFragmentFiles: 16
+  create_ArchR_project: 16
 
   # Combined rules
   multiqc_dir: 1
@@ -92,9 +94,15 @@ set-resources:
   chromap:
     mem_mb: 30000
     runtime: "10h"
-  processFragmentFiles:
+  indexFragmentFiles:
+    mem_mb: 20000
+    runtime: "3h"
+  mergeFragmentFiles:
     mem_mb: 30000
     runtime: "48h"
+  create_ArchR_project:
+    mem_mb: 30000
+    runtime: "10h"
 
   # Combined rules
   multiqc_dir:

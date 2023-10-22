@@ -139,7 +139,7 @@ rule chromap:
         genomeFasta = config["general"]["genomeFasta"],
         chromapIndex = config["ATAC"]["chromapIndex"]
     output:
-        bed = fragmentDir_ATAC  + '/{sample}_fragments.bed'
+        bed = temp(fragmentDir_ATAC  + '/{sample}_fragments.bed')
     message: "Generating fragment file for sample {wildcards.sample} with Chromap..."
     threads: 16 # See also profile, can be overwritten there
     conda: "../envs/chromap.yaml"
@@ -163,6 +163,25 @@ rule chromap:
         -t {threads}
         """
 
+rule indexFragmentFiles:
+    input:
+        bed = rules.chromap.output.bed
+    output:
+        gz    = fragmentDir_ATAC  + '/{sample}_fragments.bed.gz',
+        index = fragmentDir_ATAC  + '/{sample}_fragments.bed.gz.tbi'
+    message: "Index fragment files"
+    threads: 16 # See also profile, can be overwritten there
+    log:  logDir_ATAC + "/indexFragmentFiles/{sample}.log"
+    benchmark: benchmarkDir_ATAC + "/indexFragmentFiles/{sample}.benchmark"
+    envmodules: "HTSlib/1.18-GCC-12.3.0" # for bgzip
+    conda: "../envs/htslib.yaml"
+    params:
+    shell:
+        """
+        bgzip --keep -@ {threads} --force {input.bed} > {output.gz} &&
+        tabix -p bed --force {output.gz}
+        """
+
 # Mikaels original version, let's keep this here for now in case we need to revert back
 # rule mergeFragmentFiles:
 #     input:
@@ -181,8 +200,8 @@ rule chromap:
 #          --threads {threads}
 #         """
 
-# I transformed Mikaels R solution to a pure shell version, simpler and hopefulyl also quicker / less memory consuming
-rule processFragmentFiles:
+# I transformed Mikaels R solution to a pure shell version, simpler and hopefully also quicker / less memory consuming
+rule mergeFragmentFiles:
     input:
         bed      = expand('{dir}/{sample}_fragments.bed', dir = fragmentDir_ATAC, sample = allSamplesUnique_ATAC)
     output:
@@ -197,22 +216,28 @@ rule processFragmentFiles:
     params: tempDir = fragmentDir_ATAC
     shell:
         """
-        awk '{{print $1, $2, $3, $4"_"FILENAME, $5}}' {input.bed} | sort --temporary-directory {params.tempDir} --parallel {threads} -k 1,1 -k2,2n | bgzip -@ {threads} > {output.bed} &&
-        tabix -p bed {output.bed}
+        awk -v OFS='\\t' '{{print $1, $2, $3, $4"_"FILENAME, $5}}' {input.bed} | sort --temporary-directory {params.tempDir} --parallel {threads} -k 1,1 -k2,2n | bgzip -@ {threads} > {output.bed} &&
+        tabix -p bed --force {output.bed}
         """
-
-# TODO: More rules that dont need data-specific thresholds?
 
 # general ArchR object generation
-    benchmark: benchmarkDir_ATAC + "/processFragmentFiles.benchmark"
+rule create_ArchR_project:
+    input:
+        mergedFragmentFile = rules.mergeFragmentFiles.output
+    output:
+        ArchR_folder = directory(ArchR_ATAC)
+    log:  logDir_ATAC + "/create_ArchR_project.log"
+    benchmark: benchmarkDir_ATAC + "/create_ArchR_project.benchmark"
     params:
-        ranking_TF_gene      = lambda w: getConfigValue(w.dataset, w.trajectory, "ranking_TF_gene"),
-        ranking_TF_peak_gene = lambda w: getConfigValue(w.dataset, w.trajectory, "ranking_TF_peak_gene")
+        genome = config["general"]["genome"],
+        minFrags = 500
     shell:
         """
-        Rscript scripts/GRaNIE/3.postprocess.R \
-         --input {input.GRN} \
-         --output {output} \
-         --ranking_TF_gene {params.ranking_TF_gene} \
-         --ranking_TF_peak_gene {params.ranking_TF_peak_gene}
+        Rscript scripts/ATAC/createArchR.R \
+         --input {input.mergedFragmentFile} \
+         --outputDir {output.ArchR_folder} \
+         --log {log} \
+         --genome {params.genome} \
+         --minFrags {params.minFrags} \
+         --threads {threads}
         """
