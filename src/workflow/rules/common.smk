@@ -24,20 +24,24 @@ onstart:
 # Remove trailing slashes
 ROOT_dir = os.path.normpath(config["general"]["outDir"])
 
-logDir    = ROOT_dir + "/RNA/LOGS"
-fastqDir  = ROOT_dir + "/RNA/1.fastq"
-demuxDir  = ROOT_dir + "/RNA/2.Demux"
-fastpDir  = ROOT_dir + "/RNA/QC/fastp"
-fastqcDir = ROOT_dir + "/RNA/QC/fastqc"
-STARDir   = ROOT_dir + "/RNA/3.STAR"
+logDir           = ROOT_dir + "/RNA/LOGS"
+benchmarkDir     = ROOT_dir + "/RNA/benchmarks"
+fastqDir         = ROOT_dir + "/RNA/1.fastq"
+demuxDir         = ROOT_dir + "/RNA/2.Demux"
+fastpDir         = ROOT_dir + "/RNA/QC/fastp"
+fastqcDir        = ROOT_dir + "/RNA/QC/fastqc"
+STARDir          = ROOT_dir + "/RNA/3.STAR"
 
 logDir_ATAC      = ROOT_dir + "/ATAC/LOGS"
+benchmarkDir_ATAC= ROOT_dir + "/ATAC/benchmarks"
 demuxDir_ATAC    = ROOT_dir + "/ATAC/2.Demux"
 fastpDir_ATAC    = ROOT_dir + "/ATAC/QC/fastp"
 fastqcDir_ATAC   = ROOT_dir + "/ATAC/QC/fastqc"
 fragmentDir_ATAC = ROOT_dir + "/ATAC/4.fragmentDir"
 
-multiqcDir       = ROOT_dir + "/QC_RNA+ATAC/multiqc"
+logDir_both      = ROOT_dir + "/RNA+ATAC/LOGS"
+benchmarkDir_both= ROOT_dir + "/RNA+ATAC/benchmarks"
+multiqcDir       = ROOT_dir + "/RNA+ATAC/QC/multiqc"
 
 # Define dirs and paths to files - These should be defined in your config file
 #runID = config["general"]["runID"]  # Move it to the config file

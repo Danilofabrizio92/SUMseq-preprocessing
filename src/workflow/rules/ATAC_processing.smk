@@ -73,6 +73,8 @@ if config["ATAC"]["inputType_ATAC"] == "bcl":
             I2_read = demuxDir_ATAC + "/Undetermined_I2_001.fastq.gz",
             R1_read = demuxDir_ATAC + "/Undetermined_R1_001.fastq.gz",
             R2_read = demuxDir_ATAC + "/Undetermined_R2_001.fastq.gz"
+        log: logDir_ATAC  + "/bcl_convert.log"
+        benchmark: benchmarkDir_ATAC + "/bcl_convert.benchmark"
         message: "Running bcl_convert for ATAC modality"
         envmodules: "bcl-convert/4.0.3-2el7.x86_64"
         threads: 16 # See also profile, can be overwritten there
@@ -103,9 +105,9 @@ rule fastp_ATAC:
     output:
         html= fastpDir_ATAC + "/{sample}.html",
         json= fastpDir_ATAC + "/{sample}.json"
+    log: logDir_ATAC  + "/fastp/pe_wo_trimming/{sample}.log"
+    benchmark: benchmarkDir_ATAC + "/fastp/pe_wo_trimming/{sample}.benchmark"
     message: "Run fastp for sample {wildcards.sample}"
-    log:
-       logDir_ATAC  + "/fastp/pe_wo_trimming/{sample}.log"
     params:
        extra="--reads_to_process 100000000"
     threads: 8 # See also profile, can be overwritten there
@@ -119,9 +121,10 @@ rule fastqc_ATAC:
     output:
         html = fastqcDir_ATAC + "/{sample}_{read}.html",
         zip  = fastqcDir_ATAC + "/{sample}_{read}_fastqc.zip"
+    log: logDir_ATAC  + "/fastqc/{sample}_{read}.log"
+    benchmark: benchmarkDir_ATAC + "/fastqc/{sample}_{read}.benchmark"
     params:
         extra = "--quiet"
-    log: logDir_ATAC  + "/fastqc/{sample}_{read}.log"
     threads: 1 # See also profile, can be overwritten there
     wrapper:
         "v2.6.0/bio/fastqc"
@@ -141,6 +144,7 @@ rule chromap:
     threads: 16 # See also profile, can be overwritten there
     conda: "../envs/chromap.yaml"
     log:  logDir_ATAC + "/chromap/{sample}.log"
+    benchmark: benchmarkDir_ATAC + "/chromap/{sample}.benchmark"
     params:
         bcErrorThreshold = "2",
         preset = "atac"
@@ -187,6 +191,7 @@ rule processFragmentFiles:
     message: "Processing fragment files and concatanate them"
     threads: 16 # See also profile, can be overwritten there
     log:  logDir_ATAC + "/processFragmentFiles.log"
+    benchmark: benchmarkDir_ATAC + "/processFragmentFiles.benchmark"
     envmodules: "HTSlib/1.18-GCC-12.3.0" # for bgzip
     conda: "../envs/htslib.yaml"
     params: tempDir = fragmentDir_ATAC
@@ -199,3 +204,15 @@ rule processFragmentFiles:
 # TODO: More rules that dont need data-specific thresholds?
 
 # general ArchR object generation
+    benchmark: benchmarkDir_ATAC + "/processFragmentFiles.benchmark"
+    params:
+        ranking_TF_gene      = lambda w: getConfigValue(w.dataset, w.trajectory, "ranking_TF_gene"),
+        ranking_TF_peak_gene = lambda w: getConfigValue(w.dataset, w.trajectory, "ranking_TF_peak_gene")
+    shell:
+        """
+        Rscript scripts/GRaNIE/3.postprocess.R \
+         --input {input.GRN} \
+         --output {output} \
+         --ranking_TF_gene {params.ranking_TF_gene} \
+         --ranking_TF_peak_gene {params.ranking_TF_peak_gene}
+        """

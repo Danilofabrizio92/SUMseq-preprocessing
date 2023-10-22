@@ -18,9 +18,10 @@ def multiqc_input(processRNA, processATAC):
 rule multiqc_dir:
     input: multiqc_input(config["general"]["processRNA"], config["general"]["processATAC"])
     output: multiqcDir + "/multiqc.html"
+    log: logDir_both + "/multiqc.log"
+    benchmark: benchmarkDir_both + "/multiqc_dir.benchmark"
     params:
         # extra = "--config  " + "resources/multiqc/multiqc_config.yaml"
-    log: logDir + "/multiqc.log"
     wrapper:
         "v2.6.0/bio/multiqc"
 

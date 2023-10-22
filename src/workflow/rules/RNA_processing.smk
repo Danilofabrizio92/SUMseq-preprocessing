@@ -67,6 +67,8 @@ if config["RNA"]["inputType_RNA"] == "bcl":
             I2_read = fastqDir + "/Undetermined_S0_I2_001.fastq.gz",
             R1_read = fastqDir + "/Undetermined_S0_R1_001.fastq.gz",
             R2_read = fastqDir + "/Undetermined_S0_R2_001.fastq.gz"
+        log: logDir + "/bcl2fastq.log"
+        benchmark: benchmarkDir + "/bcl2fastq.benchmark"
         message: "Running bcl2fastq for RNA modality"
         envmodules: "bcl2fastq2/2.20.0-GCC-11.2.0"
         conda: "../envs/bcl2fastq.yaml"
@@ -93,6 +95,8 @@ rule joint_barcodes:
         R2_read = rules.bcl2fastq.output.R2_read if config["RNA"]["inputType_RNA"] == "bcl" else lambda wc: getFastqForSampleName(sampleTable_RNA, wc.sample, "R2")
     output:
         R2_appended = fastqDir + "/R2.appended.fastq.gz"
+    log: logDir + "/joint_barcodes.log"
+    benchmark: benchmarkDir + "/joint_barcodes.benchmark"
     message: "Merging fastq I2 and R2 barcode files"
     threads: 16 # See also profile, can be overwritten there
     params:
@@ -113,6 +117,7 @@ rule je_demultiplex:
         R1_unassignedFile = demuxDir + "/unassigned_1.fastq.gz",
         R2_unassignedFile = demuxDir + "/unassigned_2.fastq.gz"
     log: logDir + "/je_demultiplex.log"
+    benchmark: benchmarkDir + "/je_demultiplex.benchmark"
     message: "Demultiplexing with je for {input.R1_read} and {input.R2_appended}"
     envmodules: "je/2.0.2.RC-Java"
     conda: "../envs/je.yaml"
@@ -150,9 +155,9 @@ rule fastp_RNA:
     output:
         html= fastpDir + "/{sample}.html",
         json= fastpDir + "/{sample}.json"
+    log: logDir  + "/fastp/pe_wo_trimming/{sample}.log"
+    benchmark: benchmarkDir + "/fastp/pe_wo_trimming/{sample}.benchmark"
     message: "Run fastp for sample {wildcards.sample}"
-    log:
-        logDir  + "/fastp/pe_wo_trimming/{sample}.log"
     params:
         extra="--reads_to_process 100000000"
     threads: 8 # See also profile, can be overwritten there
@@ -166,9 +171,10 @@ rule fastqc_RNA:
     output:
         html = fastqcDir + "/{sample}_{read}.html",
         zip  = fastqcDir + "/{sample}_{read}_fastqc.zip"
+    log: logDir  + "/fastqc/{sample}_{read}.log"
+    benchmark: benchmarkDir + "/fastqc/{sample}_{read}.benchmark"
     params:
         extra = "--quiet"
-    log: logDir  + "/fastqc/{sample}_{read}.log"
     threads: 1 # See also profile, can be overwritten there
     wrapper:
         "v2.6.0/bio/fastqc"
@@ -184,11 +190,13 @@ rule STARsolo:
         features = STARDir + "/{sample}/Solo.out/" + config["RNA"]["countQuantificationType"] + "/raw/features.tsv",
         barcode  = STARDir + "/{sample}/Solo.out/" + config["RNA"]["countQuantificationType"] + "/raw/barcodes.tsv",
         matrix   = STARDir + "/{sample}/Solo.out/" + config["RNA"]["countQuantificationType"] + "/raw/matrix.mtx"
+    log: logDir + "/STARsolo/{sample}.log"
+    benchmark: benchmarkDir + "/STARsolo/{sample}.benchmark"
     message: "Aligning sample {wildcards.sample} with STAR..."
     envmodules: "STAR/2.7.11a-GCC-12.3.0"
     conda: "../envs/star.yaml"
     threads: 16 # See also profile, can be overwritten there
-    log: logDir + "/STARsolo./{sample}.log"
+
     params:
         ulimitMax = 10000,
         type = 'CB_UMI_Simple',
