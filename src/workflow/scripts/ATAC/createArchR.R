@@ -18,6 +18,24 @@ parser$add_argument('--threads', help= 'Number of threads', nargs= 1, type = "in
 
 xargs <- parser$parse_args()
 
+xargs = list()
+xargs$inputMerged = "/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/output/ATAC/3.fragmentDir/allSamples_fragments.merged.s.bed.gz"          
+
+xargs$input = c("/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/output/ATAC/3.fragmentDir/CD34_cond1_t10_HLI_S1_fragments.bed.gz.tbi", "/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/output/ATAC/3.fragmentDir/CD34_cond1_t10_HLII_S2_fragments.bed.gz.tbi", "/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/output/ATAC/3.fragmentDir/CD34_cond1_t14_HLI_S3_fragments.bed.gz.tbi", "/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/output/ATAC/3.fragmentDir/CD34_cond1_t14_HLII_S4_fragments.bed.gz.tbi")    
+
+xargs$sampleNames = c("CD34_cond1_t10_HLI_S1",  "CD34_cond1_t10_HLII_S2", "CD34_cond1_t14_HLI_S3", "CD34_cond1_t14_HLII_S4")
+
+xargs$outputDir  = "/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/output/ATAC/4.ArchR_projectFolder"          
+
+xargs$log  = "/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/output/ATAC/LOGS/create_ArchR_project.log"         
+
+xargs$genome = "hg38"          
+
+xargs$minFrags  = 500                   
+
+xargs$threads = 8
+
+
 outdir <-dirname(xargs$outputDir)
 
 setwd(outdir)
@@ -49,7 +67,7 @@ ArrowFiles <- createArrowFiles(
     force = TRUE
 )
 
-ArchRProject <- ArchRProject(ArrowFiles = paste0(outdir, ArrowFiles),
+ArchRProject <- ArchRProject(ArrowFiles = ArrowFiles,
                              outputDirectory = outdir,
                              copyArrows = TRUE, 
                              threads = 1)

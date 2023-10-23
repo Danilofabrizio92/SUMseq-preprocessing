@@ -226,7 +226,7 @@ minFrags_ArchR = 500
 rule create_ArchR_project:
     input:
         mergedFragmentFile = rules.mergeFragmentFiles.output.bed,
-        fragmentFiles = expand('{dir}/{sample}_fragments.bed.gz.tbi', dir = fragmentDir_ATAC, sample = allSamplesUnique_ATAC)
+        fragmentFiles = expand('{dir}/{sample}_fragments.bed.gz', dir = fragmentDir_ATAC, sample = allSamplesUnique_ATAC)
     output:
         arrowFiles = expand('{dir}/{sample}.arrow', dir = ArchRDir_ATAC + "/ArrowFiles", sample = allSamplesUnique_ATAC),
         # The following redundant array files from the original folder can be deleted here as they are copied to the ArchR project folder in the script
@@ -240,7 +240,7 @@ rule create_ArchR_project:
         genome = config["general"]["genome"],
         minFrags = minFrags_ArchR,
         sampleNames = allSamplesUnique_ATAC,
-        other = "--useMergedFragmentFile",
+        other = "", # "--useMergedFragmentFile",
         outputFolder = ArchRDir_ATAC
     shell:
         """
