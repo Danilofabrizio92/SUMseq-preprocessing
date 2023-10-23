@@ -220,6 +220,8 @@ rule mergeFragmentFiles:
         tabix -p bed --force {output.bed}
         """
 
+minFrags_ArchR = 500
+
 # general ArchR object generation
 rule create_ArchR_project:
     input:
@@ -228,14 +230,15 @@ rule create_ArchR_project:
     output:
         arrowFiles = expand('{dir}/{sample}.arrow', dir = ArchRDir_ATAC + "/ArrowFiles", sample = allSamplesUnique_ATAC),
         # The following redundant array files from the original folder can be deleted here as they are copied to the ArchR project folder in the script
-        arrowFilesTemp = temp(expand('{dir}/{sample}.arrow', dir = ArchRDir_ATAC, sample = allSamplesUnique_ATAC))
+        arrowFilesTemp = temp(expand('{dir}/{sample}.arrow', dir = ArchRDir_ATAC, sample = allSamplesUnique_ATAC)),
+        ArchR__object = ArchRDir_ATAC + "/ArchRProject.minFrags" + str(minFrags_ArchR) + ".qs"
     log:  logDir_ATAC + "/create_ArchR_project.log"
     benchmark: benchmarkDir_ATAC + "/create_ArchR_project.benchmark"
     envmodules: "R-bundle-Bioconductor/3.16-foss-2022b-R-4.2.2"
     threads: 1
     params:
         genome = config["general"]["genome"],
-        minFrags = 500,
+        minFrags = minFrags_ArchR,
         sampleNames = allSamplesUnique_ATAC,
         other = "--useMergedFragmentFile",
         outputFolder = ArchRDir_ATAC

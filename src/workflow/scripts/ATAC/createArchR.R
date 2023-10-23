@@ -51,7 +51,7 @@ ArrowFiles <- createArrowFiles(
 
 ArchRProject <- ArchRProject(ArrowFiles = paste0(outdir, ArrowFiles),
                              outputDirectory = outdir,
-                             copyArrows = outdir, 
+                             copyArrows = TRUE, 
                              threads = 1)
 
 
