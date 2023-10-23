@@ -49,13 +49,13 @@ set-threads:
   STARsolo: 16
 
   # ATAC rules
-  bcl_convert:
+  bcl_convert: 16
   fastp_ATAC: 8
   fastqc_ATAC: 1
   chromap: 16
   indexFragmentFiles: 16
   mergeFragmentFiles: 16
-  create_ArchR_project: 16
+  create_ArchR_project: 8
 
   # Combined rules
   multiqc_dir: 1

@@ -223,21 +223,32 @@ rule mergeFragmentFiles:
 # general ArchR object generation
 rule create_ArchR_project:
     input:
-        mergedFragmentFile = rules.mergeFragmentFiles.output
+        mergedFragmentFile = rules.mergeFragmentFiles.output.bed,
+        fragmentFiles = expand('{dir}/{sample}_fragments.bed.gz.tbi', dir = fragmentDir_ATAC, sample = allSamplesUnique_ATAC)
     output:
-        ArchR_folder = directory(ArchR_ATAC)
+        arrowFiles = expand('{dir}/{sample}.arrow', dir = ArchRDir_ATAC + "/ArrowFiles", sample = allSamplesUnique_ATAC),
+        # The following redundant array files from the original folder can be deleted here as they are copied to the ArchR project folder in the script
+        arrowFilesTemp = temp(expand('{dir}/{sample}.arrow', dir = ArchRDir_ATAC, sample = allSamplesUnique_ATAC))
     log:  logDir_ATAC + "/create_ArchR_project.log"
     benchmark: benchmarkDir_ATAC + "/create_ArchR_project.benchmark"
+    envmodules: "R-bundle-Bioconductor/3.16-foss-2022b-R-4.2.2"
+    threads: 1
     params:
         genome = config["general"]["genome"],
-        minFrags = 500
+        minFrags = 500,
+        sampleNames = allSamplesUnique_ATAC,
+        other = "--useMergedFragmentFile",
+        outputFolder = ArchRDir_ATAC
     shell:
         """
         Rscript scripts/ATAC/createArchR.R \
-         --input {input.mergedFragmentFile} \
-         --outputDir {output.ArchR_folder} \
+         --inputMerged {input.mergedFragmentFile} \
+         --input {input.fragmentFiles} \
+         --sampleNames {params.sampleNames} \
+         --outputDir {params.outputFolder} \
          --log {log} \
          --genome {params.genome} \
          --minFrags {params.minFrags} \
+         {params.other} \
          --threads {threads}
         """

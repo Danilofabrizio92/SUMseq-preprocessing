@@ -38,7 +38,7 @@ demuxDir_ATAC    = ROOT_dir + "/ATAC/2.Demux"
 fastpDir_ATAC    = ROOT_dir + "/ATAC/QC/fastp"
 fastqcDir_ATAC   = ROOT_dir + "/ATAC/QC/fastqc"
 fragmentDir_ATAC = ROOT_dir + "/ATAC/4.fragmentDir"
-ArchR_ATAC       = ROOT_dir + "/ATAC/5.ArchR_projectFolder"
+ArchRDir_ATAC    = ROOT_dir + "/ATAC/5.ArchR_projectFolder"
 
 logDir_both      = ROOT_dir + "/RNA+ATAC/LOGS"
 benchmarkDir_both= ROOT_dir + "/RNA+ATAC/benchmarks"
@@ -52,28 +52,28 @@ multiqcDir       = ROOT_dir + "/RNA+ATAC/QC/multiqc"
 # FUNCTIONS #
 #############
 
-def generateAllInputFiles():
+
+
+def generateAllInputFiles(includeRNA, includeATAC):
     """
-    Function defining all requested inputs for the rule all.
+    Function defining all requested inputs for the rule all except the multiqc output
     """
 
     wanted_input = []
 
     # RNA
-    if config["general"]["processRNA"]:
+    if includeRNA:
         wanted_input.extend(
             expand(
                 [
                     "{dir}/{sample}/Aligned.sortedByCoord.out.bam",
                     "{dir}/{sample}/Solo.out/GeneFull/raw/{file}",
                     "{dir2}/{sample}.html",
-                    "{dir3}/{sample}_{read}.html",
-                    "{dir4}/multiqc.html"
+                    "{dir3}/{sample}_{read}.html"
                 ],
                 dir = STARDir,
                 dir2 = fastpDir,
                 dir3 = fastqcDir,
-                dir4 = multiqcDir,
                 sample = allSamplesUnique_RNA,
                 file = ["features.tsv", "barcodes.tsv", "matrix.mtx"],
                 read = ["R1", "R2"]
@@ -81,17 +81,19 @@ def generateAllInputFiles():
         )
 
     # ATAC
-    if config["general"]["processATAC"]:
+    if includeATAC:
         wanted_input.extend(
             expand(
                 [
                     "{dir}/{sample}_fragments.bed.gz",
                     "{dir2}/{sample}.html",
-                    "{dir3}/{sample}_{read}.html"
+                    "{dir3}/{sample}_{read}.html",
+                    "{dir4}/{sample}.arrow"
                 ],
                 dir = fragmentDir_ATAC,
                 dir2 = fastpDir_ATAC,
                 dir3 = fastqcDir_ATAC,
+                dir4 = ArchRDir_ATAC + "/ArrowFiles",
                 sample = allSamplesUnique_ATAC,
                 read = ["R1_001", "R2_001"]
             )
