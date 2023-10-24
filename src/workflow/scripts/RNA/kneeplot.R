@@ -1,0 +1,135 @@
+#!/usr/local/bin/Rscript
+
+library(Matrix)
+library(ggplot2)
+library(dplyr)
+library(DropletUtils)
+library(BiocParallel)
+library(pbmcapply)
+library(patchwork)
+library(argparse)
+library(qs)
+library(rhdf5)
+
+
+parser <- ArgumentParser(description= 'Kneeplot creation')
+parser$add_argument('--sampleNames', '-s', help= 'Samples names', nargs = "+",  required= TRUE)
+parser$add_argument('--inputDir', '-i', help= 'STARsolo output directory', nargs = 1,  required= TRUE) #"/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/output/RNA/3.STAR/"
+parser$add_argument('--outputDir', '-o', help= 'Output directory, Plots are stored here', nargs= 1, required= TRUE) #/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/output/RNA/QC
+parser$add_argument('--cores', '-c', help= 'Cores to ', nargs= 1, required= TRUE)
+
+xargs <- list()
+xargs <- parser$parse_args()
+
+outdir <-dirname(xargs$outputDir)
+indir <- dirname(xargs$inputDir)
+
+setwd(outdir)
+
+#dir <- file.path("/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/output/RNA/3.STAR/")
+#samples <- read.table("/g/scb/zaugg/pefstath/SUMseq/src/workflow/example/input/metadata/sampleSheet_RNA.tsv")
+#samples <- samples$V1
+#samples <- c("CD34_cond1_t10_HLI",  "CD34_cond1_t10_HLII", "CD34_cond1_t14_HLI", "CD34_cond1_t14_HLII")
+
+
+
+# Function to read matrix and determine knee/inflection
+processSample = function(i, indir) {
+  # read matrix
+  mtx = readMM(paste0(indir, i, "/Solo.out/GeneFull/raw/matrix.mtx"))
+  
+  # assign col/rownames
+  rownames(mtx) = read.table(paste0(indir, i, "/Solo.out/GeneFull/raw/features.tsv"))$V2
+  colnames(mtx) = read.table(paste0(indir, i, "/Solo.out/GeneFull/raw/barcodes.tsv"))$V1
+  
+  # determine knee/inflection with barcode ranks
+  brd_ranks_mtx = barcodeRanks(mtx, BPPARAM = MulticoreParam(workers = xargs$cores))
+  brd_ranks_mtx_rd = brd_ranks_mtx[brd_ranks_mtx$total > 0,]
+  brd_ranks_mtx_rd$class_brd_ranks = "not cell"
+  infl = metadata(brd_ranks_mtx_rd)$inflection
+  brd_ranks_mtx_rd$class_brd_ranks[brd_ranks_mtx_rd$total > infl] = "cell"
+  
+  # determine knee/inflection with empty drops
+  e_drops_mtx = emptyDrops(mtx, BPPARAM = MulticoreParam(workers = 2))
+  e_drops_mtx_rd = e_drops_mtx[e_drops_mtx$Total > 0,]
+  e_drops_mtx_rd$class_e_drop = "not cell"
+  e_drops_mtx_rd$class_e_drop[e_drops_mtx_rd$FDR <= 0.01] = "cell"
+  
+  #Join both in one
+  mtx_joint <- cbind(brd_ranks_mtx_rd,e_drops_mtx_rd)
+  
+  r = colSums(mtx != 0)
+  mtx_joint$feature = NA
+  mtx_joint$feature = r[match(rownames(mtx_joint), names(r))]
+  
+  
+  return(list(matrix = mtx, cell_ranks = mtx_joint))
+
+}
+
+# Process samples using pbmclapply
+processed_matrix = pbmclapply(xargs$sampleNames, function(i) processSample(i, indir), mc.cores = xargs$cores)
+
+# Convert matrix list to a single named list
+matrix = lapply(processed_matrix, function(x) x$matrix)
+matrix_class = lapply(processed_matrix, function(x) x$cell_ranks)
+
+# Name the matrices
+names(matrix_class) = xargs$sampleNames
+names(matrix) = xargs$sampleNames
+
+# Create one dataframe from multiple dataframes
+df = do.call(rbind,matrix_class)
+
+inflection = mean(unlist(lapply(matrix_class, function(x) metadata(x)$inflection)))
+knee <- mean(unlist(lapply(matrix_class, function(x) metadata(x)$knee)))
+
+
+create_and_save_plots <- function(df, inflection, knee) { 
+
+  
+p1 <-
+  
+  data.frame(df) %>%
+  dplyr::arrange(desc(total)) %>%
+  dplyr::mutate(rank = 1:nrow(df)) %>%
+  ggplot(aes(rank,as.numeric(total), color = class_brd_ranks)) + geom_point(size = .1) +
+  theme_linedraw() +
+  scale_color_manual(values = c("not cell" = "grey88", "cell" = "forestgreen"), name = "Classification") +
+  geom_hline(yintercept = inflection, linetype = "dashed", color = "#7a1f23") +
+  geom_hline(yintercept = knee , linetype = "dashed", color = "black") +
+  guides(colour = guide_legend(override.aes = list(size=3))) +
+  scale_x_log10() + scale_y_log10() +
+  xlab("log10(rank)") + ylab("log10(UMI/cell)") +
+  theme(legend.position = c(0.2, 0.25),
+        legend.background = element_rect(fill = "white", color = "black")) +
+  labs(title = "Barcode rank detection")
+
+p2 <- 
+  data.frame(df) %>%
+  dplyr::arrange(desc(feature)) %>%
+  dplyr::mutate(rank = 1:nrow(df)) %>%
+  ggplot(aes(rank,feature, color = class_e_drop)) + geom_point(size = .1) +
+  theme_linedraw() +
+  scale_color_manual(values = c("not cell" = "grey88", "cell" = "forestgreen"), name = "Classification") +
+  guides(colour = guide_legend(override.aes = list(size=4))) +
+  scale_x_log10() + scale_y_log10() +
+  geom_hline(yintercept = inflection, linetype = "dashed", color = "#7a1f23") +
+  geom_hline(yintercept = knee , linetype = "dashed", color = "black") +
+  xlab("log10(rank)") + ylab("log10(Features/cell)") +
+  theme(
+        legend.position = c(0.2, 0.25),
+        legend.background = element_rect(fill = "white", color = "black")) +
+        labs(title = "Empty droplet detection")
+
+
+pdf(file = file.path(outdir),   # The directory you want to save the file in
+    width = 16, # The width of the plot in inches
+    height = 8)
+p1+p2 
+dev.off()
+
+}
+
+create_and_save_plots(df, inflection, knee)
+
