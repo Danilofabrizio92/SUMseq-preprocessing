@@ -73,10 +73,10 @@ if config["ATAC"]["inputType_ATAC"] == "bcl":
             configFile = config["ATAC"]["bclDir"] + "/RunInfo.xml"
         output:
             allSamples = expand("{dir}/{sample}", dir = demuxDir_ATAC, sample = files_demux_ATAC),
-            I1_read = demuxDir_ATAC + "/Undetermined_I1_001.fastq.gz",
-            I2_read = demuxDir_ATAC + "/Undetermined_I2_001.fastq.gz",
-            R1_read = demuxDir_ATAC + "/Undetermined_R1_001.fastq.gz",
-            R2_read = demuxDir_ATAC + "/Undetermined_R2_001.fastq.gz"
+            I1_read = demuxDir_ATAC + "/Undetermined_S0_I1_001.fastq.gz",
+            I2_read = demuxDir_ATAC + "/Undetermined_S0_I2_001.fastq.gz",
+            R1_read = demuxDir_ATAC + "/Undetermined_S0_R1_001.fastq.gz",
+            R2_read = demuxDir_ATAC + "/Undetermined_S0_R2_001.fastq.gz"
         log: logDir_ATAC  + "/bcl_convert.log"
         benchmark: benchmarkDir_ATAC + "/bcl_convert.benchmark"
         message: "Running bcl_convert for ATAC modality"

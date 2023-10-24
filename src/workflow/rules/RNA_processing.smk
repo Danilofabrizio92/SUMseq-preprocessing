@@ -43,7 +43,8 @@ if not os.path.exists(os.path.dirname(path_sampleTable_mod)):
     os.makedirs(os.path.dirname(path_sampleTable_mod))
 
 # Save table to be used as input for je demultiplex
-sampleTable_RNA.to_csv(path_sampleTable_mod, sep='\t', index=False, header=False)
+sampleTable_RNA_je = sampleTable_RNA[['sampleName', 'barcode', 'R1', 'R2']]
+sampleTable_RNA_je.to_csv(path_sampleTable_mod, sep='\t', index=False, header=False)
 
 
 # Delete STAR temp directory before starting (STAR errors out otherwise if it already exists)

@@ -31,6 +31,7 @@ use-envmodules: True
 
 # Cluster options
 slurm: True
+jobs: 100
 max-jobs-per-second: 10
 max-status-checks-per-second: 10
 show-failed-logs: True
@@ -83,7 +84,7 @@ set-resources:
 
   # ATAC rules
   bcl_convert:
-    mem_mb: 40000
+    mem_mb: 80000
     runtime: "24h"
   fastp_ATAC:
     mem_mb: 10000
