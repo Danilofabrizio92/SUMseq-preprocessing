@@ -5,7 +5,7 @@
 general:
 
   # Root output dir
-  outDir: "/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/output"
+  outDir: "/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/output_cluster"
 
   # Process RNA. True or False
   processRNA: True
@@ -30,7 +30,7 @@ Performance:
   # File system must support FIFO. Cannot be on /g/scb, for example.
   # BE AWARE: Directory will be deleted (!) before running STAR
   STAR_tempDir: "/tmpdata/STAR"
-#  STAR_tempDir: "/tmp/STAR"
+  STAR_tempDir: "/tmp/STAR"
 
 RNA:
 
