@@ -82,11 +82,8 @@ There is a number of limitations currently that we plan to address soon:
 
 If you encounter bugs, errors, if you have recommendations, please post an Issue here: <https://git.embl.de/grp-zaugg/SUMseq/-/issues>
 
-Feel free to contact us for other questions you may have: Christian ([christian.arnold\@embl.de](mailto:christian.arnold@embl.de){.email}), Evi ([pefstath\@embl.de](mailto:pefstath@embl.de){.email}) and Mikael ([mikael.marttinen\@embl.de](mailto:mikael.marttinen@embl.de){.email})
+Feel free to contact us for other questions you may have: Christian ([christian.arnold\@embl.de](mailto:christian.arnold@embl.de)), Evi ([pefstath\@embl.de](mailto:pefstath@embl.de)) and Mikael ([mikael.marttinen\@embl.de](mailto:mikael.marttinen@embl.de))
 
-## Additional information
-
-The following Google Doc (partially outdated) may also be useful for more information: <https://docs.google.com/document/d/17RcsWtNmf_zP4GhZ8TzGYl9dorA56zrPOCczo94fQKo/edit>
 
 ## Citation
 
