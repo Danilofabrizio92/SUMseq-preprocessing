@@ -107,4 +107,4 @@ set-resources:
   # Combined rules
   multiqc_dir:
     mem_mb: 10000
-    runtime: "2h"
+    runtime: "1h"

@@ -17,6 +17,9 @@ def create_bcl_sampleSheet(sampleSheet_simple, sampleSheet_bcl):
     samples.columns = ['sampleName', 'barcode']
     samples["combined"] = samples['sampleName'] + "," + samples['barcode']
 
+    if not os.path.exists(os.path.dirname(sampleSheet_bcl)):
+        os.makedirs(os.path.dirname(sampleSheet_bcl))
+
     with open(sampleSheet_bcl, 'w') as file:
         file.write("[Header],\n")
         file.write("FileFormatVersion,2\n")

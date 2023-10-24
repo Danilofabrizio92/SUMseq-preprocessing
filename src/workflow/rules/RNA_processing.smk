@@ -38,6 +38,10 @@ files_demux_RNA = sampleTable_RNA["R1"].tolist() + sampleTable_RNA["R2"].tolist(
 
 path_sampleTable_mod =  fastqDir + "/" + os.path.basename(config["RNA"]["barcodes"])
 
+
+if not os.path.exists(os.path.dirname(path_sampleTable_mod)):
+    os.makedirs(os.path.dirname(path_sampleTable_mod))
+
 # Save table to be used as input for je demultiplex
 sampleTable_RNA.to_csv(path_sampleTable_mod, sep='\t', index=False, header=False)
 
