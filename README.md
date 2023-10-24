@@ -67,13 +67,16 @@ We tried to make the file structure as logical as possible, output files and res
 
 ### Proceed with the analysis
 
-After the automated preprocessing pipeline, further preprocessing is required. This may happen via the designated `SUMseq` R package (in preparation). Importantly, all output files can be used directly as input for the `SUMseq` R package. Futher instructions and vignettes for the R package will follow soon via a designated website.
+After the automated preprocessing pipeline, further preprocessing is required. This may happen via the designated `SUMseq` R package (in preparation). Importantly, all output files can be used directly as input for the `SUMseq` R package. Further instructions and vignettes for the R package will follow soon via a designated website.
 
 ## Current limitations
 
-We focused first on input based on bcl files, and not fastq already. Thus, fastq input may result in errors, please reach out in case you encounter problems.
+There is a number of limitations currently that we plan to address soon:
 
-Demultiplexing RNA is still quite slow, as we use the tool `je` which cannot be parallelized. We plan to use a different program in the near future but have not yet done so.
+    - We focused first on input based on binary base call (BCL) sequence files, and not `fastq` already. Thus, `fastq` input may result in errors, please reach out in case you encounter problems.
+    - Demultiplexing RNA is still quite slow, as we use the tool `je` which cannot be parallelized. We plan to use a different program in the near future but have not yet done so.
+    - the multiqc report misses a few tools, simply because they are not yet officially supported and recognized (e.g., `je` or `chromap`)
+    - the pipeline currently only runs for `hg38` and has not been tested for other genomes, although in principle it should also work for other assemblies.
 
 ## Bugs and Issues
 
