@@ -153,8 +153,8 @@ rule fastp_RNA:
     input:
         sample=expand("{dir}/{{sample}}{suffix}", dir = demuxDir, suffix = suffixes[0:2]) # Only R1 and R2 here, last index is not included
     output:
-        html= fastpDir + "/{sample}.html",
-        json= fastpDir + "/{sample}.json"
+        html= fastpDir + "/{sample}.fastp.html",
+        json= fastpDir + "/{sample}.fastp.json"
     log: logDir  + "/fastp/pe_wo_trimming/{sample}.log"
     benchmark: benchmarkDir + "/fastp/pe_wo_trimming/{sample}.benchmark"
     message: "Run fastp for sample {wildcards.sample}"

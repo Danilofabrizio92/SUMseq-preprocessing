@@ -1,30 +1,67 @@
-module_order:
-    - fastqc:
-        name: 'FastQC (before trimming)'
-        info: 'This section of the report shows FastQC results before adapter trimming.'
-        path_filters:
-              - '*beforeTrimming*_fastqc.zip'
-    - trimmomatic:
-        name: 'Trimmomatic (PE)'
-        info: 'This section of the report shows the trimmomatic results for pair ended reads'
-        path_filters: '*LOGS_AND_BENCHMARKS*trimming_PE_TrimmomaticOutput*.log'
-    - trimmomatic:
-        name: 'Trimmomatic (SE)'
-        info: 'This section of the report shows the trimmomatic results for single ended reads'
-        path_filters: '*LOGS_AND_BENCHMARKS*trimming_PE_TrimmomaticOutput*.log'
-    - fastqc:
-        name: 'FastQC (after trimming)'
-        info: 'This section of the report shows FastQC results after adapter trimming.'
-        path_filters:
-              - '*afterTrimming*_fastqc.zip'
-    - bowtie2:
-        name: 'Bowtie2'
-        info: 'This section of the report shows the Bowtie2 alignement results'
-        path_filters:
-            - '*LOGS_AND_BENCHMARKS/Bowtie2_alignment.*.log'
+title: "SUMseq preprocessing pipeline summary"
+subtitle: ""
+intro_text: "Produced by the SUMseq pipeline as developed in the Zaugg Lab (https://git.embl.de/grp-zaugg/SUMseq)"
+report_comment: "Note: Only selected and from MultiQC recognized tools are presented here. Results from je demultiplex (RNA) and chromap (ATAC) and fastp (both ATAC and RNA, due to a bug in this MultiQC version) are currently missing"
 
-    - macs2:
-        name: "Macs2 (Non-Stringent)"
-        info: 'This section shows the Macs2 results after non stringent peak calling.'
+
+show_analysis_paths: True
+show_analysis_time: True
+disable_version_detection: true
+
+report_header_info:
+  - Contact E-mail: "christian.arnold@embl.de / pefstath@embl.de"
+  - Application Type: "SUMseq (RNA + ATAC)"
+  - Project Type: "Application"
+
+software_versions:
+  RNA:
+    bcl2fastq: "2.19.0"
+    je-suite: "2.0.RC"
+    fastp: "0.23.4"
+    FastQC: "0.12.1"
+    star: "2.7.11a"
+  ATAC:
+    bcl-convert: "4.0.3-2el7.x86_64"
+    fastp: "0.23.4"
+    FastQC: "0.12.1"
+    chromap: "0.2.5"
+    ArchR: "1.0.2"
+
+
+module_order:
+    - bcl2fastq:
+        name: 'bcl2fastq (RNA)'
+        info: 'This section of the report shows the bcl2fastq results for RNA.'
+
+    - fastp:
+        name: 'fastp (RNA)'
+        info: 'This section of the report shows the fastp results for RNA.'
         path_filters:
-            - '*PeakCalling/nonStringent*.nonStringent_peaks.xls'
+              - '*RNA/QC/fastp/*'
+
+    - fastqc:
+        name: 'FastQC (RNA)'
+        info: 'This section of the report shows the fastqc results for RNA.'
+        path_filters:
+              - '*RNA/QC/fastqc/*_fastqc.zip'
+
+    - star:
+        name: 'STAR (RNA)'
+        info: 'This section of the report shows the STAR results for RNA.'
+
+    - bclconvert:
+        name: 'bclconvert (ATAC)'
+        genome_size: hg38_genome
+        info: 'This section of the report shows the bclconvert results for ATAC.'
+
+    - fastp:
+        name: 'fastp (ATAC)'
+        info: 'This section of the report shows the fastp results for ATAC.'
+        path_filters:
+              - '*ATAC/QC/fastp/*'
+
+    - fastqc:
+        name: 'FastQC (ATAC)'
+        info: 'This section of the report shows FastQC results for ATAC.'
+        path_filters:
+              - 'ATAC/QC/*_fastqc.zip'

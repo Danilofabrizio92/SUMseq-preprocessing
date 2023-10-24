@@ -62,6 +62,7 @@ path_sampleTable_mod =  demuxDir_ATAC + "/" + os.path.basename(config["ATAC"]["b
 create_bcl_sampleSheet(config["ATAC"]["barcodes"], path_sampleTable_mod)
 
 
+
 if config["ATAC"]["inputType_ATAC"] == "bcl":
     rule bcl_convert:
         input:
@@ -103,8 +104,8 @@ rule fastp_ATAC:
         #rules.bcl_convert.output.allSamples
         sample=expand("{dir}/{{sample}}_{suffix}.fastq.gz", dir = demuxDir_ATAC, suffix = ["R1_001", "R2_001"])
     output:
-        html= fastpDir_ATAC + "/{sample}.html",
-        json= fastpDir_ATAC + "/{sample}.json"
+        html= fastpDir_ATAC + "/{sample}.fastp.html",
+        json= fastpDir_ATAC + "/{sample}.fastp.json"
     log: logDir_ATAC  + "/fastp/pe_wo_trimming/{sample}.log"
     benchmark: benchmarkDir_ATAC + "/fastp/pe_wo_trimming/{sample}.benchmark"
     message: "Run fastp for sample {wildcards.sample}"
@@ -241,7 +242,8 @@ rule create_ArchR_project:
         minFrags = minFrags_ArchR,
         sampleNames = allSamplesUnique_ATAC,
         other = "", # "--useMergedFragmentFile",
-        outputFolder = ArchRDir_ATAC
+        outputFolder = ArchRDir_ATAC,
+        QC_folder_link = ArchRQCDir_ATAC
     shell:
         """
         HDF5_USE_FILE_LOCKING=FALSE RHDF5_USE_FILE_LOCKING=FALSE Rscript scripts/ATAC/createArchR.R \
@@ -253,5 +255,6 @@ rule create_ArchR_project:
          --genome {params.genome} \
          --minFrags {params.minFrags} \
          {params.other} \
-         --threads {threads}
+         --threads {threads} &&
+         mkdir -p {params.QC_folder_link}
         """

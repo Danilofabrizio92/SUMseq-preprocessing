@@ -37,21 +37,16 @@ benchmarkDir_ATAC= ROOT_dir + "/ATAC/benchmarks"
 demuxDir_ATAC    = ROOT_dir + "/ATAC/2.Demux"
 fastpDir_ATAC    = ROOT_dir + "/ATAC/QC/fastp"
 fastqcDir_ATAC   = ROOT_dir + "/ATAC/QC/fastqc"
+ArchRQCDir_ATAC  = ROOT_dir + "/ATAC/QC/ArchR/SEE_FOLDER_4.ArchR_projectFolder_IN_ATAC"
 fragmentDir_ATAC = ROOT_dir + "/ATAC/3.fragmentDir"
 ArchRDir_ATAC    = ROOT_dir + "/ATAC/4.ArchR_projectFolder"
-
 logDir_both      = ROOT_dir + "/RNA+ATAC/LOGS"
 benchmarkDir_both= ROOT_dir + "/RNA+ATAC/benchmarks"
 multiqcDir       = ROOT_dir + "/RNA+ATAC/QC/multiqc"
 
-# Define dirs and paths to files - These should be defined in your config file
-#runID = config["general"]["runID"]  # Move it to the config file
-
-
 #############
 # FUNCTIONS #
 #############
-
 
 
 def generateAllInputFiles(includeRNA, includeATAC):
@@ -68,7 +63,7 @@ def generateAllInputFiles(includeRNA, includeATAC):
                 [
                     "{dir}/{sample}/Aligned.sortedByCoord.out.bam",
                     "{dir}/{sample}/Solo.out/GeneFull/raw/{file}",
-                    "{dir2}/{sample}.html",
+                    "{dir2}/{sample}.fastp.html",
                     "{dir3}/{sample}_{read}.html"
                 ],
                 dir = STARDir,
@@ -86,7 +81,7 @@ def generateAllInputFiles(includeRNA, includeATAC):
             expand(
                 [
                     "{dir}/{sample}_fragments.bed.gz",
-                    "{dir2}/{sample}.html",
+                    "{dir2}/{sample}.fastp.html",
                     "{dir3}/{sample}_{read}.html",
                     "{dir4}/{sample}.arrow"
                 ],
