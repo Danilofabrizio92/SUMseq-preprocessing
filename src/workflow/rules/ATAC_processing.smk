@@ -235,7 +235,7 @@ rule create_ArchR_project:
     log:  logDir_ATAC + "/create_ArchR_project.log"
     benchmark: benchmarkDir_ATAC + "/create_ArchR_project.benchmark"
     envmodules: "R-bundle-Bioconductor/3.16-foss-2022b-R-4.2.2"
-    threads: 1
+    threads: 1 # See also profile, can be overwritten there
     params:
         genome = config["general"]["genome"],
         minFrags = minFrags_ArchR,
@@ -244,7 +244,7 @@ rule create_ArchR_project:
         outputFolder = ArchRDir_ATAC
     shell:
         """
-        Rscript scripts/ATAC/createArchR.R \
+        HDF5_USE_FILE_LOCKING=FALSE RHDF5_USE_FILE_LOCKING=FALSE Rscript scripts/ATAC/createArchR.R \
          --inputMerged {input.mergedFragmentFile} \
          --input {input.fragmentFiles} \
          --sampleNames {params.sampleNames} \

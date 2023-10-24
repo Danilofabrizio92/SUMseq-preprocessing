@@ -18,25 +18,30 @@ parser$add_argument('--threads', help= 'Number of threads', nargs= 1, type = "in
 
 xargs <- parser$parse_args()
 
-xargs = list()
-xargs$inputMerged = "/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/output/ATAC/3.fragmentDir/allSamples_fragments.merged.s.bed.gz"          
+# xargs = list()
+# xargs$inputMerged = "/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/output/ATAC/3.fragmentDir/allSamples_fragments.merged.s.bed.gz"          
+# 
+# xargs$input = c("/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/output/ATAC/3.fragmentDir/CD34_cond1_t10_HLI_S1_fragments.bed.gz", 
+#                 "/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/output/ATAC/3.fragmentDir/CD34_cond1_t10_HLII_S2_fragments.bed.gz", 
+#                 "/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/output/ATAC/3.fragmentDir/CD34_cond1_t14_HLI_S3_fragments.bed.gz", 
+#                 "/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/output/ATAC/3.fragmentDir/CD34_cond1_t14_HLII_S4_fragments.bed.gz")    
+# 
+# xargs$sampleNames = c("CD34_cond1_t10_HLI_S1",  "CD34_cond1_t10_HLII_S2", "CD34_cond1_t14_HLI_S3", "CD34_cond1_t14_HLII_S4")
+# 
+# xargs$outputDir  = "/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/output/ATAC/4.ArchR_projectFolder"          
+# 
+# xargs$log  = "/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/output/ATAC/LOGS/create_ArchR_project.log"         
+# 
+# xargs$genome = "hg38"          
+# 
+# xargs$minFrags  = 500                   
+# 
+# xargs$threads = 1
+# 
+# xargs$useMergedFragmentFile = FALSE
 
-xargs$input = c("/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/output/ATAC/3.fragmentDir/CD34_cond1_t10_HLI_S1_fragments.bed.gz.tbi", "/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/output/ATAC/3.fragmentDir/CD34_cond1_t10_HLII_S2_fragments.bed.gz.tbi", "/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/output/ATAC/3.fragmentDir/CD34_cond1_t14_HLI_S3_fragments.bed.gz.tbi", "/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/output/ATAC/3.fragmentDir/CD34_cond1_t14_HLII_S4_fragments.bed.gz.tbi")    
 
-xargs$sampleNames = c("CD34_cond1_t10_HLI_S1",  "CD34_cond1_t10_HLII_S2", "CD34_cond1_t14_HLI_S3", "CD34_cond1_t14_HLII_S4")
-
-xargs$outputDir  = "/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/output/ATAC/4.ArchR_projectFolder"          
-
-xargs$log  = "/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/output/ATAC/LOGS/create_ArchR_project.log"         
-
-xargs$genome = "hg38"          
-
-xargs$minFrags  = 500                   
-
-xargs$threads = 8
-
-
-outdir <-dirname(xargs$outputDir)
+outdir <- xargs$outputDir
 
 setwd(outdir)
 
@@ -53,6 +58,13 @@ if (xargs$useMergedFragmentFile) {
 
 # Disable file locking, hopefully increases ArchR stability
 rhdf5::h5disableFileLocking()
+
+# Attempts to prevent the infamous "HDF5. File accessibility. Unable to open file" error
+Sys.setenv(HDF5_USE_FILE_LOCKING = "FALSE")
+Sys.setenv(RHDF5_USE_FILE_LOCKING = "FALSE")
+
+
+
 
 ArrowFiles <- createArrowFiles(
     inputFiles = inputFiles,
@@ -73,4 +85,4 @@ ArchRProject <- ArchRProject(ArrowFiles = ArrowFiles,
                              threads = 1)
 
 
-qs::qsave(ArchRProject, paste0(outdir, "/ArchRProject.minFrags", xargs$minFrags, ".qs"))
+qs::qsave(ArchRProject, paste0(outdir, "/ArchRProject.minFrags", xargs$minFrags, ".qs"), nthreads = xargs$threads)

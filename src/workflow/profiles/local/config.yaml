@@ -54,7 +54,7 @@ set-threads:
   chromap: 16
   indexFragmentFiles: 16
   mergeFragmentFiles: 16
-  create_ArchR_project: 8
+  create_ArchR_project: 1
 
   # Combined rules
   multiqc_dir: 1
