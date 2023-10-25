@@ -4,8 +4,9 @@
 
 general:
 
-  # Root output dir
+  # Root output dir. Make sure this directory is located somewhere on `/scratch` and NOT on `/g`. Specify the absolute path here.
   outDir: "/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/output_cluster"
+  outDir: "/scratch/carnold/output_cluster"
 
   # Process RNA. True or False
   processRNA: True
@@ -27,8 +28,9 @@ general:
 
 Performance:
 
+  # Temporary directory used for STAR. As STAR is very heavy on IO, it is highly recommended to use a machine-specific directory here such as `/tmp/STAR` instead of a shared directory that is accessible generally. It does not have to exist yet, but it must be possible to create it.
   # File system must support FIFO. Cannot be on /g/scb, for example.
-  # BE AWARE: Directory will be deleted (!) before running STAR
+  # BE AWARE: Directory will be deleted (!) before running STAR.
   STAR_tempDir: "/tmpdata/STAR"
   STAR_tempDir: "/tmp/STAR"
 
@@ -37,7 +39,7 @@ RNA:
   # Either "bcl" or "fastq"
   inputType_RNA: "bcl"
 
-  # Absolute path to the bcl dir. Only needed if inputType_RNA: "bcl"
+  # Absolute path to the bcl dir. Only needed if inputType_RNA: "bcl". Make sure the file RunInfo.xml exists
   bclDir:  "/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/data/RNA/bcl/230708_VH00558_369_AAAWL7GHV"
 
  # table with first column sampleID and second column sample barcode in format where CB+UMI are denoted by N, followed by the pre-index

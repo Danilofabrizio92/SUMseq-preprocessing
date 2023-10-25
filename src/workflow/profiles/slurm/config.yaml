@@ -75,6 +75,7 @@ set-resources:
   je_demultiplex:
     mem_mb: 30000
     runtime: "48h"
+    slurm_extra: "--job-name=SUMseq.{rule}"
   fastqc_RNA:
     mem_mb: 10000
     runtime: "2h"

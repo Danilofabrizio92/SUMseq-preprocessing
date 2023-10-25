@@ -32,7 +32,10 @@ First, we recommend to copy the `examples/input` directory to a new folder and m
 
 In total, only three files have to be prepared /adapted.
 
-Modify the file `config.yaml` and adapt the path for all parameters that need adaptation. If you do not have access to the `/g` file systems, you need to copy the resources that we provide alongside the repository first, and adapt the path to them afterwards. More information and guidelines to follow here.
+Modify the file `config.yaml` and adapt the path for all parameters that need adaptation. If you do not have access to the `/g` file systems, you need to copy the resources that we provide alongside the repository first, and adapt the path to them afterwards. For more information and guidelines, see the description in the example config file.
+
+    
+If you also want to use `hg38` as assembly (we did not test other assemblies yet), you can keep all other assembly-related paths untouched.
 
 You also need to adapt the content of the `barcodes` files for both RNA and ATAC, see the examples in the `metadata` directory and adjust them accordingly. Make sure to have the same column separator (TAB) as the original files. Verify with `cat -A {filename}` that it looks identical to the original files.
 
