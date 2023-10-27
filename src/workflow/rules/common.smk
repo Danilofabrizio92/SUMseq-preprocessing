@@ -31,6 +31,7 @@ demuxDir         = ROOT_dir + "/RNA/2.Demux"
 fastpDir         = ROOT_dir + "/RNA/QC/fastp"
 fastqcDir        = ROOT_dir + "/RNA/QC/fastqc"
 STARDir          = ROOT_dir + "/RNA/3.STAR"
+kneeplotDir      = ROOT_dir + "/RNA/QC/kneeplot"
 
 logDir_ATAC      = ROOT_dir + "/ATAC/LOGS"
 benchmarkDir_ATAC= ROOT_dir + "/ATAC/benchmarks"

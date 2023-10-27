@@ -256,3 +256,29 @@ rule STARsolo:
         --soloMultiMappers {params.multiMapper} \
         --quantMode GeneCounts
         """
+
+
+rule kneeplot_cell_identification:
+    input:
+        features = expand('{dir}/{sample}/Solo.out/' + config["RNA"]["countQuantificationType"] + "/raw/features.tsv", dir = STARDir, sample = allSamplesUnique_RNA)
+        barcode  = expand('{dir}/{sample}/Solo.out/' + config["RNA"]["countQuantificationType"] + "/raw/barcode.tsv", dir = STARDir, sample = allSamplesUnique_RNA)
+        matrix   = expand('{dir}/{sample}/Solo.out/' + config["RNA"]["countQuantificationType"] + "/raw/matrix.mtx", dir = STARDir, sample = allSamplesUnique_RNA)
+    output:
+        dataframe = kneeplotDir + "/merged_dataframe.qs",
+        kneeplot  = kneeplotDir + "/kneeplot.pdf"
+    benchmark: benchmarkDir + "/kneeplot_cell_identificationt.benchmark"
+    envmodules: "R-bundle-Bioconductor/3.16-foss-2022b-R-4.2.2"
+    threads: 4 # See also profile, can be overwritten there
+    params:
+        sampleNames = allSamplesUnique_RNA,
+    shell:
+        """
+        Rscript scripts/RNA/kneeplot.R \
+         --features {input.features} \
+         --barcode {input.barcode} \
+         --matrix {input.matrix} \
+         --sampleNames {params.sampleNames} \
+         --output {output.kneeplot} \
+         --dataframe {output.dataframe} \
+         --cores {threads} 
+        """

@@ -14,33 +14,49 @@ library(rhdf5)
 
 parser <- ArgumentParser(description= 'Kneeplot creation')
 parser$add_argument('--sampleNames', '-s', help= 'Samples names', nargs = "+",  required= TRUE)
-parser$add_argument('--inputDir', '-i', help= 'STARsolo output directory', nargs = 1,  required= TRUE) #"/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/output/RNA/3.STAR/"
-parser$add_argument('--outputDir', '-o', help= 'Output directory, Plots are stored here', nargs= 1, required= TRUE) #/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/output/RNA/QC
-parser$add_argument('--cores', '-c', help= 'Cores to ', nargs= 1, required= TRUE)
+parser$add_argument('--features', '-f', help= 'STARsolo output features file', nargs = "+",  required= TRUE) 
+parser$add_argument('--barcode', '-b', help= 'STARsolo output barcodes file', nargs = "+",  required= TRUE) 
+parser$add_argument('--matrix', '-m', help= 'STARsolo output matrix file', nargs = "+",  required= TRUE) 
+parser$add_argument('--output', '-p', help= 'Plot', nargs= 1, required= TRUE) 
+parser$add_argument('--dataframe', '-d', help= 'Dataframe', nargs= 1, required= TRUE) 
+parser$add_argument('--cores', '-c', help= 'Cores to use', nargs= 1, required= TRUE) 
 
 xargs <- list()
 xargs <- parser$parse_args()
 
-outdir <-dirname(xargs$outputDir)
-indir <- dirname(xargs$inputDir)
-
 setwd(outdir)
 
-#dir <- file.path("/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/output/RNA/3.STAR/")
-#samples <- read.table("/g/scb/zaugg/pefstath/SUMseq/src/workflow/example/input/metadata/sampleSheet_RNA.tsv")
-#samples <- samples$V1
-#samples <- c("CD34_cond1_t10_HLI",  "CD34_cond1_t10_HLII", "CD34_cond1_t14_HLI", "CD34_cond1_t14_HLII")
+#xargs <- list()
+#xargs$sampleNames <- 
+xargs$features <-  c("/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/output/RNA/3.STAR/CD34_cond1_t10_HLI/Solo.out/GeneFull/raw/features.tsv",  
+                     "/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/output/RNA/3.STAR/CD34_cond1_t10_HLII/Solo.out/GeneFull/raw/features.tsv", 
+                     "/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/output/RNA/3.STAR/CD34_cond1_t14_HLI/Solo.out/GeneFull/raw/features.tsv", 
+                     "/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/output/RNA/3.STAR/CD34_cond1_t14_HLII/Solo.out/GeneFull/raw/features.tsv")
 
+xargs$barcode <-  c("/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/output/RNA/3.STAR/CD34_cond1_t10_HLI/Solo.out/GeneFull/raw/barcode.tsv",  
+                     "/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/output/RNA/3.STAR/CD34_cond1_t10_HLII/Solo.out/GeneFull/raw/barcode.tsv", 
+                     "/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/output/RNA/3.STAR/CD34_cond1_t14_HLI/Solo.out/GeneFull/raw/barcode.tsv", 
+                     "/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/output/RNA/3.STAR/CD34_cond1_t14_HLII/Solo.out/GeneFull/raw/barcode.tsv")
 
+xargs$matrix <-  c("/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/output/RNA/3.STAR/CD34_cond1_t10_HLI/Solo.out/GeneFull/raw/matrix.mtx",  
+                    "/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/output/RNA/3.STAR/CD34_cond1_t10_HLII/Solo.out/GeneFull/raw/matrix.mtx", 
+                    "/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/output/RNA/3.STAR/CD34_cond1_t14_HLI/Solo.out/GeneFull/raw/matrix.mtx", 
+                    "/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/output/RNA/3.STAR/CD34_cond1_t14_HLII/Solo.out/GeneFull/raw/matrix.mtx")
+xargs$output <- "/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/output/RNA/QC/kneeplot/kneeplot.pdf"
+xargs$dataframe <- "/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/output/RNA/QC/kneeplot/merged_dataframe.qs"
+
+xargs$cores <- 4
+  
 
 # Function to read matrix and determine knee/inflection
-processSample = function(i, indir) {
+processSample = function(i, xargs) {
+  
   # read matrix
-  mtx = readMM(paste0(indir, i, "/Solo.out/GeneFull/raw/matrix.mtx"))
+  mtx = readMM(xargs$matrix[i])
   
   # assign col/rownames
-  rownames(mtx) = read.table(paste0(indir, i, "/Solo.out/GeneFull/raw/features.tsv"))$V2
-  colnames(mtx) = read.table(paste0(indir, i, "/Solo.out/GeneFull/raw/barcodes.tsv"))$V1
+  rownames(mtx) = read.table(xargs$features[i])$V2
+  colnames(mtx) = read.table(xargs$barcode[i])$V1
   
   # determine knee/inflection with barcode ranks
   brd_ranks_mtx = barcodeRanks(mtx, BPPARAM = MulticoreParam(workers = xargs$cores))
@@ -68,7 +84,7 @@ processSample = function(i, indir) {
 }
 
 # Process samples using pbmclapply
-processed_matrix = pbmclapply(xargs$sampleNames, function(i) processSample(i, indir), mc.cores = xargs$cores)
+processed_matrix = pbmclapply(1:length(xargs$sampleNames), function(i,xargs) processSample(i,xargs), mc.cores = xargs$cores)
 
 # Convert matrix list to a single named list
 matrix = lapply(processed_matrix, function(x) x$matrix)
@@ -85,7 +101,7 @@ inflection = mean(unlist(lapply(matrix_class, function(x) metadata(x)$inflection
 knee <- mean(unlist(lapply(matrix_class, function(x) metadata(x)$knee)))
 
 
-create_and_save_plots <- function(df, inflection, knee) { 
+create_plots <- function(df, inflection, knee) { 
 
   
 p1 <-
@@ -122,14 +138,19 @@ p2 <-
         legend.background = element_rect(fill = "white", color = "black")) +
         labs(title = "Empty droplet detection")
 
-
-pdf(file = file.path(outdir),   # The directory you want to save the file in
-    width = 16, # The width of the plot in inches
-    height = 8)
-p1+p2 
-dev.off()
+  return(list(p1 = p1, p2 = p2))
 
 }
 
-create_and_save_plots(df, inflection, knee)
 
+plot_list <- create_plots(df, inflection, knee)
+
+pdf(file = file.path(xargs$output), # The directory you want to save the file in
+    width = 16, # The width of the plot in inches
+    height = 8)
+
+plot_list$p1 + plot_list$p2 
+
+dev.off()
+
+qs::qsave(df, xargs$dataframe, nthreads = xargs$cores)
