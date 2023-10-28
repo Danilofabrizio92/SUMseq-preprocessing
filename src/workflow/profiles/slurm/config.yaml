@@ -67,64 +67,49 @@ set-resources:
   bcl2fastq:
     mem_mb: 40000
     runtime: "48h"
-    slurm_extra: "--job-name=RNA.bcl2fastq"
   joint_barcodes:
     mem_mb: 20000
     runtime: "15h"
-    slurm_extra: "--job-name=RNA.joint_barcodes"
   fastp_RNA:
     mem_mb: 10000
     runtime: "2h"
-    slurm_extra: "--job-name=RNA.fastp_RNA"
   je_demultiplex:
     mem_mb: 30000
     runtime: "48h"
-    slurm_extra: "--job-name=RNA.je_demultiplex"
   fastqc_RNA:
     mem_mb: 10000
     runtime: "2h"
-    slurm_extra: "--job-name=RNA.fastqc_RNA"
   STARsolo:
     mem_mb: 40000
     runtime: "5h"
-    slurm_extra: "--job-name=RNA.STARsolo"
   kneeplot_cell_identification:
     mem_mb: 20000
     runtime: "1h"
-    #slurm_extra: "--job-name=kneeplot_cell_identification"
 
   # ATAC rules
   bcl_convert:
     mem_mb: 80000
     runtime: "24h"
-    slurm_extra: "--job-name=ATAC.bcl_convert"
   fastp_ATAC:
     mem_mb: 10000
     runtime: "5h"
-    slurm_extra: "--job-name=ATAC.fastp_ATAC"
   fastqc_ATAC:
     mem_mb: 10000
     runtime: "2h"
-    slurm_extra: "--job-name=ATAC.fastqc_ATAC"
   chromap:
     mem_mb: 30000
     runtime: "10h"
-    slurm_extra: "--job-name=ATAC.chromap"
   indexFragmentFiles:
     mem_mb: 20000
     runtime: "3h"
-    slurm_extra: "--job-name=ATAC.indexFragmentFiles"
   mergeFragmentFiles:
     mem_mb: 30000
     runtime: "48h"
-    slurm_extra: "--job-name=ATAC.mergeFragmentFiles"
   create_ArchR_project:
     mem_mb: 30000
     runtime: "10h"
-    slurm_extra: "--job-name=ATAC.create_ArchR_project"
 
   # Combined rules
   multiqc_dir:
     mem_mb: 10000
     runtime: "1h"
-    slurm_extra: "--job-name=RNA+ATAC.multiqc_dir"
