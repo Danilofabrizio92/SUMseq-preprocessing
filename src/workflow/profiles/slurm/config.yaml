@@ -48,6 +48,7 @@ set-threads:
   fastp_RNA: 8
   fastqc_RNA: 1
   STARsolo: 16
+  kneeplot_cell_identification: 8
 
   # ATAC rules
   bcl_convert: 16
@@ -87,6 +88,10 @@ set-resources:
     mem_mb: 40000
     runtime: "5h"
     slurm_extra: "--job-name=RNA.STARsolo"
+  kneeplot_cell_identification:
+    mem_mb: 20000
+    runtime: "1h"
+    #slurm_extra: "--job-name=kneeplot_cell_identification"
 
   # ATAC rules
   bcl_convert:

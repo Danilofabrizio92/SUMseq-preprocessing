@@ -46,6 +46,7 @@ set-threads:
   fastp_RNA: 8
   fastqc_RNA: 1
   STARsolo: 16
+  kneeplot_cell_identification: 8
 
   # ATAC rules
   bcl_convert: 16

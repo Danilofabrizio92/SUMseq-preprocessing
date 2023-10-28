@@ -24,33 +24,33 @@ parser$add_argument('--cores', '-c', help= 'Cores to use', nargs= 1, required= T
 xargs <- list()
 xargs <- parser$parse_args()
 
-setwd(outdir)
-
-xargs <- list()
-xargs$sampleNames <- c("CD34_cond1_t10_HLI",
- "CD34_cond1_t10_HLII",
-"CD34_cond1_t14_HLI",
-"CD34_cond1_t14_HLII")
-
-xargs$features <-  c("/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/output/RNA/3.STAR/CD34_cond1_t10_HLI/Solo.out/GeneFull/raw/features.tsv",  
-                     "/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/output/RNA/3.STAR/CD34_cond1_t10_HLII/Solo.out/GeneFull/raw/features.tsv", 
-                     "/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/output/RNA/3.STAR/CD34_cond1_t14_HLI/Solo.out/GeneFull/raw/features.tsv", 
-                     "/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/output/RNA/3.STAR/CD34_cond1_t14_HLII/Solo.out/GeneFull/raw/features.tsv")
-
-xargs$barcode <-  c("/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/output/RNA/3.STAR/CD34_cond1_t10_HLI/Solo.out/GeneFull/raw/barcodes.tsv",  
-                     "/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/output/RNA/3.STAR/CD34_cond1_t10_HLII/Solo.out/GeneFull/raw/barcodes.tsv", 
-                     "/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/output/RNA/3.STAR/CD34_cond1_t14_HLI/Solo.out/GeneFull/raw/barcodes.tsv", 
-                     "/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/output/RNA/3.STAR/CD34_cond1_t14_HLII/Solo.out/GeneFull/raw/barcodes.tsv")
-
-xargs$matrix <-  c("/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/output/RNA/3.STAR/CD34_cond1_t10_HLI/Solo.out/GeneFull/raw/matrix.mtx",  
-                    "/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/output/RNA/3.STAR/CD34_cond1_t10_HLII/Solo.out/GeneFull/raw/matrix.mtx", 
-                    "/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/output/RNA/3.STAR/CD34_cond1_t14_HLI/Solo.out/GeneFull/raw/matrix.mtx", 
-                    "/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/output/RNA/3.STAR/CD34_cond1_t14_HLII/Solo.out/GeneFull/raw/matrix.mtx")
-xargs$output <- "/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/output/RNA/QC/kneeplot/kneeplot.pdf"
-xargs$dataframe <- "/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/output/RNA/QC/kneeplot/merged_dataframe.qs"
-
-xargs$cores <- 1
-  
+# setwd(outdir)
+# 
+# xargs <- list()
+# xargs$sampleNames <- c("CD34_cond1_t10_HLI",
+#  "CD34_cond1_t10_HLII",
+# "CD34_cond1_t14_HLI",
+# "CD34_cond1_t14_HLII")
+# 
+# xargs$features <-  c("/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/output/RNA/3.STAR/CD34_cond1_t10_HLI/Solo.out/GeneFull/raw/features.tsv",  
+#                      "/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/output/RNA/3.STAR/CD34_cond1_t10_HLII/Solo.out/GeneFull/raw/features.tsv", 
+#                      "/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/output/RNA/3.STAR/CD34_cond1_t14_HLI/Solo.out/GeneFull/raw/features.tsv", 
+#                      "/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/output/RNA/3.STAR/CD34_cond1_t14_HLII/Solo.out/GeneFull/raw/features.tsv")
+# 
+# xargs$barcode <-  c("/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/output/RNA/3.STAR/CD34_cond1_t10_HLI/Solo.out/GeneFull/raw/barcodes.tsv",  
+#                      "/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/output/RNA/3.STAR/CD34_cond1_t10_HLII/Solo.out/GeneFull/raw/barcodes.tsv", 
+#                      "/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/output/RNA/3.STAR/CD34_cond1_t14_HLI/Solo.out/GeneFull/raw/barcodes.tsv", 
+#                      "/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/output/RNA/3.STAR/CD34_cond1_t14_HLII/Solo.out/GeneFull/raw/barcodes.tsv")
+# 
+# xargs$matrix <-  c("/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/output/RNA/3.STAR/CD34_cond1_t10_HLI/Solo.out/GeneFull/raw/matrix.mtx",  
+#                     "/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/output/RNA/3.STAR/CD34_cond1_t10_HLII/Solo.out/GeneFull/raw/matrix.mtx", 
+#                     "/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/output/RNA/3.STAR/CD34_cond1_t14_HLI/Solo.out/GeneFull/raw/matrix.mtx", 
+#                     "/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/output/RNA/3.STAR/CD34_cond1_t14_HLII/Solo.out/GeneFull/raw/matrix.mtx")
+# xargs$output <- "/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/output/RNA/QC/kneeplot/kneeplot.pdf"
+# xargs$dataframe <- "/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/output/RNA/QC/kneeplot/merged_dataframe.qs"
+# 
+# xargs$cores <- 1
+#   
 
 # Function to read matrix and determine knee/inflection
 processSample = function(i, xargs) {
@@ -106,55 +106,50 @@ knee <- mean(unlist(lapply(matrix_class, function(x) metadata(x)$knee)))
 
 
 create_plots <- function(df, inflection, knee) { 
-
-  
-p1 <-
-  
-  data.frame(df) %>%
-  dplyr::arrange(desc(total)) %>%
-  dplyr::mutate(rank = 1:nrow(df)) %>%
-  ggplot(aes(rank,as.numeric(total), color = class_brd_ranks)) + geom_point(size = .1) +
-  theme_linedraw() +
-  scale_color_manual(values = c("not cell" = "grey88", "cell" = "forestgreen"), name = "Classification") +
-  geom_hline(yintercept = inflection, linetype = "dashed", color = "#7a1f23") +
-  geom_hline(yintercept = knee , linetype = "dashed", color = "black") +
-  guides(colour = guide_legend(override.aes = list(size=3))) +
-  scale_x_log10() + scale_y_log10() +
-  xlab("log10(rank)") + ylab("log10(UMI/cell)") +
-  theme(legend.position = c(0.2, 0.25),
-        legend.background = element_rect(fill = "white", color = "black")) +
-  labs(title = "Barcode rank detection")
-
-p2 <- 
-  data.frame(df) %>%
-  dplyr::arrange(desc(feature)) %>%
-  dplyr::mutate(rank = 1:nrow(df)) %>%
-  ggplot(aes(rank,feature, color = class_e_drop)) + geom_point(size = .1) +
-  theme_linedraw() +
-  scale_color_manual(values = c("not cell" = "grey88", "cell" = "forestgreen"), name = "Classification") +
-  guides(colour = guide_legend(override.aes = list(size=4))) +
-  scale_x_log10() + scale_y_log10() +
-  geom_hline(yintercept = inflection, linetype = "dashed", color = "#7a1f23") +
-  geom_hline(yintercept = knee , linetype = "dashed", color = "black") +
-  xlab("log10(rank)") + ylab("log10(Features/cell)") +
-  theme(
-        legend.position = c(0.2, 0.25),
-        legend.background = element_rect(fill = "white", color = "black")) +
-        labs(title = "Empty droplet detection")
-
-  return(list(p1 = p1, p2 = p2))
+    
+      
+    p1 <-
+      data.frame(df) %>%
+      dplyr::arrange(desc(total)) %>%
+      dplyr::mutate(rank = 1:nrow(df)) %>%
+      ggplot(aes(rank,as.numeric(total), color = class_brd_ranks)) + geom_point(size = .1) +
+      theme_linedraw() +
+      scale_color_manual(values = c("not cell" = "grey88", "cell" = "forestgreen"), name = "Classification") +
+      geom_hline(yintercept = inflection, linetype = "dashed", color = "#7a1f23") +
+      geom_hline(yintercept = knee , linetype = "dashed", color = "black") +
+      guides(colour = guide_legend(override.aes = list(size=3))) +
+      scale_x_log10() + scale_y_log10() +
+      xlab("log10(rank)") + ylab("log10(UMI/cell)") +
+      theme(legend.position = c(0.2, 0.25),
+            legend.background = element_rect(fill = "white", color = "black")) +
+      labs(title = "Barcode rank detection")
+    
+    p2 <- 
+      data.frame(df) %>%
+      dplyr::arrange(desc(feature)) %>%
+      dplyr::mutate(rank = 1:nrow(df)) %>%
+      ggplot(aes(rank,feature, color = class_e_drop)) + geom_point(size = .1) +
+      theme_linedraw() +
+      scale_color_manual(values = c("not cell" = "grey88", "cell" = "forestgreen"), name = "Classification") +
+      guides(colour = guide_legend(override.aes = list(size=4))) +
+      scale_x_log10() + scale_y_log10() +
+      geom_hline(yintercept = inflection, linetype = "dashed", color = "#7a1f23") +
+      geom_hline(yintercept = knee , linetype = "dashed", color = "black") +
+      xlab("log10(rank)") + ylab("log10(Features/cell)") +
+      theme(
+            legend.position = c(0.2, 0.25),
+            legend.background = element_rect(fill = "white", color = "black")) +
+            labs(title = "Empty droplet detection")
+    
+      return(list(p1 = p1, p2 = p2))
 
 }
 
 
 plot_list <- create_plots(df, inflection, knee)
 
-pdf(file = file.path(xargs$output), # The directory you want to save the file in
-    width = 16, # The width of the plot in inches
-    height = 8)
-
-plot_list$p1 + plot_list$p2 
-
+pdf(file = file.path(xargs$output), width = 16, height = 8)
+plot(plot_list$p1 + plot_list$p2)
 dev.off()
 
-qs::qsave(df, xargs$dataframe, nthreads = xargs$cores)
+qs::qsave(df, xargs$dataframe)

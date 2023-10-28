@@ -65,11 +65,13 @@ def generateAllInputFiles(includeRNA, includeATAC):
                     "{dir}/{sample}/Aligned.sortedByCoord.out.bam",
                     "{dir}/{sample}/Solo.out/GeneFull/raw/{file}",
                     "{dir2}/{sample}.fastp.html",
-                    "{dir3}/{sample}_{read}.html"
+                    "{dir3}/{sample}_{read}.html",
+                    "{dir4}/kneeplot.pdf"
                 ],
                 dir = STARDir,
                 dir2 = fastpDir,
                 dir3 = fastqcDir,
+                dir4 = kneeplotDir,
                 sample = allSamplesUnique_RNA,
                 file = ["features.tsv", "barcodes.tsv", "matrix.mtx"],
                 read = ["R1", "R2"]
