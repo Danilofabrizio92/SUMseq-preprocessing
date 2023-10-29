@@ -77,6 +77,7 @@ After the automated preprocessing pipeline, further preprocessing is required. T
 There is a number of limitations currently that we plan to address soon:
 
     - We focused first on input based on binary base call (BCL) sequence files, and not `fastq` already. Thus, `fastq` input probably wont yet work, but that is not hard to fix just takes some time.
+    - Singularity containers are almost ready but not yet deployed and fully tested. All non-R rules can be used with either `conda` or `modules`. For running the R rules, one however needs to manually make sure the required packages are installed in the personal R library (see the `scripts` directory) when not running with Singularity.
     - for RNA, we are missing a heatmap QC plot still, will be added in a timely manner.
     - Demultiplexing RNA is still quite slow, as we use the tool `je` which cannot be parallelized. We plan to use a different program in the near future but have not yet done so.
     - the multiqc report misses a few tools, either because they are simply not yet officially supported and recognized (e.g., `je` or `chromap`) or because a known bug in multiqc 1.17 prevents it (`fastp`). The latter will be addressed.
