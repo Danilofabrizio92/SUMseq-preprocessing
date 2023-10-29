@@ -24,37 +24,37 @@ parser$add_argument('--cores', '-c', help= 'Cores to use', nargs= 1, required= T
 xargs <- list()
 xargs <- parser$parse_args()
 
-# setwd(outdir)
-# 
+setwd(outdir)
+
 # xargs <- list()
 # xargs$sampleNames <- c("CD34_cond1_t10_HLI",
 #  "CD34_cond1_t10_HLII",
 # "CD34_cond1_t14_HLI",
 # "CD34_cond1_t14_HLII")
-# 
+
 # xargs$features <-  c("/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/output/RNA/3.STAR/CD34_cond1_t10_HLI/Solo.out/GeneFull/raw/features.tsv",  
 #                      "/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/output/RNA/3.STAR/CD34_cond1_t10_HLII/Solo.out/GeneFull/raw/features.tsv", 
 #                      "/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/output/RNA/3.STAR/CD34_cond1_t14_HLI/Solo.out/GeneFull/raw/features.tsv", 
 #                      "/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/output/RNA/3.STAR/CD34_cond1_t14_HLII/Solo.out/GeneFull/raw/features.tsv")
-# 
+
 # xargs$barcode <-  c("/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/output/RNA/3.STAR/CD34_cond1_t10_HLI/Solo.out/GeneFull/raw/barcodes.tsv",  
 #                      "/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/output/RNA/3.STAR/CD34_cond1_t10_HLII/Solo.out/GeneFull/raw/barcodes.tsv", 
 #                      "/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/output/RNA/3.STAR/CD34_cond1_t14_HLI/Solo.out/GeneFull/raw/barcodes.tsv", 
 #                      "/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/output/RNA/3.STAR/CD34_cond1_t14_HLII/Solo.out/GeneFull/raw/barcodes.tsv")
-# 
+
 # xargs$matrix <-  c("/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/output/RNA/3.STAR/CD34_cond1_t10_HLI/Solo.out/GeneFull/raw/matrix.mtx",  
 #                     "/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/output/RNA/3.STAR/CD34_cond1_t10_HLII/Solo.out/GeneFull/raw/matrix.mtx", 
 #                     "/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/output/RNA/3.STAR/CD34_cond1_t14_HLI/Solo.out/GeneFull/raw/matrix.mtx", 
 #                     "/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/output/RNA/3.STAR/CD34_cond1_t14_HLII/Solo.out/GeneFull/raw/matrix.mtx")
 # xargs$output <- "/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/output/RNA/QC/kneeplot/kneeplot.pdf"
 # xargs$dataframe <- "/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/output/RNA/QC/kneeplot/merged_dataframe.qs"
-# 
-# xargs$cores <- 1
-#   
+
+# xargs$cores <- 5
+  
 
 # Function to read matrix and determine knee/inflection
 processSample = function(i, xargs) {
-
+ 
   # read matrix
   mtx = readMM(xargs$matrix[i])
   
@@ -88,7 +88,7 @@ processSample = function(i, xargs) {
 }
 
 # Process samples using pbmclapply
-processed_matrix = pbmclapply(1:length(xargs$sampleNames), function(i,xargs) processSample(i,xargs), mc.cores = xargs$cores)
+processed_matrix = pbmclapply(1:length(xargs$sampleNames), function(i) processSample(i, xargs), mc.cores = xargs$cores)
 
 # Convert matrix list to a single named list
 matrix = lapply(processed_matrix, function(x) x$matrix)
