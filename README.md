@@ -76,9 +76,10 @@ After the automated preprocessing pipeline, further preprocessing is required. T
 
 There is a number of limitations currently that we plan to address soon:
 
-    - We focused first on input based on binary base call (BCL) sequence files, and not `fastq` already. Thus, `fastq` input may result in errors, please reach out in case you encounter problems.
+    - We focused first on input based on binary base call (BCL) sequence files, and not `fastq` already. Thus, `fastq` input probably wont yet work, but that is not hard to fix just takes some time.
+    - for RNA, we are missing a heatmap QC plot still, will be added in a timely manner.
     - Demultiplexing RNA is still quite slow, as we use the tool `je` which cannot be parallelized. We plan to use a different program in the near future but have not yet done so.
-    - the multiqc report misses a few tools, simply because they are not yet officially supported and recognized (e.g., `je` or `chromap`)
+    - the multiqc report misses a few tools, either because they are simply not yet officially supported and recognized (e.g., `je` or `chromap`) or because a known bug in multiqc 1.17 prevents it (`fastp`). The latter will be addressed.
     - the pipeline currently only runs for `hg38` and has not been tested for other genomes, although in principle it should also work for other assemblies.
 
 ## Bugs and Issues
@@ -86,6 +87,14 @@ There is a number of limitations currently that we plan to address soon:
 If you encounter bugs, errors, if you have recommendations, please post an Issue here: <https://git.embl.de/grp-zaugg/SUMseq/-/issues>
 
 Feel free to contact us for other questions you may have: Christian ([christian.arnold\@embl.de](mailto:christian.arnold@embl.de)), Evi ([pefstath\@embl.de](mailto:pefstath@embl.de)) and Mikael ([mikael.marttinen\@embl.de](mailto:mikael.marttinen@embl.de))
+
+## Contributions
+
+Alphabetical order to avoid any unwanted prioritization:
+- Christian: Technical oversight, pipeline and rule implementation, future robustness and flexibility
+- Evi: pipeline implementation, guidance on methodological details, test runs, QC implementations
+- Judith: general project oversight
+- Mikael: initial workflow and implementation, expert knowledge and guidance for present and future changes and methodological details
 
 
 ## Citation
