@@ -19,12 +19,17 @@ general:
 
   # Genome abbreviation. Default hg38. Needed for all R-based scripts
   genome: "hg38"
+  #genome: chm13v2
 
 
   #Path to the barcode whitelist, needed for both RNA and ATAC processing. Relative to the directory from which you invoke snakemake
   whiteList: "resources/10x_barcodeWhitelist/737K-cratac-v1.revComp.txt"
 
-  genomeFasta: "/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/resources/genomes/hg38/Chromap/hg38.fa.gz"
+  # hg38
+  genomeFasta: "/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/resources/genomes/hg38/hg38.fa.gz"
+
+  # hg chm13v2
+  # genomeFasta: "/g/zaugg/zaugg_shared/annotations/hg_CHM13v2.0/referenceGenome/chm13v2.0.fa.gz"
 
 Performance:
 
@@ -49,7 +54,11 @@ RNA:
   barcodes: 'example/input/metadata/sampleSheet_RNA.tsv'
 
   # Folder to the STAR index folder for the genome reference.
-  STAR_index: '/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/resources/genomes/hg38/STAR/hg38_idx_ref_genome'
+  # hg38
+  STAR_index: '/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/resources/genomes/hg38/STAR/STAR_bp100'
+
+  # hg chm13v2
+  # STAR_index: '/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/resources/genomes/hg_CHM13v2.0/STAR/STAR_bp100'
 
   # Refers to the argument soloFeatures from STAR. Either Gene, SJ, or GeneFull. Default GeneFull.
   # In addition to the normal gene counts (gene), STARsolo can calculate counts for other transcriptomic features: (1) pre-mRNA counts, useful for single-nucleus RNA-seq. This counts all read that overlap gene loci, i.e. included both exonic and intronic reads (GeneFull) OR (2) counts for annotated and novel splice junctions (SJ)
@@ -72,5 +81,8 @@ ATAC:
   # Path to the sample sheet. Relative to the directory from which you invoke snakemake
   barcodes: 'example/input/metadata/sampleSheet_ATAC.tsv'
 
-  # Chromap index
+  # Chromap index hg38
   chromapIndex: '/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/resources/genomes/hg38/Chromap/index'
+
+  # Chromap index hg chm13v2
+  # chromapIndex: '  /g/zaugg/zaugg_shared/annotations/hg_CHM13v2.0/referenceGenome/chromap/index'
