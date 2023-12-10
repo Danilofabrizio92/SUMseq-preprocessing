@@ -86,19 +86,22 @@ if config["ATAC"]["inputType_ATAC"] == "bcl":
         params:
             inputDir = config["ATAC"]["bclDir"],
             outDir =  demuxDir_ATAC,
-            NoLaneSplitting = "true"
+            NoLaneSplitting = "true",
+            sourceFolder = demuxDir_ATAC + "/Reports",
+            destFolder = bclConvertqc_ATAC
         shell:
             """
             bcl-convert \
-            --bcl-input-directory {params.inputDir} \
-            --output-directory {params.outDir} \
-            --force \
-            --no-lane-splitting {params.NoLaneSplitting} \
-            --sample-sheet {input.sampleTable} \
-            --bcl-num-parallel-tiles {threads} \
-            --bcl-num-conversion-threads {threads} \
-            --bcl-num-compression-threads {threads} \
-            --bcl-num-decompression-threads {threads}
+                --bcl-input-directory {params.inputDir} \
+                --output-directory {params.outDir} \
+                --force \
+                --no-lane-splitting {params.NoLaneSplitting} \
+                --sample-sheet {input.sampleTable} \
+                --bcl-num-parallel-tiles {threads} \
+                --bcl-num-conversion-threads {threads} \
+                --bcl-num-compression-threads {threads} \
+                --bcl-num-decompression-threads {threads} &&
+            ln -s {params.sourceFolder} {params.destFolder}
             """
 
 
@@ -246,7 +249,8 @@ rule create_ArchR_project:
         sampleNames = allSamplesUnique_ATAC,
         other = "", # "--useMergedFragmentFile",
         outputFolder = ArchRDir_ATAC,
-        QC_folder_link = ArchRQCDir_ATAC
+        sourceFolder = ArchRDir_ATAC + "/QualityControl",
+        destFolder = ArchRQCDir_ATAC
     shell:
         """
         HDF5_USE_FILE_LOCKING=FALSE RHDF5_USE_FILE_LOCKING=FALSE Rscript scripts/ATAC/createArchR.R \
@@ -259,5 +263,5 @@ rule create_ArchR_project:
          --minFrags {params.minFrags} \
          {params.other} \
          --threads {threads} &&
-         mkdir -p {params.QC_folder_link}
+         ln -s {params.sourceFolder} {params.destFolder}
         """

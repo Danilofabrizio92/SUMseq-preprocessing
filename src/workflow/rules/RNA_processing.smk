@@ -82,14 +82,19 @@ if config["RNA"]["inputType_RNA"] == "bcl":
             inputDir = config["RNA"]["bclDir"],
             OutDir =  fastqDir,
             mask = 0,
-            otherOptions = "--create-fastq-for-index-reads --no-lane-splitting"
+            otherOptions = "--create-fastq-for-index-reads --no-lane-splitting",
+            sourceFolder_reports = fastqDir + "/Reports",
+            sourceFolder_stats   = fastqDir + "/Stats",
+            destFolder = bcl2fastqqcDir
         shell:
             """
             bcl2fastq -R {params.inputDir} \
             -o {params.OutDir} \
             --mask-short-adapter-reads {params.mask} \
             -r {threads} -p {threads} -w {threads} \
-            {params.otherOptions}
+            {params.otherOptions} &&
+            ln -s {params.sourceFolder_reports} {params.destFolder} &&
+            ln -s {params.sourceFolder_stats} {params.destFolder}
             """
 
 # Step 2: Join the Scifi and Bead barcodes in one fastq file
