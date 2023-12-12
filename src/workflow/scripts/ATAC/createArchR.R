@@ -4,6 +4,7 @@ library(argparse)
 library(ArchR)
 library(qs)
 library(rhdf5)
+library(org.Hs.eg.db)
 
 parser <- ArgumentParser(description= 'ArchR object creation')
 parser$add_argument('--input', '-i', help= 'Individual fragment files', nargs = "+",  required= TRUE)
@@ -45,7 +46,31 @@ outdir <- xargs$outputDir
 
 setwd(outdir)
 
-addArchRGenome(xargs$genome)
+if (xargs$genome == "hg38") {
+    addArchRGenome(xargs$genome)
+    
+    genomeAnnotation = ArchR::getGenomeAnnotation()
+    geneAnnotation   = ArchR::getGeneAnnotation()
+    
+} else {
+    
+    library(BSgenome.Hsapiens.NCBI.T2T.CHM13v2.0)
+    
+    # Follow this to add the custom genome
+    # https://www.archrproject.com/bookdown/getting-set-up.html
+
+    library(GenomicAlignments)
+    library(GenomicFeatures)
+
+    path_gff = "https://s3-us-west-2.amazonaws.com/human-pangenomics/T2T/CHM13/assemblies/annotation/chm13v2.0_RefSeq_Liftoff_v5.1.gff3.gz"
+    tx <- GenomicFeatures::makeTxDbFromGFF(path_gff)
+                 
+    genomeAnnotation <- ArchR::createGenomeAnnotation(BSgenome.Hsapiens.NCBI.T2T.CHM13v2.0)
+    geneAnnotation   <- ArchR::createGeneAnnotation(TxDb = tx, OrgDb = org.Hs.eg.db)
+ 
+}
+
+
 addArchRThreads(threads = xargs$threads)
 
 if (xargs$useMergedFragmentFile) {
@@ -72,6 +97,8 @@ ArrowFiles <- createArrowFiles(
     minTSS = 4, # Can be filtered more stringently later
     minFrags = xargs$minFrags,
     addTileMat = TRUE,
+    geneAnnotation = geneAnnotation,
+    genomeAnnotation = genomeAnnotation,
     logFile = xargs$log,
     addGeneScoreMat = FALSE,
     subThreading = FALSE,
