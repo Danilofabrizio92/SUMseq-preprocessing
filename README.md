@@ -12,13 +12,13 @@ To use the pipeline, follow these steps:
 
 ### Clone the Git repository
 
-Clone the Git repository so that you have a copy of it in your local directories.
+Clone the Git repository so that you have a copy of it in your local directories by executing the following command:
 
 `git clone https://git.embl.de/grp-zaugg/SUMseq.git`
 
 ### Install Snakemake
 
-While you can install `Snakemake` in any way you want, we generally recommend installing `Snakemake` in a new conda environment, follow the instructions [here](https://snakemake.readthedocs.io/en/stable/getting_started/installation.html).
+While you can install `Snakemake` in any way you want, we generally recommend installing it in a new `conda` environment. You may follow the official instructions [here](https://snakemake.readthedocs.io/en/stable/getting_started/installation.html).
 
 Importantly, we require at least `Snakemake` version 7.29.0.
 
@@ -32,9 +32,13 @@ First, we recommend to copy the `examples/input` directory to a new folder and m
 
 In total, only three files have to be prepared /adapted.
 
+##### config.yaml
+
 Modify the file `config.yaml` and adapt the path for all parameters that need adaptation. Genome-specific auxiliary files that are required may have to retrieved separately if you do not have access to the path as specified in the config file. We soon provide a separate download link that contains all required auxiliary files. For more information and guidelines, see the description in the example config file.
 
-We currently support two different genomes: `hg38` and the new human gap-free `T2T-CHM13v2.0` assembly. For more details for the latter assembly, see, for example, the [official Github page](https://github.com/marbl/CHM13) or the corresponding publication that are linked from there (such as [this one](https://www.nature.com/articles/s41586-023-06457-y). In the example config, we still use `hg38` as default, we are currently testing the new assembly and will likely replace the default assembly soon.
+We currently support two different genomes: `hg38` and (soon) the new human gap-free `T2T-CHM13v2.0` assembly. For more details for the latter assembly, see, for example, the [official Github page](https://github.com/marbl/CHM13) or the corresponding publication that are linked from there (such as [this one](https://www.nature.com/articles/s41586-023-06457-y)). In the example config, we still use `hg38` as default, we are currently testing the new assembly and will likely replace the default assembly soon.
+
+##### Barcode files for RNA and ATAC
 
 You also need to adapt the content of the `barcodes` files for both RNA and ATAC, see the examples in the `metadata` directory and adjust them accordingly. Make sure to have the same column separator (TAB) as the original files. Verify with `cat -A {filename}` that it looks identical to the original files.
 
