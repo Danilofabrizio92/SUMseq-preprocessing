@@ -4,7 +4,7 @@ library(argparse)
 library(ArchR)
 library(qs)
 library(rhdf5)
-library(org.Hs.eg.db)
+
 
 parser <- ArgumentParser(description= 'ArchR object creation')
 parser$add_argument('--input', '-i', help= 'Individual fragment files', nargs = "+",  required= TRUE)
@@ -46,15 +46,16 @@ outdir <- xargs$outputDir
 
 setwd(outdir)
 
-if (xargs$genome == "hg38") {
+if (xargs$genome == "hg19" | xargs$genome == "hg38" | xargs$genome == "mm9" | xargs$genome == "mm10") {
     addArchRGenome(xargs$genome)
     
     genomeAnnotation = ArchR::getGenomeAnnotation()
     geneAnnotation   = ArchR::getGeneAnnotation()
     
-} else {
+} else if (xargs$genome == "chm13v2") {
     
     library(BSgenome.Hsapiens.NCBI.T2T.CHM13v2.0)
+    library(org.Hs.eg.db)
     
     # Follow this to add the custom genome
     # https://www.archrproject.com/bookdown/getting-set-up.html
@@ -68,6 +69,17 @@ if (xargs$genome == "hg38") {
     genomeAnnotation <- ArchR::createGenomeAnnotation(BSgenome.Hsapiens.NCBI.T2T.CHM13v2.0)
     geneAnnotation   <- ArchR::createGeneAnnotation(TxDb = tx, OrgDb = org.Hs.eg.db)
  
+} else if (xargs$genome == "mm39") {
+  
+  library(BSgenome.Mmusculus.UCSC.mm39)
+  library(org.Mm.eg.db)
+  library(TxDb.Mmusculus.UCSC.mm39.refGene)
+  
+  genomeAnnotation <- ArchR::createGenomeAnnotation(BSgenome.Mmusculus.UCSC.mm39)
+  geneAnnotation   <- ArchR::createGeneAnnotation(TxDb = TxDb.Mmusculus.UCSC.mm39.refGene, OrgDb = org.Mm.eg.db)
+  
+} else {
+  stop("Unsupported genome: ", xargs$genome)
 }
 
 

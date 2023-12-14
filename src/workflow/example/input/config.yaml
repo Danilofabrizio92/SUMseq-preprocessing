@@ -17,19 +17,19 @@ general:
   # runID from aspera folder (230708_VH00558) would be the part of the name that is same for both RNA and ATAC. Currently not used
   # runID: 'test_run'
 
-  # Genome abbreviation. Default hg38. Needed for all R-based scripts
+  # Genome abbreviation. Default hg38. Supported genomes are: mm9, mm10, mm39, hg19, hg38, chm13v2. Needed for all R-based scripts
   genome: "hg38"
-  #genome: chm13v2
-
-
+ 
   #Path to the barcode whitelist, needed for both RNA and ATAC processing. Relative to the directory from which you invoke snakemake
   whiteList: "resources/10x_barcodeWhitelist/737K-cratac-v1.revComp.txt"
 
   # hg38
   genomeFasta: "/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/resources/genomes/hg38/hg38.fa.gz"
 
-  # hg chm13v2
-  # genomeFasta: "/g/zaugg/zaugg_shared/annotations/hg_CHM13v2.0/referenceGenome/chm13v2.0.fa.gz"
+  # Other genome assemblies
+  # genomeFasta: "/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/resources/genomes/hg_CHM13v2.0/chm13v2.0.fa.gz"
+  # genomeFasta: "/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/resources/genomes/mm39/mm39.fa.gz"
+
 
 Performance:
 
@@ -47,18 +47,23 @@ RNA:
   # Absolute path to the bcl dir. Only needed if inputType_RNA: "bcl". Make sure the file RunInfo.xml exists
   bclDir:  "/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/data/RNA/bcl/230708_VH00558_369_AAAWL7GHV"
 
- # table with first column sampleID and second column sample barcode in format where CB+UMI are denoted by N, followed by the pre-index
+  # table with first column sampleID and second column sample barcode in format where CB+UMI are denoted by N, followed by the pre-index
   # e.g. NNNNNNNNNNNNNNNNNNNNNNNNCCGTAAATTAC
 
   # Path to the barcode sample sheet. Relative to the directory from which you invoke snakemake
   barcodes: 'example/input/metadata/sampleSheet_RNA.tsv'
 
+  # The length of the barcodes. Only needed if input is fastq and NOT bcl. If bcl is the input, the value is automatically derived from the RunInfo.xml files from the bcl input folder
+  # If input is fastq, the read length here corresponds to the reads 3 (index read, reverse complement, 16 bp) and 4 (R2, 21 bp)
+  barcodeReadLength: 37
+
   # Folder to the STAR index folder for the genome reference.
   # hg38
   STAR_index: '/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/resources/genomes/hg38/STAR/STAR_bp100'
 
-  # hg chm13v2
+  # Other genome assemblies
   # STAR_index: '/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/resources/genomes/hg_CHM13v2.0/STAR/STAR_bp100'
+  # STAR_index: '/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/resources/genomes/mm39/STAR/STAR_bp100'
 
   # Refers to the argument soloFeatures from STAR. Either Gene, SJ, or GeneFull. Default GeneFull.
   # In addition to the normal gene counts (gene), STARsolo can calculate counts for other transcriptomic features: (1) pre-mRNA counts, useful for single-nucleus RNA-seq. This counts all read that overlap gene loci, i.e. included both exonic and intronic reads (GeneFull) OR (2) counts for annotated and novel splice junctions (SJ)
@@ -84,5 +89,6 @@ ATAC:
   # Chromap index hg38
   chromapIndex: '/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/resources/genomes/hg38/Chromap/index'
 
-  # Chromap index hg chm13v2
-  # chromapIndex: '  /g/zaugg/zaugg_shared/annotations/hg_CHM13v2.0/referenceGenome/chromap/index'
+  # Other genome assemblies
+  # chromapIndex: '/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/resources/genomes/hg_CHM13v2.0/Chromap/index'
+  # chromapIndex: '/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/resources/genomes/mm39/Chromap/index'
