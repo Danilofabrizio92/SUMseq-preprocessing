@@ -32,8 +32,8 @@ def getBarcodeLength_bcl(config):
         # Read xml
         runInfo_xml = config["RNA"]["bclDir"] + "/RunInfo.xml"
         mytree = ET.parse(runInfo_xml)
-        cycles_index2 = int(treenew.getroot().find("./Run/Reads/Read/[@Number='3'][@IsIndexedRead='Y'][@IsReverseComplement='Y']").attrib['NumCycles'])
-        cycles_read2  = int(treenew.getroot().find("./Run/Reads/Read/[@Number='4'][@IsIndexedRead='N'][@IsReverseComplement='N']").attrib['NumCycles'])
+        cycles_index2 = int(mytree.getroot().find("./Run/Reads/Read/[@Number='3'][@IsIndexedRead='Y'][@IsReverseComplement='Y']").attrib['NumCycles'])
+        cycles_read2  = int(mytree.getroot().find("./Run/Reads/Read/[@Number='4'][@IsIndexedRead='N'][@IsReverseComplement='N']").attrib['NumCycles'])
 
         barcodeReadLength = cycles_index2 + cycles_read2 
 
@@ -108,6 +108,7 @@ if config["RNA"]["inputType_RNA"] == "bcl":
         message: "Running bcl2fastq for RNA modality"
         envmodules: "bcl2fastq2/2.20.0-GCC-11.2.0"
         conda: "../envs/bcl2fastq.yaml"
+        singularity: "singularity/Singularity.conda.sif"
         threads: 16 # See also profile, can be overwritten there
         params:
             inputDir = config["RNA"]["bclDir"],
@@ -183,6 +184,7 @@ rule joint_barcodes:
     benchmark: benchmarkDir + "/joint_barcodes.benchmark"
     message: "Merging fastq I2 and R2 barcode files"
     threads: 16 # See also profile, can be overwritten there
+    singularity: "singularity/Singularity.conda.sif"
     params:
     shell:
         """
@@ -204,6 +206,7 @@ rule je_demultiplex:
     benchmark: benchmarkDir + "/je_demultiplex.benchmark"
     message: "Demultiplexing with je for {input.R1_read} and {input.R2_appended}"
     envmodules: "je/2.0.2.RC-Java"
+    singularity: "singularity/Singularity.conda.sif"
     conda: "../envs/je.yaml"
     threads: 1  # See also profile, can be overwritten there
     params:
@@ -235,7 +238,7 @@ rule je_demultiplex:
 # Rule fastp: Quality profiling
 rule fastp_RNA:
     input:
-        sample=expand("{dir}/{{sample}}{suffix}", dir = demuxDir, suffix = ["_R1_001.fastq.gz", "_R2_001.fastq.gz"]) # Only R1 and R2 here, last index is not included
+        sample=expand("{dir}/{{sample}}{suffix}", dir = demuxDir, suffix = ["_R1.fastq.gz", "_R2.fastq.gz"]) # Only R1 and R2 here, last index is not included
     output:
         html= fastpDir + "/{sample}.fastp.html",
         json= fastpDir + "/{sample}.fastp.json"
@@ -245,6 +248,7 @@ rule fastp_RNA:
     params:
         extra="--reads_to_process 100000000"
     threads: 8 # See also profile, can be overwritten there
+    singularity: "singularity/Singularity.conda.sif"
     wrapper:
         "v2.6.0/bio/fastp"
 
@@ -260,6 +264,7 @@ rule fastqc_RNA:
     params:
         extra = "--quiet"
     threads: 1 # See also profile, can be overwritten there
+    singularity: "singularity/Singularity.conda.sif"
     wrapper:
         "v2.6.0/bio/fastqc"
 
@@ -278,6 +283,7 @@ rule STARsolo:
     benchmark: benchmarkDir + "/STARsolo/{sample}.benchmark"
     message: "Aligning sample {wildcards.sample} with STAR..."
     envmodules: "STAR/2.7.11a-GCC-12.3.0"
+    singularity: "singularity/Singularity.conda.sif"
     conda: "../envs/star.yaml"
     threads: 16 # See also profile, can be overwritten there
 
@@ -347,6 +353,7 @@ rule kneeplot_cell_identification:
         kneeplot  = kneeplotDir + "/kneeplot.pdf"
     benchmark: benchmarkDir + "/kneeplot_cell_identification.benchmark"
     envmodules: "R-bundle-Bioconductor/3.16-foss-2022b-R-4.2.2"
+    singularity: "singularity/Singularity.R.sif"
     threads: 4 # See also profile, can be overwritten there
     params:
         sampleNames = allSamplesUnique_RNA

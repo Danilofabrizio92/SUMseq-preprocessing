@@ -20,14 +20,14 @@ keep-incomplete: False
 
 
 # Container, modules and conda
-use-singularity: False
-# singularity-prefix: "/g/zaugg/zaugg_shared/Programs/Snakemake/singularity"
-# singularity-args: "--bind /g/scb,/g/scb2,/g/zaugg,/scratch"
+use-singularity: True
+singularity-prefix: "/g/zaugg/zaugg_shared/Programs/Snakemake/singularity"
+singularity-args: "--bind /g/scb,/g/zaugg,/scratch"
 
-use-conda: True
-conda-prefix: "/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/resources/snakemake/condaEnvironments"
+use-conda: False
+# conda-prefix: "/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/resources/snakemake/condaEnvironments"
 
-use-envmodules: True
+use-envmodules: False
 
 # Cluster options
 slurm: True

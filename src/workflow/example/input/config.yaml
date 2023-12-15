@@ -6,7 +6,7 @@ general:
 
   # Root output dir. Make sure this directory is located somewhere on `/scratch` and NOT on `/g`. Specify the absolute path here.
   outDir: "/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/output_cluster"
-  outDir: "/scratch/carnold/output_cluster"
+  outDir: "/scratch/carnold/output_cluster_new"
 
   # Process RNA. True or False
   processRNA: True

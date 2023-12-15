@@ -23,11 +23,6 @@ configfile: "example/input/config.yaml"
 report: "example/report/workflow.rst"
 
 
-# this container defines the underlying OS for each job when using the workflow with --use-conda --use-singularity
-# TODO: To be changed
-container: "docker://continuumio/miniconda3"
-
-
 include: "rules/common.smk"
 include: "rules/ATAC_processing.smk"
 include: "rules/RNA_processing.smk"
