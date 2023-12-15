@@ -2,12 +2,6 @@
 # FUNCTIONS #
 #############
 
-def readAndCheck_sampleTable_RNA(file_sampleTable):
-    """ TODO describe"""
-    samples = pandas.read_table(file_sampleTable, header = None)
-    # Rename first 2 columns
-    samples = samples.rename({0: 'sampleName', 1: 'barcode'}, axis='columns').set_index("sampleName", drop=False)
-    return samples
 
 def getFastqForSampleName(sampleTable_RNA, sampleName, readType):
     """text"""
@@ -17,34 +11,71 @@ def getFastqForSampleName(sampleTable_RNA, sampleName, readType):
     inputFile.append(numpy.asarray(sampleTable_RNA.loc[sampleTable_RNA["sampleName"] == sampleName, readType]))
     return inputFile
 
+
+def create_jeDemultiplex_sampleSheet(sampleSheet_table, file_sampleSheet_new):
+
+    if not os.path.exists(os.path.dirname(file_sampleSheet_new)):
+        os.makedirs(os.path.dirname(file_sampleSheet_new))
+
+    # Save table to be used as input for je demultiplex
+    sampleTable_RNA_je = sampleSheet_table[['sampleName', 'barcode', 'R1', 'R2']]
+    sampleTable_RNA_je.to_csv(file_sampleSheet_new, sep='\t', index=False, header=False)
+    print("Finished writing file " + file_sampleSheet_new)
+
+
+
+def getBarcodeLength_bcl(config):
+
+    """Retrieve the correct barcode length from the RunInfo.xml files for bcl input"""
+
+    if config["RNA"]["inputType_RNA"] == "bcl":
+        # Read xml
+        runInfo_xml = config["RNA"]["bclDir"] + "/RunInfo.xml"
+        mytree = ET.parse(runInfo_xml)
+        cycles_index2 = int(treenew.getroot().find("./Run/Reads/Read/[@Number='3'][@IsIndexedRead='Y'][@IsReverseComplement='Y']").attrib['NumCycles'])
+        cycles_read2  = int(treenew.getroot().find("./Run/Reads/Read/[@Number='4'][@IsIndexedRead='N'][@IsReverseComplement='N']").attrib['NumCycles'])
+
+        barcodeReadLength = cycles_index2 + cycles_read2 
+
+    else:
+        barcodeReadLength = config["RNA"]["barcodeReadLength"]
+
+
+    return barcodeReadLength
+
+
+def readAndCheck_sampleTable_bcl2fastq(file_sampleTable):
+    samples = pandas.read_table(file_sampleTable, header=None)
+    
+
+    samples = samples.rename({0: 'sampleName', 1: 'barcode'}, axis='columns') #.set_index("sampleName", drop=False)
+
+    suffixes = ["_R1.fastq.gz", "_R2.fastq.gz", "_I1.fastq.gz", "_I2.fastq.gz"]
+    
+    samples["R1"] = samples["sampleName"] + suffixes[0]
+    samples["R2"] = samples["sampleName"] + suffixes[1]
+    samples["I1"] = samples["sampleName"] + suffixes[2]
+    samples["I2"] = samples["sampleName"] + suffixes[3]
+
+
+    return samples
+
 ####################
 #RNA PREPROCESSING #
 ####################
 
-sampleTable_RNA = readAndCheck_sampleTable_RNA(config["RNA"]["barcodes"])
+# Read and create a modified verison of the original sample names that include the "S_" suffix (bcl-convert has this suffix for each sample)
+
+sampleTable_RNA = readAndCheck_sampleTable_bcl2fastq(config["RNA"]["barcodes"])
 
 allSamplesUnique_RNA = sampleTable_RNA["sampleName"].tolist()
 
-# Take original 2-column sample sheet table and extend to 4 columns to fix filenames and make it compatible with je-demultiplex
-suffixes = ["_R1.fastq.gz", "_R2.fastq.gz", "_I1.fastq.gz", "_I2.fastq.gz"]
-
-
-sampleTable_RNA["R1"] = sampleTable_RNA["sampleName"] + suffixes[0]
-sampleTable_RNA["R2"] = sampleTable_RNA["sampleName"] + suffixes[1]
-sampleTable_RNA["I1"] = sampleTable_RNA["sampleName"] + suffixes[2]
-sampleTable_RNA["I2"] = sampleTable_RNA["sampleName"] + suffixes[3]
-
 files_demux_RNA = sampleTable_RNA["R1"].tolist() + sampleTable_RNA["R2"].tolist()
 
-path_sampleTable_mod =  fastqDir + "/" + os.path.basename(config["RNA"]["barcodes"])
+# Create sample sheet for je demultiplex
+path_sampleTable_mod =  demuxDir + "/" + os.path.basename(config["RNA"]["barcodes"])
+create_jeDemultiplex_sampleSheet(sampleTable_RNA, path_sampleTable_mod)
 
-
-if not os.path.exists(os.path.dirname(path_sampleTable_mod)):
-    os.makedirs(os.path.dirname(path_sampleTable_mod))
-
-# Save table to be used as input for je demultiplex
-sampleTable_RNA_je = sampleTable_RNA[['sampleName', 'barcode', 'R1', 'R2']]
-sampleTable_RNA_je.to_csv(path_sampleTable_mod, sep='\t', index=False, header=False)
 
 
 # Delete STAR temp directory before starting (STAR errors out otherwise if it already exists)
@@ -96,6 +127,49 @@ if config["RNA"]["inputType_RNA"] == "bcl":
             ln -s {params.sourceFolder_reports} {params.destFolder} &&
             ln -s {params.sourceFolder_stats} {params.destFolder}
             """
+
+
+    # TODO: Rule not ready
+    # Create sample sheet for bcl convert
+    # files_bcl_RNA   = sampleTable_ATAC["R1"].tolist() + sampleTable_ATAC["R2"].tolist() + sampleTable_ATAC["I1"].tolist() + sampleTable_ATAC["I2"].tolist()
+    # path_sampleTable_bcl =  fastqDir + "/" + os.path.basename(config["RNA"]["barcodes"])
+    # # create_bcl_sampleSheet(config["RNA"]["barcodes"], path_sampleTable_bcl, config["RNA"]["bclDir"] + "/RunInfo.xml")
+    # rule bcl_convert_RNA:
+    #     input:
+    #         sampleTable = ancient(path_sampleTable_bcl), # As created anew with every run, make sure the timestamp is ignored and doesnt trigger a rerun
+    #         configFile = config["RNA"]["bclDir"] + "/RunInfo.xml"
+    #     output:
+    #         allSamples = expand("{dir}/{sample}", dir = fastqDir, sample = files_demux_RNA),
+    #         I1_read = fastqDir + "/Undetermined_S0_I1_001.fastq.gz",
+    #         I2_read = fastqDir + "/Undetermined_S0_I2_001.fastq.gz",
+    #         R1_read = fastqDir + "/Undetermined_S0_R1_001.fastq.gz",
+    #         R2_read = fastqDir + "/Undetermined_S0_R2_001.fastq.gz"
+    #     log: logDir  + "/bcl_convert_RNA.log"
+    #     benchmark: benchmarkDir + "/bcl_convert_RNA.benchmark"
+    #     message: "Running bcl_convert for RNA modality"
+    #     envmodules: "bcl-convert/4.0.3-2el7.x86_64"
+    #     threads: 16 # See also profile, can be overwritten there
+    #     resources: #  \ #Minimum 64 GB RAM
+    #     params:
+    #         inputDir = config["RNA"]["bclDir"],
+    #         outDir =  fastqDir,
+    #         NoLaneSplitting = "true",
+    #         sourceFolder = fastqDir + "/Reports",
+    #         destFolder = bclConvertqc
+    #     shell:
+    #         """
+    #         bcl-convert \
+    #             --bcl-input-directory {params.inputDir} \
+    #             --output-directory {params.outDir} \
+    #             --force \
+    #             --no-lane-splitting {params.NoLaneSplitting} \
+    #             --sample-sheet {input.sampleTable} \
+    #             --bcl-num-parallel-tiles {threads} \
+    #             --bcl-num-conversion-threads {threads} \
+    #             --bcl-num-compression-threads {threads} \
+    #             --bcl-num-decompression-threads {threads} &&
+    #         ln -s {params.sourceFolder} {params.destFolder}
+    #         """
 
 # Step 2: Join the Scifi and Bead barcodes in one fastq file
 # Use process substitution here to avoid unnecessary IO
@@ -161,7 +235,7 @@ rule je_demultiplex:
 # Rule fastp: Quality profiling
 rule fastp_RNA:
     input:
-        sample=expand("{dir}/{{sample}}{suffix}", dir = demuxDir, suffix = suffixes[0:2]) # Only R1 and R2 here, last index is not included
+        sample=expand("{dir}/{{sample}}{suffix}", dir = demuxDir, suffix = ["_R1_001.fastq.gz", "_R2_001.fastq.gz"]) # Only R1 and R2 here, last index is not included
     output:
         html= fastpDir + "/{sample}.fastp.html",
         json= fastpDir + "/{sample}.fastp.json"
@@ -215,8 +289,8 @@ rule STARsolo:
         BClen = 16,
         UMIstart = 17,
         UMIlen = 10,
-        barcodeReadLength = 37,
-        filter = 'None',
+        barcodeReadLength = lambda wc: getBarcodeLength_bcl(config),
+        filter = 'EmptyDrops_CR',
         featureQuantification = config["RNA"]["countQuantificationType"],
         UMIfiltering = 'MultiGeneUMI_CR',
         filterScoreMin = 30,

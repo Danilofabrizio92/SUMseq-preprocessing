@@ -3,66 +3,24 @@
 # FUNCTIONS #
 #############
 
-def readAndCheck_sampleTable_ATAC(file_sampleTable):
-    samples = pandas.read_table(file_sampleTable, header=None)
-    samples.columns = ['sampleName', 'barcodes']
-    return samples
-
-# Check https://support-docs.illumina.com/SW/DRAGEN_v41/Content/SW/DRAGEN/SampleSheet.htm?Highlight=sampleSheet for right format
-def create_bcl_sampleSheet(sampleSheet_simple, sampleSheet_bcl):
-    """Create a sample sheet as required by bcl-convert based on a simplified user format with just sample names and barcode"""
-
-    # Read original file and transform
-    samples = pandas.read_table(sampleSheet_simple, header=None)
-    samples.columns = ['sampleName', 'barcode']
-    samples["combined"] = samples['sampleName'] + "," + samples['barcode']
-
-    if not os.path.exists(os.path.dirname(sampleSheet_bcl)):
-        os.makedirs(os.path.dirname(sampleSheet_bcl))
-
-    with open(sampleSheet_bcl, 'w') as file:
-        file.write("[Header],\n")
-        file.write("FileFormatVersion,2\n")
-        file.write(",\n")
-        file.write("[BCLConvert_Settings],\n")
-        file.write("CreateFastqForIndexReads,1\n")
-        file.write("TrimUMI,0\n")
-        file.write("OverrideCycles,Y55;I11;U16;Y55\n")
-        file.write(",\n")
-        file.write("[BCLConvert_Data],\n")
-        file.write("Sample_ID,index\n")
-
-        for value in samples["combined"]:
-                file.write(str(value) + '\n')
 
 
 
 #####################
 # ATAC PREPROCESSING #
 #####################
-sampleTable_ATAC = readAndCheck_sampleTable_ATAC(config["ATAC"]["barcodes"])
 
-# Create a modified verison of the original sample names that include the "S_" suffix (bcl-convert has this suffix for each sample)
-
-sampleTable_ATAC["S_index"] = sampleTable_ATAC.reset_index().index + 1
-sampleTable_ATAC["sampleName_mod"] = sampleTable_ATAC["sampleName"] + "_S" + sampleTable_ATAC["S_index"].astype(str)
-
-suffixes_ATAC = ["_R1_001.fastq.gz", "_R2_001.fastq.gz", "_I1_001.fastq.gz", "_I2_001.fastq.gz"]
-
-sampleTable_ATAC["R1"] = sampleTable_ATAC["sampleName_mod"] + suffixes_ATAC[0]
-sampleTable_ATAC["R2"] = sampleTable_ATAC["sampleName_mod"] + suffixes_ATAC[1]
-sampleTable_ATAC["I1"] = sampleTable_ATAC["sampleName_mod"] + suffixes_ATAC[2]
-sampleTable_ATAC["I2"] = sampleTable_ATAC["sampleName_mod"] + suffixes_ATAC[3]
+# Read and create a modified verison of the original sample names that include the "S_" suffix (bcl-convert has this suffix for each sample)
+sampleTable_ATAC = readAndCheck_sampleTable(config["ATAC"]["barcodes"])
 
 allSamplesUnique_ATAC_orig = sampleTable_ATAC["sampleName"].tolist()
 allSamplesUnique_ATAC = sampleTable_ATAC["sampleName_mod"].tolist()
-
 
 files_demux_ATAC = sampleTable_ATAC["R1"].tolist() + sampleTable_ATAC["R2"].tolist() + sampleTable_ATAC["I1"].tolist() + sampleTable_ATAC["I2"].tolist()
 
 # Modify the original barcodes file and make it compatible with bcl-convert
 path_sampleTable_mod =  demuxDir_ATAC + "/" + os.path.basename(config["ATAC"]["barcodes"])
-create_bcl_sampleSheet(config["ATAC"]["barcodes"], path_sampleTable_mod)
+create_bcl_sampleSheet(config["ATAC"]["barcodes"], path_sampleTable_mod, config["ATAC"]["bclDir"] + "/RunInfo.xml")
 
 
 
@@ -70,8 +28,7 @@ if config["ATAC"]["inputType_ATAC"] == "bcl":
     rule bcl_convert:
         input:
             sampleTable = ancient(path_sampleTable_mod), # As created anew with every run, make sure the timestamp is ignored and doesnt trigger a rerun
-            configFile = config["ATAC"]["bclDir"] + "/RunInfo.xml"
-        output:
+            configFile = config["ATAC"]["bclDir"] + "/RunInfo.xml",
             allSamples = expand("{dir}/{sample}", dir = demuxDir_ATAC, sample = files_demux_ATAC),
             I1_read = demuxDir_ATAC + "/Undetermined_S0_I1_001.fastq.gz",
             I2_read = demuxDir_ATAC + "/Undetermined_S0_I2_001.fastq.gz",
@@ -153,7 +110,7 @@ rule chromap:
     log:  logDir_ATAC + "/chromap/{sample}.log"
     benchmark: benchmarkDir_ATAC + "/chromap/{sample}.benchmark"
     params:
-        bcErrorThreshold = "2",
+        bcErrorThreshold = "1",
         preset = "atac"
     shell:
         """
@@ -189,50 +146,34 @@ rule indexFragmentFiles:
         tabix -p bed --force {output.gz}
         """
 
-# Mikaels original version, let's keep this here for now in case we need to revert back
-# rule mergeFragmentFiles:
-#     input:
-#         bed  = expand('{dir}/{sample}_fragments.bed', dir = fragmentDir_ATAC, sample = allSamplesUnique_ATAC)
-#     output:
-#         bed  = fragmentDir_ATAC  + '/allSamples_fragments.merged.bed'
-#     message: "Merged fragment file for all samples"
-#     threads: 16
-#     log:  logDir_ATAC + "/mergeFragmentFiles.log"
-#     params:
-#     shell:
-#         """
-#         Rscript scripts/ATAC/mergeFragmentFiles.R \
-#          --input {input.bed} \
-#          --output {output.bed} \
-#          --threads {threads}
-#         """
+
 
 # I transformed Mikaels R solution to a pure shell version, simpler and hopefully also quicker / less memory consuming
-rule mergeFragmentFiles:
-    input:
-        bed      = expand('{dir}/{sample}_fragments.bed', dir = fragmentDir_ATAC, sample = allSamplesUnique_ATAC)
-    output:
-        bed      = fragmentDir_ATAC  + '/allSamples_fragments.merged.s.bed.gz',
-        bedIndex = fragmentDir_ATAC  + '/allSamples_fragments.merged.s.bed.gz.tbi'
-    message: "Processing fragment files and concatanate them"
-    threads: 16 # See also profile, can be overwritten there
-    log:  logDir_ATAC + "/processFragmentFiles.log"
-    benchmark: benchmarkDir_ATAC + "/processFragmentFiles.benchmark"
-    envmodules: "HTSlib/1.18-GCC-12.3.0" # for bgzip
-    conda: "../envs/htslib.yaml"
-    params: tempDir = fragmentDir_ATAC
-    shell:
-        """
-        awk -v OFS='\\t' '{{print $1, $2, $3, $4"_"FILENAME, $5}}' {input.bed} | sort --temporary-directory {params.tempDir} --parallel {threads} -k 1,1 -k2,2n | bgzip -@ {threads} > {output.bed} &&
-        tabix -p bed --force {output.bed}
-        """
+# rule mergeFragmentFiles:
+#     input:
+#         bed      = expand('{dir}/{sample}_fragments.bed', dir = fragmentDir_ATAC, sample = allSamplesUnique_ATAC)
+#     output:
+#         bed      = fragmentDir_ATAC  + '/allSamples_fragments.merged.s.bed.gz',
+#         bedIndex = fragmentDir_ATAC  + '/allSamples_fragments.merged.s.bed.gz.tbi'
+#     message: "Processing fragment files and concatanate them"
+#     threads: 16 # See also profile, can be overwritten there
+#     log:  logDir_ATAC + "/processFragmentFiles.log"
+#     benchmark: benchmarkDir_ATAC + "/processFragmentFiles.benchmark"
+#     envmodules: "HTSlib/1.18-GCC-12.3.0" # for bgzip
+#     conda: "../envs/htslib.yaml"
+#     params: tempDir = fragmentDir_ATAC
+#     shell:
+#         """
+#         awk -v OFS='\\t' '{{print $1, $2, $3, $4"_"FILENAME, $5}}' {input.bed} | sort --temporary-directory {params.tempDir} --parallel {threads} -k 1,1 -k2,2n | bgzip -@ {threads} > {output.bed} &&
+#         tabix -p bed --force {output.bed}
+#         """
 
 minFrags_ArchR = 500
 
 # general ArchR object generation
 rule create_ArchR_project:
     input:
-        mergedFragmentFile = rules.mergeFragmentFiles.output.bed,
+        # mergedFragmentFile = rules.mergeFragmentFiles.output.bed,
         fragmentFiles = expand('{dir}/{sample}_fragments.bed.gz', dir = fragmentDir_ATAC, sample = allSamplesUnique_ATAC)
     output:
         arrowFiles = expand('{dir}/{sample}.arrow', dir = ArchRDir_ATAC + "/ArrowFiles", sample = allSamplesUnique_ATAC),
@@ -254,7 +195,6 @@ rule create_ArchR_project:
     shell:
         """
         HDF5_USE_FILE_LOCKING=FALSE RHDF5_USE_FILE_LOCKING=FALSE Rscript scripts/ATAC/createArchR.R \
-         --inputMerged {input.mergedFragmentFile} \
          --input {input.fragmentFiles} \
          --sampleNames {params.sampleNames} \
          --outputDir {params.outputFolder} \

@@ -28,6 +28,7 @@ logDir           = ROOT_dir + "/RNA/LOGS"
 benchmarkDir     = ROOT_dir + "/RNA/benchmarks"
 fastqDir         = ROOT_dir + "/RNA/1.fastq"
 demuxDir         = ROOT_dir + "/RNA/2.Demux"
+bclConvertqc     = ROOT_dir + "/RNA/QC/bclConvert"
 fastpDir         = ROOT_dir + "/RNA/QC/fastp"
 fastqcDir        = ROOT_dir + "/RNA/QC/fastqc"
 bcl2fastqqcDir   = ROOT_dir + "/RNA/QC/bcl2fastq"
@@ -51,6 +52,69 @@ multiqcDir       = ROOT_dir + "/RNA+ATAC/QC/multiqc"
 # FUNCTIONS #
 #############
 
+
+def readAndCheck_sampleTable(file_sampleTable):
+    samples = pandas.read_table(file_sampleTable, header=None)
+    
+    # samples.columns = ['sampleName', 'barcode']
+    
+
+    samples = samples.rename({0: 'sampleName', 1: 'barcode'}, axis='columns') #.set_index("sampleName", drop=False)
+
+    # Create a modified version of the original sample names that include the "S_" suffix (bcl-convert has this suffix for each sample)
+ 
+    samples["S_index"] = samples.reset_index().index + 1
+    
+    samples["sampleName_mod"] = samples["sampleName"] + "_S" + samples["S_index"].astype(str)
+
+    suffixes = ["_R1_001.fastq.gz", "_R2_001.fastq.gz", "_I1_001.fastq.gz", "_I2_001.fastq.gz"]
+    
+    samples["R1"] = samples["sampleName_mod"] + suffixes[0]
+    samples["R2"] = samples["sampleName_mod"] + suffixes[1]
+    samples["I1"] = samples["sampleName_mod"] + suffixes[2]
+    samples["I2"] = samples["sampleName_mod"] + suffixes[3]
+
+
+    return samples
+
+
+# Check https://support-docs.illumina.com/SW/DRAGEN_v41/Content/SW/DRAGEN/SampleSheet.htm?Highlight=sampleSheet for right format
+def create_bcl_sampleSheet(sampleSheet_simple, sampleSheet_bcl, runInfo_xml):
+    """Create a sample sheet as required by bcl-convert based on a simplified user format with just sample names and barcode"""
+
+    # Read xml
+    mytree = ET.parse(runInfo_xml)
+    cycles_read1  = mytree.getroot().find("./Run/Reads/Read/[@Number='1'][@IsIndexedRead='N'][@IsReverseComplement='N']").attrib['NumCycles']
+    cycles_index1 = mytree.getroot().find("./Run/Reads/Read/[@Number='2'][@IsIndexedRead='Y'][@IsReverseComplement='N']").attrib['NumCycles']
+    cycles_index2 = mytree.getroot().find("./Run/Reads/Read/[@Number='3'][@IsIndexedRead='Y'][@IsReverseComplement='Y']").attrib['NumCycles']
+    cycles_read2  = mytree.getroot().find("./Run/Reads/Read/[@Number='4'][@IsIndexedRead='N'][@IsReverseComplement='N']").attrib['NumCycles']
+
+
+    # Read original file and transform
+    samples = pandas.read_table(sampleSheet_simple, header=None)
+    samples.columns = ['sampleName', 'barcode']
+    samples["combined"] = samples['sampleName'] + "," + samples['barcode']
+
+    if not os.path.exists(os.path.dirname(sampleSheet_bcl)):
+        os.makedirs(os.path.dirname(sampleSheet_bcl))
+
+    with open(sampleSheet_bcl, 'w') as file:
+        file.write("[Header],\n")
+        file.write("FileFormatVersion,2\n")
+        file.write(",\n")
+        file.write("[BCLConvert_Settings],\n")
+        file.write("CreateFastqForIndexReads,1\n")
+        file.write("TrimUMI,0\n")
+        file.write("OverrideCycles,Y" + cycles_read1 + ";I" + cycles_index1 + ";U" + cycles_index2 + ";Y" + cycles_read2 + "\n")
+        file.write(",\n")
+        file.write("[BCLConvert_Data],\n")
+        file.write("Sample_ID,index\n")
+
+        for value in samples["combined"]:
+                file.write(str(value) + '\n')
+
+    print("Finished writing file " + sampleSheet_bcl)
+    
 
 def generateAllInputFiles(includeRNA, includeATAC):
     """
