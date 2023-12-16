@@ -79,11 +79,11 @@ create_jeDemultiplex_sampleSheet(sampleTable_RNA, path_sampleTable_mod)
 
 
 # Delete STAR temp directory before starting (STAR errors out otherwise if it already exists)
-if os.path.exists(config["Performance"]["STAR_tempDir"]):
-    shutil.rmtree(config["Performance"]["STAR_tempDir"])
+# if os.path.exists(config["Performance"]["STAR_tempDir"]):
+#     shutil.rmtree(config["Performance"]["STAR_tempDir"])
 
-path = Path(config["Performance"]["STAR_tempDir"])
-path.mkdir(parents=True, exist_ok=True)
+# path = Path(config["Performance"]["STAR_tempDir"])
+# path.mkdir(parents=True, exist_ok=True)
 
 ########
 #RULES #
@@ -125,6 +125,7 @@ if config["RNA"]["inputType_RNA"] == "bcl":
             --mask-short-adapter-reads {params.mask} \
             -r {threads} -p {threads} -w {threads} \
             {params.otherOptions} &&
+            mkdir -p {params.destFolder} &&
             ln -s {params.sourceFolder_reports} {params.destFolder} &&
             ln -s {params.sourceFolder_stats} {params.destFolder}
             """
@@ -169,6 +170,7 @@ if config["RNA"]["inputType_RNA"] == "bcl":
     #             --bcl-num-conversion-threads {threads} \
     #             --bcl-num-compression-threads {threads} \
     #             --bcl-num-decompression-threads {threads} &&
+    #         mkdir -p {params.destFolder} &&
     #         ln -s {params.sourceFolder} {params.destFolder}
     #         """
 

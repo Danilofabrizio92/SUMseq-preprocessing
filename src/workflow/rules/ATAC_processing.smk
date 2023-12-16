@@ -60,6 +60,7 @@ if config["ATAC"]["inputType_ATAC"] == "bcl":
                 --bcl-num-conversion-threads {threads} \
                 --bcl-num-compression-threads {threads} \
                 --bcl-num-decompression-threads {threads} &&
+            mkdir -p {params.destFolder} &&
             ln -s {params.sourceFolder} {params.destFolder}
             """
 
@@ -210,5 +211,6 @@ rule create_ArchR_project:
          --minFrags {params.minFrags} \
          {params.other} \
          --threads {threads} &&
+         mkdir -p {params.destFolder} &&
          ln -s {params.sourceFolder} {params.destFolder}
         """
