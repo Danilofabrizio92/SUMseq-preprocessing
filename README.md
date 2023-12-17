@@ -16,9 +16,12 @@ Clone the Git repository so that you have a copy of it in your local directories
 
 `git clone https://git.embl.de/grp-zaugg/SUMseq.git`
 
-### Install Snakemake
+### Install Snakemake and Singularity
 
-While you can install `Snakemake` in any way you want, we generally recommend installing it in a new `conda` environment. You may follow the official instructions [here](https://snakemake.readthedocs.io/en/stable/getting_started/installation.html).
+While you can install `Snakemake` in any way you want, we generally recommend installing it in a new `conda` environment. You may follow the official instructions [here](https://snakemake.readthedocs.io/en/stable/getting_started/installation.html). In addition, verify you have the package `snakemake_wrapper_utils` installed (see [here](https://anaconda.org/bioconda/snakemake-wrapper-utils) for instructions, we recommend using `mamba` to install insteaf of conda for reasons of speed).
+
+We also highly recommend using (and installing, if not already present) Singularity / apptainer. **Importantly, we can only provide support for cases when Singularity was used with the containers** we provide for reasons of complexity. For installation instructions, see [here](https://docs.sylabs.io/guides/3.0/user-guide/installation.html), you may also want to consult IT to install it for you as installation requires superuser permissions. While not stritly necessary, we highly recommend using Singularity, as otherwise, you have to use orthogonal / manual ways of installing the required software and R packages. For almost all non-R rules (except bcl_convert), we also provide conda environments that can be used by activating conda via snakemake (see the profiles we provide and activate conda within). However, we do not (yet) provide conda environments for R-based rules, and you need to manually install all required packages before running the pipeline.
+
 
 Importantly, we require at least `Snakemake` version 7.29.0.
 
@@ -59,11 +62,13 @@ After all preparations, you can finally run the pipeline, and typical `Snakemake
 -   Dry-run using the cluster (slurm) profile: `snakemake --profile profiles/slurm --dry-run`
 -   Dry-run using the local profile: `snakemake --profile profiles/local --dry-run`
 
+By default, both profiles activate Singularity and therefore all rules are run within the containers that we provide so that no software installation is necessary except for what is mentioned in the Installation instructions above. We currently use two different containers: one for non-R rules and one for R-based rules, and both contain all required software and R packages that are needed so that no further custom installation is necessary. However, in case you do not want to run with Singularity, you can easily adapt these profiles and activate, for example, conda or the environment modules. To deactivate Singularity, simply put a comment sign in front of the three lines that concern Singularity. Note that the module names may differ on your system, so adjust the names accordingly if necessary. 
+
 Be careful with local execution and only execute when you are fully aware of the consequences with respect to required and available resources on the machine. Some steps need \>70 GB of memory with bcl input.
 
 You may add or over-write `Snakemake` arguments as you wish by adding arguments for further customization or by editing the profiles directly.
 
-As mentioned before, remove the `--dry-run` option to actually run (or resume) the pipeline.
+Finally, as mentioned before, remove the `--dry-run` option to actually run (or resume) the pipeline.
 
 ### Inspect the results
 
@@ -80,11 +85,9 @@ After the automated preprocessing pipeline, further preprocessing is required. T
 There is a number of limitations currently that we plan to address soon:
 
     - We focused first on input based on binary base call (BCL) sequence files, and not `fastq` already. Thus, `fastq` input probably wont yet work, but that is not hard to fix just takes some time.
-    - Singularity containers are almost ready but not yet deployed and fully tested. All non-R rules can be used with either `conda` or `modules`. For running the R rules, one however needs to manually make sure the required packages are installed in the personal R library (see the `scripts` directory) when not running with Singularity.
     - for RNA, we are missing a heatmap QC plot still, will be added in a timely manner.
     - Demultiplexing RNA is still quite slow, as we use the tool `je` which cannot be parallelized. We plan to use a different program in the near future but have not yet done so.
     - the multiqc report misses a few tools, either because they are simply not yet officially supported and recognized (e.g., `je` or `chromap`).
-    - the pipeline currently only runs for human data and has not been modified to support other species such as mouse, while in principle this can be done with moerate effort.
 
 ## Bugs and Issues
 
