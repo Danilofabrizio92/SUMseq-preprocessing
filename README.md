@@ -21,11 +21,12 @@ Clone the Git repository so that you have a copy of it in your local directories
 #### Snakemake and associated libraries
 While you can install `Snakemake` in any way you want, we generally recommend installing it in a new `conda` environment. You may follow the official instructions [here](https://snakemake.readthedocs.io/en/stable/getting_started/installation.html). In addition, verify you have the package `snakemake_wrapper_utils` installed (see [here](https://anaconda.org/bioconda/snakemake-wrapper-utils) for instructions, we recommend using `mamba` to install insteaf of conda for reasons of speed).
 
+Importantly, we require at least `Snakemake` version 7.29.0.
+
 #### Singularity
 We also highly recommend using (and installing, if not already present) Singularity / apptainer. **Importantly, we can only provide support for cases when Singularity was used with the containers we provide** for reasons of complexity. For installation instructions, see [here](https://docs.sylabs.io/guides/3.0/user-guide/installation.html), you may also want to consult IT to install it for you as installation requires superuser permissions. While not stritly necessary, we highly recommend using Singularity, as otherwise, you have to use orthogonal / manual ways of installing the required software and R packages. For almost all non-R rules (except bcl_convert), we also provide conda environments that can be used by activating conda via snakemake (see the profiles we provide and activate conda within). However, we do not (yet) provide conda environments for R-based rules, and you need to manually install all required packages before running the pipeline.
 
 
-Importantly, we require at least `Snakemake` version 7.29.0.
 
 ### Adjust and prepare the input files and folders
 
@@ -86,6 +87,13 @@ We tried to make the file structure as logical as possible, output files and res
 ### Proceed with the analysis
 
 After the automated preprocessing pipeline, further preprocessing is required. This may happen via the designated `SUMseq` R package (in preparation). Importantly, all output files can be used directly as input for the `SUMseq` R package. Further instructions and vignettes for the R package will follow soon via a designated website.
+
+## Additional technical and experimental notes
+
+### Sequencing lanes
+
+We currently require that RNA and ATAC modalities are not sequenced in the same experiment / lanes. For each modality, it is supported that the data are split among lanes, and we do not split lanes for each modality when processing the bcl input.
+
 
 ## Current limitations
 
