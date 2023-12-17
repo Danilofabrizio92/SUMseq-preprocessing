@@ -95,6 +95,11 @@ After the automated preprocessing pipeline, further preprocessing is required. T
 We currently require that RNA and ATAC modalities are not sequenced in the same experiment / lanes. For each modality, it is supported that the data are split among lanes, and we do not split lanes for each modality when processing the bcl input.
 
 
+### Singularity-related notes
+
+- when using Singularity, make sure to include at least the following bind path to the list of bind paths (see the `singularity-args` keyword in the profiles we provide: `/tmp:/var/log/bcl-convert`. While `/tmp` can be exchanged to writable directory of your choice, `/var/log/bcl-convert` must remain as such because this path is hard-coded into the tool `bcl-convert` and since Singularity containers are read-only, this path must be writable - therefore the additional bind path to allow that.
+
+
 ## Current limitations
 
 There is a number of limitations currently that we plan to address soon:
