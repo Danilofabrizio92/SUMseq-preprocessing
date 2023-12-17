@@ -318,6 +318,7 @@ rule STARsolo:
               STAR_TMPDIR_STR="--outTmpDir {params.tempDir}"
               rm -rf {params.tempDir}
             fi &&
+        mkdir -p {params.outDir} &&
         STAR \
           $STAR_TMPDIR_STR \
         --runThreadN {threads} \
