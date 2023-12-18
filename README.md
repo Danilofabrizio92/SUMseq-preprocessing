@@ -19,14 +19,11 @@ Clone the Git repository so that you have a copy of it in your local directories
 ### Install Snakemake and Singularity
 
 #### Snakemake and associated libraries
-While you can install `Snakemake` in any way you want, we generally recommend installing it in a new `conda` environment. You may follow the official instructions [here](https://snakemake.readthedocs.io/en/stable/getting_started/installation.html). In addition, verify you have the package `snakemake_wrapper_utils` installed (see [here](https://anaconda.org/bioconda/snakemake-wrapper-utils) for instructions, we recommend using `mamba` to install insteaf of conda for reasons of speed).
-
-Importantly, we require at least `Snakemake` version 7.29.0.
+While you can install `Snakemake` in any way you want, we generally recommend installing it in a new `conda` environment. You may follow the official instructions [here](https://snakemake.readthedocs.io/en/stable/getting_started/installation.html). In addition, verify you have the package `snakemake_wrapper_utils` installed (see [here](https://anaconda.org/bioconda/snakemake-wrapper-utils) for instructions, we recommend using `mamba` to install insteaf of conda for reasons of speed). Importantly, we require at least `Snakemake` version 7.29.0.
 
 #### Singularity
 
-We created a specific README for all SIngularity-related content, please check there for installation instructions.
-
+We created a [Singularity-specific README](src/workflow/singularity/README.md) for all Singularity-related content, please check there for installation instructions.
 
 
 ### Adjust and prepare the input files and folders
@@ -128,4 +125,4 @@ Alphabetical order to avoid any unwanted prioritization:
 
 ## Citation
 
-If you use this workflow in a paper, don't forget to give credits to the authors by citing the URL of this (original) repository and its DOI (see above). The corresponding paper is in preparation.
+If you use the SUMseq protocol and /or the processing pipeline from this repository, do not forget to cite the official SUMseq paper (in preparation, link will be updated here once available).
