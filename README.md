@@ -103,9 +103,8 @@ For more details, see the [Singularity-specific README](src/workflow/singularity
 
 There is a number of limitations currently that we plan to address soon:
 
-    - We focused first on input based on binary base call (BCL) sequence files, and not `fastq` already. Thus, `fastq` input probably wont yet work, but that is not hard to fix just takes some time.
-    - for RNA, we are missing a heatmap QC plot still, will be added in a timely manner.
-    - Demultiplexing RNA is still quite slow, as we use the tool `je` which cannot be parallelized. We plan to use a different program in the near future but have not yet done so.
+    - We focused first on input based on binary base call (BCL) sequence files, and not `fastq` already. Thus, `fastq` input is not yet supported.
+    - Demultiplexing RNA is currently slow, as we use the tool `je` which cannot be parallelized. We plan to use a different program in the near future but have not yet replaced it.
     - the multiqc report misses a few tools, either because they are simply not yet officially supported and recognized (e.g., `je` or `chromap`).
 
 ## Bugs and Issues
