@@ -19,12 +19,12 @@ Clone the Git repository so that you have a copy of it in your local directories
 ### Install Snakemake and Singularity
 
 #### Snakemake and associated libraries
+
 While you can install `Snakemake` in any way you want, we generally recommend installing it in a new `conda` environment. You may follow the official instructions [here](https://snakemake.readthedocs.io/en/stable/getting_started/installation.html). In addition, verify you have the package `snakemake_wrapper_utils` installed (see [here](https://anaconda.org/bioconda/snakemake-wrapper-utils) for instructions, we recommend using `mamba` to install insteaf of conda for reasons of speed). Importantly, we require at least `Snakemake` version 7.29.0.
 
 #### Singularity
 
 We created a [Singularity-specific README](src/workflow/singularity/README.md) for all Singularity-related content, please check there for installation instructions.
-
 
 ### Adjust and prepare the input files and folders
 
@@ -40,10 +40,10 @@ In total, only three files have to be prepared /adapted.
 
 Modify the file `config.yaml` and adapt the path for all parameters that need adaptation. Genome-specific auxiliary files that are required may have to retrieved separately if you do not have access to the path as specified in the config file. We soon provide a separate download link that contains all required auxiliary files. For more information and guidelines, see the description in the example config file.
 
-We currently support the following different genomes: 
+We currently support the following different genomes:
 
-- for human data `hg38` and the new human gap-free `T2T-CHM13v2.0` assembly as well as . For more details for the latter assembly, see, for example, the [official Github page](https://github.com/marbl/CHM13) or the corresponding publication that are linked from there (such as [this one](https://www.nature.com/articles/s41586-023-06457-y)). 
-- for mouse data, `mm10` as well as the newer (and recommended) `mm39` assembly
+-   for human data `hg38` and the new human gap-free `T2T-CHM13v2.0` assembly as well as . For more details for the latter assembly, see, for example, the [official Github page](https://github.com/marbl/CHM13) or the corresponding publication that are linked from there (such as [this one](https://www.nature.com/articles/s41586-023-06457-y)).
+-   for mouse data, `mm10` as well as the newer (and recommended) `mm39` assembly
 
 In the example config, we still use `hg38` as default, while we generally recommend using `T2T-CHM13v2.0` due to its superiority.
 
@@ -94,7 +94,6 @@ After the automated preprocessing pipeline, further preprocessing may be require
 
 We currently require that RNA and ATAC modalities are not sequenced in the same experiment / lanes. For each modality, it is supported that the data are split among lanes, and we do not split lanes for each modality when processing the bcl input.
 
-
 ### Singularity-related notes
 
 For more details, see the [Singularity-specific README](src/workflow/singularity/README.md).
@@ -103,9 +102,9 @@ For more details, see the [Singularity-specific README](src/workflow/singularity
 
 There is a number of limitations currently that we plan to address soon:
 
-    - We focused first on input based on binary base call (BCL) sequence files, and not `fastq` already. Thus, `fastq` input is not yet supported.
-    - Demultiplexing RNA is currently slow, as we use the tool `je` which cannot be parallelized. We plan to use a different program in the near future but have not yet replaced it.
-    - the multiqc report misses a few tools, either because they are simply not yet officially supported and recognized (e.g., `je` or `chromap`).
+-   We focused first on input based on binary base call (BCL) sequence files. While we will soon also support `fastq` as input, it is not yet supported.
+-   Demultiplexing RNA is currently slow, as we use the tool `je` which cannot be parallelized. We plan to use a different program in the near future but have not yet replaced it.
+-   the multiqc report misses a few tools, either because they are simply not yet officially supported and recognized (e.g., `je` or `chromap`).
 
 ## Bugs and Issues
 
@@ -115,12 +114,7 @@ Feel free to contact us for other questions you may have: Christian ([christian.
 
 ## Contributions
 
-Alphabetical order to avoid any unwanted prioritization:
-- Christian: Technical oversight, pipeline and rule implementation, future robustness and flexibility
-- Evi: pipeline implementation, guidance on methodological details, test runs, QC implementations
-- Judith: general project oversight
-- Mikael: initial workflow and implementation, expert knowledge and guidance for present and future changes and methodological details
-
+Alphabetical order to avoid any unwanted prioritization: - Christian: Technical oversight, pipeline and rule implementation, future robustness and flexibility - Evi: pipeline implementation, guidance on methodological details, test runs, QC implementations - Judith: general project oversight - Mikael: initial workflow and implementation, expert knowledge and guidance for present and future changes and methodological details
 
 ## Citation
 
