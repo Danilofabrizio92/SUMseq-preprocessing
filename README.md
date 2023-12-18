@@ -24,7 +24,8 @@ While you can install `Snakemake` in any way you want, we generally recommend in
 Importantly, we require at least `Snakemake` version 7.29.0.
 
 #### Singularity
-We also highly recommend using (and installing, if not already present) Singularity / apptainer. **Importantly, we can only provide support for cases when Singularity was used with the containers we provide** for reasons of complexity. For installation instructions, see [here](https://docs.sylabs.io/guides/3.0/user-guide/installation.html), you may also want to consult IT to install it for you as installation requires superuser permissions. While not stritly necessary, we highly recommend using Singularity, as otherwise, you have to use orthogonal / manual ways of installing the required software and R packages. For almost all non-R rules (except bcl_convert), we also provide conda environments that can be used by activating conda via snakemake (see the profiles we provide and activate conda within). However, we do not (yet) provide conda environments for R-based rules, and you need to manually install all required packages before running the pipeline.
+
+We created a specific README for all SIngularity-related content, please check there for installation instructions.
 
 
 
@@ -72,7 +73,7 @@ After all preparations, you can finally run the pipeline, and typical `Snakemake
 -   Dry-run using the cluster (slurm) profile: `snakemake --profile profiles/slurm --dry-run`
 -   Dry-run using the local profile: `snakemake --profile profiles/local --dry-run`
 
-By default, both profiles activate Singularity and therefore all rules are run within the containers that we provide so that no software installation is necessary except for what is mentioned in the Installation instructions above. We currently use two different containers: one for non-R rules and one for R-based rules, and both contain all required software and R packages that are needed so that no further custom installation is necessary. However, in case you do not want to run with Singularity, you can easily adapt these profiles and activate, for example, conda or the environment modules. To deactivate Singularity, simply put a comment sign in front of the three lines that concern Singularity. Note that the module names may differ on your system, so adjust the names accordingly if necessary. 
+By default, both profiles activate Singularity and therefore all rules are run within the containers that we provide so that no software installation is necessary except for what is mentioned in the Installation instructions above. For more details, see the [Singularity-specific README](src/workflow/singularity/README.md)
 
 Be careful with local execution and only execute when you are fully aware of the consequences with respect to required and available resources on the machine. Some steps need \>70 GB of memory with bcl input.
 
@@ -99,8 +100,7 @@ We currently require that RNA and ATAC modalities are not sequenced in the same 
 
 ### Singularity-related notes
 
-- when using Singularity, make sure to include at least the following bind path to the list of bind paths (see the `singularity-args` keyword in the profiles we provide: `/tmp:/var/log/bcl-convert`. While `/tmp` can be exchanged to writable directory of your choice, `/var/log/bcl-convert` must remain as such because this path is hard-coded into the tool `bcl-convert` and since Singularity containers are read-only, this path must be writable - therefore the additional bind path to allow that.
-
+For more details, see the [Singularity-specific README](src/workflow/singularity/README.md).
 
 ## Current limitations
 

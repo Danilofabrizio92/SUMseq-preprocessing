@@ -1,0 +1,46 @@
+Bootstrap: docker
+FROM: continuumio/miniconda3
+
+%labels
+  Version v1.0
+
+%help
+  Singularity image for the SUMseq pipeline (command line tools)
+
+%post
+
+  apt update
+  apt install -y software-properties-common
+  add-apt-repository -r universe
+  apt-get install -y alien
+  wget https://webdata.illumina.com/downloads/software/bcl-convert/bcl-convert-4.2.4-2.el8.x86_64.rpm
+  alien bcl-convert-4.2.4-2.el8.x86_64.rpm
+  dpkg -i *.deb
+
+  # Add channels for Bioconda
+  /opt/conda/bin/conda config --add channels defaults
+  /opt/conda/bin/conda config --add channels bioconda
+  /opt/conda/bin/conda config --add channels conda-forge
+  /opt/conda/bin/conda config --set channel_priority strict
+
+  /opt/conda/bin/conda update -n base -c defaults conda
+
+  # Install the tools
+  /opt/conda/bin/conda install --yes mamba
+  mamba install --yes fastqc
+  mamba install --yes fastp
+  mamba install --yes multiqc
+  mamba install --yes star
+  mamba install --yes je-suite
+  mamba install --yes htslib
+  mamba install --yes chromap
+  mamba install -c main --yes pigz
+  mamba install --yes -c dranew bcl2fastq
+
+
+%environment
+
+%test
+   # bedtools --version
+   # samtools --version
+   # bowtie2 --version
