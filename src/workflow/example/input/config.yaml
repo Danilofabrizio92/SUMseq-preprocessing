@@ -58,9 +58,6 @@ RNA:
   # Length of the UMI. Default is 10 bp. Only change this value if you know what you are doing.
   UMI_length: 10
 
-  # The length of the barcodes. Only needed if input is fastq and NOT bcl. If bcl is the input, the value is automatically derived from the RunInfo.xml files from the bcl input folder
-  # If input is fastq, the read length here corresponds to the reads 3 (index read, reverse complement, 16 bp) and 4 (R2, 21 bp)
-  totalBarcode_length: 37
 
   # Folder to the STAR index folder for the genome reference.
   # hg38

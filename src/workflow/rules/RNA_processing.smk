@@ -24,7 +24,7 @@ def create_jeDemultiplex_sampleSheet(sampleSheet_table, file_sampleSheet_new):
 
 
 
-def getBarcodeLength(config, sampleTable_RNA):
+def getBarcodeLength(config, sampleIndex_length):
 
     """Retrieve the correct barcode length from the RunInfo.xml files for bcl input or from the config file + the user-provided barcodes"""
 
@@ -38,12 +38,6 @@ def getBarcodeLength(config, sampleTable_RNA):
         barcodeReadLength = cycles_index2 + cycles_read2
 
     else:
-        lengths = sampleTable_RNA["barcode"].str.len()
-
-        if not lengths.nunique() == 1:
-             raise ValueError("The length of the sample index has to be identical for all samples. Check the RNA barcodes file.")
-
-        sampleIndex_length = int(lengths.unique()[0])
         barcodeReadLength = int(config["RNA"]["dropletBarcode_length"]) + int(config["RNA"]["UMI_length"]) + sampleIndex_length
 
 
@@ -77,6 +71,13 @@ sampleTable_RNA = readAndCheck_sampleTable_bcl2fastq(config["RNA"]["barcodes"])
 allSamplesUnique_RNA = sampleTable_RNA["sampleName"].tolist()
 
 files_demux_RNA = sampleTable_RNA["R1"].tolist() + sampleTable_RNA["R2"].tolist()
+
+lengths = sampleTable_RNA["barcode"].str.len()
+
+if not lengths.nunique() == 1:
+     raise ValueError("The length of the sample index has to be identical for all samples. Check the RNA barcodes file.")
+
+sampleIndex_length = int(lengths.unique()[0])
 
 # Create sample sheet for je demultiplex
 path_sampleTable_mod =  demuxDir + "/" + os.path.basename(config["RNA"]["barcodes"])
@@ -301,10 +302,10 @@ rule STARsolo:
         type = 'CB_UMI_Simple',
         cbFilter = '1MM_multi_Nbase_pseudocounts',
         BCstart = 1,
-        BClen = config["RNA"]["sampleIndex_length"],
-        UMIstart = config["RNA"]["sampleIndex_length"] + 1,
+        BClen = sampleIndex_length,
+        UMIstart = sampleIndex_length + 1,
         UMIlen = config["RNA"]["UMI_length"],
-        barcodeReadLength = lambda wc: getBarcodeLength(config, sampleTable_RNA),
+        barcodeReadLength = lambda wc: getBarcodeLength(config, sampleIndex_length),
         filter = 'EmptyDrops_CR',
         featureQuantification = config["RNA"]["countQuantificationType"],
         UMIfiltering = 'MultiGeneUMI_CR',
