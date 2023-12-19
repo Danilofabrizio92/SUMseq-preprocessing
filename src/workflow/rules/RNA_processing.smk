@@ -43,8 +43,8 @@ def getBarcodeLength(config, sampleTable_RNA):
         if not lengths.nunique() == 1:
              raise ValueError("The length of the sample index has to be identical for all samples. Check the RNA barcodes file.")
 
-        sampleIndex_length = lengths.unique()[0]
-        barcodeReadLength = config["RNA"]["dropletBarcode_length"] + config["RNA"]["UMI_length"] + sampleIndex_length
+        sampleIndex_length = int(lengths.unique()[0])
+        barcodeReadLength = int(config["RNA"]["dropletBarcode_length"]) + int(config["RNA"]["UMI_length"]) + sampleIndex_length
 
 
     return barcodeReadLength
