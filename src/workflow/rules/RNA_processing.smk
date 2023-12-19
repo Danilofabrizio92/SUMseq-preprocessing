@@ -35,7 +35,7 @@ def getBarcodeLength_bcl(config):
         cycles_index2 = int(mytree.getroot().find("./Run/Reads/Read/[@Number='3'][@IsIndexedRead='Y'][@IsReverseComplement='Y']").attrib['NumCycles'])
         cycles_read2  = int(mytree.getroot().find("./Run/Reads/Read/[@Number='4'][@IsIndexedRead='N'][@IsReverseComplement='N']").attrib['NumCycles'])
 
-        barcodeReadLength = cycles_index2 + cycles_read2 
+        barcodeReadLength = cycles_index2 + cycles_read2
 
     else:
         barcodeReadLength = config["RNA"]["barcodeReadLength"]
@@ -46,12 +46,12 @@ def getBarcodeLength_bcl(config):
 
 def readAndCheck_sampleTable_bcl2fastq(file_sampleTable):
     samples = pandas.read_table(file_sampleTable, header=None)
-    
+
 
     samples = samples.rename({0: 'sampleName', 1: 'barcode'}, axis='columns') #.set_index("sampleName", drop=False)
 
     suffixes = ["_R1.fastq.gz", "_R2.fastq.gz", "_I1.fastq.gz", "_I2.fastq.gz"]
-    
+
     samples["R1"] = samples["sampleName"] + suffixes[0]
     samples["R2"] = samples["sampleName"] + suffixes[1]
     samples["I1"] = samples["sampleName"] + suffixes[2]
@@ -108,7 +108,7 @@ if config["RNA"]["inputType_RNA"] == "bcl":
         message: "Running bcl2fastq for RNA modality"
         envmodules: "bcl2fastq2/2.20.0-GCC-11.2.0"
         conda: "../envs/bcl2fastq.yaml"
-        singularity: "singularity/Singularity.conda.sif"
+        singularity: singularity_conda
         threads: 16 # See also profile, can be overwritten there
         params:
             inputDir = config["RNA"]["bclDir"],
@@ -186,7 +186,7 @@ rule joint_barcodes:
     benchmark: benchmarkDir + "/joint_barcodes.benchmark"
     message: "Merging fastq I2 and R2 barcode files"
     threads: 16 # See also profile, can be overwritten there
-    singularity: "singularity/Singularity.conda.sif"
+    singularity: singularity_conda
     params:
     shell:
         """
@@ -208,7 +208,7 @@ rule je_demultiplex:
     benchmark: benchmarkDir + "/je_demultiplex.benchmark"
     message: "Demultiplexing with je for {input.R1_read} and {input.R2_appended}"
     envmodules: "je/2.0.2.RC-Java"
-    singularity: "singularity/Singularity.conda.sif"
+    singularity: singularity_conda
     conda: "../envs/je.yaml"
     threads: 1  # See also profile, can be overwritten there
     params:
@@ -250,7 +250,7 @@ rule fastp_RNA:
     params:
         extra="--reads_to_process 100000000"
     threads: 8 # See also profile, can be overwritten there
-    singularity: "singularity/Singularity.conda.sif"
+    singularity: singularity_conda
     wrapper:
         "v2.6.0/bio/fastp"
 
@@ -266,7 +266,7 @@ rule fastqc_RNA:
     params:
         extra = "--quiet"
     threads: 1 # See also profile, can be overwritten there
-    singularity: "singularity/Singularity.conda.sif"
+    singularity: singularity_conda
     wrapper:
         "v2.6.0/bio/fastqc"
 
@@ -285,7 +285,7 @@ rule STARsolo:
     benchmark: benchmarkDir + "/STARsolo/{sample}.benchmark"
     message: "Aligning sample {wildcards.sample} with STAR..."
     envmodules: "STAR/2.7.11a-GCC-12.3.0"
-    singularity: "singularity/Singularity.conda.sif"
+    singularity: singularity_conda
     conda: "../envs/star.yaml"
     threads: 16 # See also profile, can be overwritten there
 
@@ -356,7 +356,7 @@ rule kneeplot_cell_identification:
         kneeplot  = kneeplotDir + "/kneeplot.pdf"
     benchmark: benchmarkDir + "/kneeplot_cell_identification.benchmark"
     envmodules: "R-bundle-Bioconductor/3.16-foss-2022b-R-4.2.2"
-    singularity: "singularity/Singularity.R.sif"
+    singularity: singularity_R
     threads: 4 # See also profile, can be overwritten there
     params:
         sampleNames = allSamplesUnique_RNA

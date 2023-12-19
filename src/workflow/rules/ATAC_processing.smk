@@ -39,7 +39,7 @@ if config["ATAC"]["inputType_ATAC"] == "bcl":
         benchmark: benchmarkDir_ATAC + "/bcl_convert.benchmark"
         message: "Running bcl_convert for ATAC modality"
         envmodules: "bcl-convert/4.0.3-2el7.x86_64"
-        singularity: "singularity/Singularity.conda.sif"
+        singularity: singularity_conda
         threads: 16 # See also profile, can be overwritten there
         resources: #  \ #Minimum 64 GB RAM
         params:
@@ -78,7 +78,7 @@ rule fastp_ATAC:
     params:
        extra="--reads_to_process 100000000"
     threads: 8 # See also profile, can be overwritten there
-    singularity: "singularity/Singularity.conda.sif"
+    singularity: singularity_conda
     wrapper:
         "v2.6.0/bio/fastp"
 
@@ -94,7 +94,7 @@ rule fastqc_ATAC:
     params:
         extra = "--quiet"
     threads: 1 # See also profile, can be overwritten there
-    singularity: "singularity/Singularity.conda.sif"
+    singularity: singularity_conda
     wrapper:
         "v2.6.0/bio/fastqc"
 
@@ -112,7 +112,7 @@ rule chromap:
     message: "Generating fragment file for sample {wildcards.sample} with Chromap..."
     threads: 16 # See also profile, can be overwritten there
     conda: "../envs/chromap.yaml"
-    singularity: "singularity/Singularity.conda.sif"
+    singularity: singularity_conda
     log:  logDir_ATAC + "/chromap/{sample}.log"
     benchmark: benchmarkDir_ATAC + "/chromap/{sample}.benchmark"
     params:
@@ -145,7 +145,7 @@ rule indexFragmentFiles:
     benchmark: benchmarkDir_ATAC + "/indexFragmentFiles/{sample}.benchmark"
     envmodules: "HTSlib/1.18-GCC-12.3.0" # for bgzip
     conda: "../envs/htslib.yaml"
-    singularity: "singularity/Singularity.conda.sif"
+    singularity: singularity_conda
     params:
     shell:
         """
@@ -190,7 +190,7 @@ rule create_ArchR_project:
     log:  logDir_ATAC + "/create_ArchR_project.log"
     benchmark: benchmarkDir_ATAC + "/create_ArchR_project.benchmark"
     envmodules: "R-bundle-Bioconductor/3.16-foss-2022b-R-4.2.2"
-    singularity: "singularity/Singularity.R.sif"
+    singularity: singularity_R
     threads: 1 # See also profile, can be overwritten there
     params:
         genome = config["general"]["genome"],

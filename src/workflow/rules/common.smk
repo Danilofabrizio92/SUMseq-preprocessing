@@ -21,6 +21,12 @@ onstart:
     if config["general"]["processRNA"]:  print ("Running workflow for the following samples for RNA:\n " + ' \n '.join(map(str, allSamplesUnique_RNA)))
     if config["general"]["processATAC"]: print ("Running workflow for the following samples for ATAC:\n " + ' \n '.join(map(str, allSamplesUnique_ATAC_orig)))
 
+# Singularity images
+singularity_conda = "oras://registry.git.embl.de/grp-zaugg/singularity-reg/sumseq_conda:stable"
+singularity_R     = "oras://registry.git.embl.de/grp-zaugg/singularity-reg/sumseq_r:stable"
+
+
+
 # Remove trailing slashes
 ROOT_dir = os.path.normpath(config["general"]["outDir"])
 
@@ -55,20 +61,20 @@ multiqcDir       = ROOT_dir + "/RNA+ATAC/QC/multiqc"
 
 def readAndCheck_sampleTable(file_sampleTable):
     samples = pandas.read_table(file_sampleTable, header=None)
-    
+
     # samples.columns = ['sampleName', 'barcode']
-    
+
 
     samples = samples.rename({0: 'sampleName', 1: 'barcode'}, axis='columns') #.set_index("sampleName", drop=False)
 
     # Create a modified version of the original sample names that include the "S_" suffix (bcl-convert has this suffix for each sample)
- 
+
     samples["S_index"] = samples.reset_index().index + 1
-    
+
     samples["sampleName_mod"] = samples["sampleName"] + "_S" + samples["S_index"].astype(str)
 
     suffixes = ["_R1_001.fastq.gz", "_R2_001.fastq.gz", "_I1_001.fastq.gz", "_I2_001.fastq.gz"]
-    
+
     samples["R1"] = samples["sampleName_mod"] + suffixes[0]
     samples["R2"] = samples["sampleName_mod"] + suffixes[1]
     samples["I1"] = samples["sampleName_mod"] + suffixes[2]
@@ -114,7 +120,7 @@ def create_bcl_sampleSheet(sampleSheet_simple, sampleSheet_bcl, runInfo_xml):
                 file.write(str(value) + '\n')
 
     print("Finished writing file " + sampleSheet_bcl)
-    
+
 
 def generateAllInputFiles(includeRNA, includeATAC):
     """
