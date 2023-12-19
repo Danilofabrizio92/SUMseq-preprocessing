@@ -53,7 +53,7 @@ xargs <- parser$parse_args()
 
 # Function to read matrix and determine knee/inflection
 processSample = function(i, xargs) {
- 
+  
   # read matrix
   mtx = readMM(xargs$matrix[i])
   
@@ -62,7 +62,7 @@ processSample = function(i, xargs) {
   colnames(mtx) = read.table(xargs$barcode[i])$V1
   
   # determine knee/inflection with barcode ranks
-  brd_ranks_mtx = barcodeRanks(mtx, BPPARAM = MulticoreParam(workers = xargs$cores))
+  brd_ranks_mtx = barcodeRanks(mtx, BPPARAM = MulticoreParam(workers = xargs$cores), lower = 100)
   brd_ranks_mtx_rd = brd_ranks_mtx[brd_ranks_mtx$total > 0,]
   brd_ranks_mtx_rd$class_brd_ranks = "not cell"
   infl = metadata(brd_ranks_mtx_rd)$inflection
@@ -83,7 +83,7 @@ processSample = function(i, xargs) {
   
   
   return(list(matrix = mtx, cell_ranks = mtx_joint))
-
+  
 }
 
 # Process samples using pbmclapply
@@ -118,15 +118,10 @@ matrix_class = lapply(processed_matrix, function(x) {
 # Name the matrices
 names(matrix_class) = xargs$sampleNames
 
-#### OLD version - doesn't support samples with low reads - inability to calculate the inflection point. The error is related to emtry dataframes in the matrix.
-# Convert matrix list to a single named list
-#matrix = lapply(processed_matrix, function(x) x$matrix)
-#matrix_class = lapply(processed_matrix, function(x) x$cell_ranks)
+# Save the unsuccesfull sample names and Filter out NULL elements
+keep_names <- names(matrix_class[sapply(matrix_class, is.null)])
 
-# Name the matrices
-#names(matrix_class) = xargs$sampleNames
-#names(matrix) = xargs$sampleNames
-
+matrix_class = matrix_class[!sapply(matrix_class, is.null)]
 # Create one dataframe from multiple dataframes
 df = do.call(rbind,matrix_class)
 
@@ -135,50 +130,77 @@ knee <- mean(unlist(lapply(matrix_class, function(x) metadata(x)$knee)))
 
 
 create_plots <- function(df, inflection, knee) { 
-    
-      
-    p1 <-
-      data.frame(df) %>%
-      dplyr::arrange(desc(total)) %>%
-      dplyr::mutate(rank = 1:nrow(df)) %>%
-      ggplot(aes(rank,as.numeric(total), color = class_brd_ranks)) + geom_point(size = .1) +
-      theme_linedraw() +
-      scale_color_manual(values = c("not cell" = "grey88", "cell" = "forestgreen"), name = "Classification") +
-      geom_hline(yintercept = inflection, linetype = "dashed", color = "#7a1f23") +
-      geom_hline(yintercept = knee , linetype = "dashed", color = "black") +
-      guides(colour = guide_legend(override.aes = list(size=3))) +
-      scale_x_log10() + scale_y_log10() +
-      xlab("log10(rank)") + ylab("log10(UMI/cell)") +
-      theme(legend.position = c(0.2, 0.25),
-            legend.background = element_rect(fill = "white", color = "black")) +
-      labs(title = "Barcode rank detection")
-    
-    p2 <- 
-      data.frame(df) %>%
-      dplyr::arrange(desc(feature)) %>%
-      dplyr::mutate(rank = 1:nrow(df)) %>%
-      ggplot(aes(rank,feature, color = class_e_drop)) + geom_point(size = .1) +
-      theme_linedraw() +
-      scale_color_manual(values = c("not cell" = "grey88", "cell" = "forestgreen"), name = "Classification") +
-      guides(colour = guide_legend(override.aes = list(size=4))) +
-      scale_x_log10() + scale_y_log10() +
-      geom_hline(yintercept = inflection, linetype = "dashed", color = "#7a1f23") +
-      geom_hline(yintercept = knee , linetype = "dashed", color = "black") +
-      xlab("log10(rank)") + ylab("log10(Features/cell)") +
-      theme(
-            legend.position = c(0.2, 0.25),
-            legend.background = element_rect(fill = "white", color = "black")) +
-            labs(title = "Empty droplet detection")
-    
-      return(list(p1 = p1, p2 = p2))
-
+  
+  names_with_null <- names(processed_matrix[sapply(processed_matrix, is.null)])
+  
+  p1 <-
+    data.frame(df) %>%
+    dplyr::arrange(desc(total)) %>%
+    dplyr::mutate(rank = 1:nrow(df)) %>%
+    ggplot(aes(rank,as.numeric(total), color = class_brd_ranks)) + geom_point(size = .1) +
+    theme_linedraw() +
+    scale_color_manual(values = c("not cell" = "grey88", "cell" = "forestgreen"), name = "Classification") +
+    geom_hline(yintercept = inflection, linetype = "dashed", color = "#7a1f23") +
+    geom_hline(yintercept = knee , linetype = "dashed", color = "black") +
+    guides(colour = guide_legend(override.aes = list(size=3))) +
+    scale_x_log10() + scale_y_log10() +
+    xlab("log10(rank)") + ylab("log10(UMI/cell)") +
+    theme(legend.position = c(0.2, 0.25),
+          legend.background = element_rect(fill = "white", color = "black")) +
+    labs(title = "Barcode rank detection")
+  
+  p2 <- 
+    data.frame(df) %>%
+    dplyr::arrange(desc(feature)) %>%
+    dplyr::mutate(rank = 1:nrow(df)) %>%
+    ggplot(aes(rank,feature, color = class_e_drop)) + geom_point(size = .1) +
+    theme_linedraw() +
+    scale_color_manual(values = c("not cell" = "grey88", "cell" = "forestgreen"), name = "Classification") +
+    guides(colour = guide_legend(override.aes = list(size=4))) +
+    scale_x_log10() + scale_y_log10() +
+    geom_hline(yintercept = inflection, linetype = "dashed", color = "#7a1f23") +
+    geom_hline(yintercept = knee , linetype = "dashed", color = "black") +
+    annotate("text", x = Inf, y = inflection, label = sprintf("Inflection: %.2f", inflection), hjust = 0, vjust = -0.5, color = "#7a1f23") +
+    annotate("text", x = Inf, y = knee, label = sprintf("Knee: %.2f", knee), hjust = 0, vjust = -0.5, color = "black") +
+    xlab("log10(rank)") + ylab("log10(Features/cell)") +
+    theme(
+      legend.position = c(0.2, 0.25),
+      legend.background = element_rect(fill = "white", color = "black")) +
+    labs(title = "Empty droplet detection")
+  
+  return(list(p1 = p1, p2 = p2))
+  
 }
 
 
 plot_list <- create_plots(df, inflection, knee)
 
-pdf(file = file.path(xargs$output), width = 16, height = 8)
+
+pdf(file = file.path(xargs$output), width = 8, height = 4)
+
+# Page 1
 plot(plot_list$p1 + plot_list$p2)
+
+# Page 2
+plot(c(0, 1), c(0, 1), ann = FALSE, bty = 'n', type = 'n', xaxt = 'n', yaxt = 'n')
+
+# Initialize an empty message variable
+combined_message <- ""
+
+# Loop through each entry in keep_names and accumulate the messages
+for (n in 1:length(keep_names)) {
+  message = paste0("Error: Unable to calculate inflection point for sample ", keep_names[n],
+                   ". Sample excluded from knee plots.\n")
+  combined_message <- paste0(combined_message, message)
+}
+
+# Print the accumulated messages on the same page
+text(x = 0.5, y = 0.5, combined_message, cex = 1, col = "red")
+
+# Close the PDF file
 dev.off()
+
+cat(combined_message)
+
 
 qs::qsave(df, xargs$dataframe)
