@@ -12,6 +12,15 @@ All rules are therefore run within the containers that we provide so that no sof
 
 However, in case you do not want to run with Singularity, you can easily adapt these profiles and activate, for example, conda or the environment modules. To deactivate Singularity, simply put a comment sign in front of the three lines that concern Singularity. Note that the module names may differ on your system, so adjust the names accordingly if necessary.
 
+## Singularity images
+
+Although the user normally never directly needs to access and download the Singularity images (as Snakemake takes care of that in the background), the imageas can nevertheless also be manually downloaded. For this, simply use the `push` command for apptainer / Singularity:
+
+- `apptainer pull oras://registry.git.embl.de/grp-zaugg/singularity-reg/sumseq_conda:stable`
+- `apptainer pull oras://registry.git.embl.de/grp-zaugg/singularity-reg/sumseq_r:stable`
+
+The containers are stored as `sif` and can be used normally as any other Singularity container (e.g., via the `run` or `shell` subcommands).
+
 ## Tools and versions
 
 -   `bcl-convert`(00.000.000.4.2.4)
