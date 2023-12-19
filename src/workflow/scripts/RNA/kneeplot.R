@@ -24,7 +24,6 @@ parser$add_argument('--cores', '-c', help= 'Cores to use', nargs= 1, required= T
 xargs <- list()
 xargs <- parser$parse_args()
 
-setwd(outdir)
 
 # xargs <- list()
 # xargs$sampleNames <- c("CD34_cond1_t10_HLI",
@@ -91,12 +90,42 @@ processSample = function(i, xargs) {
 processed_matrix = pbmclapply(1:length(xargs$sampleNames), function(i) processSample(i, xargs), mc.cores = xargs$cores)
 
 # Convert matrix list to a single named list
-matrix = lapply(processed_matrix, function(x) x$matrix)
-matrix_class = lapply(processed_matrix, function(x) x$cell_ranks)
+matrix = lapply(processed_matrix, function(x) {
+  if ("matrix" %in% names(x)) {
+    return(x$matrix)
+  } else {
+    # Handle the case where 'matrix' field is not present
+    return(NULL)  # You can choose an appropriate value or handle it differently
+  }
+})
+
+# Name the matrices
+names(matrix) = xargs$sampleNames
+
+# Filter out NULL elements
+matrix = matrix[!sapply(matrix, is.null)]
+
+#matrix_class = lapply(processed_matrix, function(x) x$cell_ranks)
+matrix_class = lapply(processed_matrix, function(x) {
+  if ("cell_ranks" %in% names(x)) {
+    return(x$cell_ranks)
+  } else {
+    # Handle the case where 'matrix' field is not present
+    return(NULL)  # You can choose an appropriate value or handle it differently
+  }
+})
 
 # Name the matrices
 names(matrix_class) = xargs$sampleNames
-names(matrix) = xargs$sampleNames
+
+#### OLD version - doesn't support samples with low reads - inability to calculate the inflection point. The error is related to emtry dataframes in the matrix.
+# Convert matrix list to a single named list
+#matrix = lapply(processed_matrix, function(x) x$matrix)
+#matrix_class = lapply(processed_matrix, function(x) x$cell_ranks)
+
+# Name the matrices
+#names(matrix_class) = xargs$sampleNames
+#names(matrix) = xargs$sampleNames
 
 # Create one dataframe from multiple dataframes
 df = do.call(rbind,matrix_class)
