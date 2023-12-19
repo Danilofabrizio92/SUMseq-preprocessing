@@ -67,6 +67,15 @@ def readAndCheck_sampleTable(file_sampleTable):
 
     samples = samples.rename({0: 'sampleName', 1: 'barcode'}, axis='columns') #.set_index("sampleName", drop=False)
 
+    # Check whether all barcodes have the same length
+    lengths = samples["barcode"].str.len()
+
+    if not lengths.nunique() == 1:
+         raise ValueError("The length of the sample index has to be identical for all samples. Check the RNA barcodes file.")
+
+    sampleIndex_length = lengths.unique()[0]
+    print("RNA: The sample indexes have a length of " + sampleIndex_length + " bp.")
+
     # Create a modified version of the original sample names that include the "S_" suffix (bcl-convert has this suffix for each sample)
 
     samples["S_index"] = samples.reset_index().index + 1

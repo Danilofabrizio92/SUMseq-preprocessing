@@ -19,7 +19,7 @@ general:
 
   # Genome abbreviation. Default hg38. Supported genomes are: mm9, mm10, mm39, hg19, hg38, chm13v2. Needed for all R-based scripts
   genome: "hg38"
- 
+
   #Path to the barcode whitelist, needed for both RNA and ATAC processing. Relative to the directory from which you invoke snakemake
   whiteList: "resources/10x_barcodeWhitelist/737K-cratac-v1.revComp.txt"
 
@@ -37,7 +37,7 @@ Performance:
   # File system must support FIFO. Cannot be on /g/scb, for example.
   # BE AWARE: Directory will be deleted (!) before running STAR.
   STAR_tempDir: "/tmpdata"
-  
+
   # May not exist, depends on where the pipeline runs
   STAR_tempDir: "/tmp"
 
@@ -49,15 +49,18 @@ RNA:
   # Absolute path to the bcl dir. Only needed if inputType_RNA: "bcl". Make sure the file RunInfo.xml exists
   bclDir:  "/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/data/RNA/bcl/230708_VH00558_369_AAAWL7GHV"
 
-  # table with first column sampleID and second column sample barcode in format where CB+UMI are denoted by N, followed by the pre-index
-  # e.g. NNNNNNNNNNNNNNNNNNNNNNNNCCGTAAATTAC
-
   # Path to the barcode sample sheet. Relative to the directory from which you invoke snakemake
   barcodes: 'example/input/metadata/sampleSheet_RNA.tsv'
 
+  # Length of the droplet barcode. Default is 16 bp. Only change this value if you know what you are doing.
+  dropletBarcode_length: 16
+
+  # Length of the UMI. Default is 10 bp. Only change this value if you know what you are doing.
+  UMI_length: 10
+
   # The length of the barcodes. Only needed if input is fastq and NOT bcl. If bcl is the input, the value is automatically derived from the RunInfo.xml files from the bcl input folder
   # If input is fastq, the read length here corresponds to the reads 3 (index read, reverse complement, 16 bp) and 4 (R2, 21 bp)
-  barcodeReadLength: 37
+  totalBarcode_length: 37
 
   # Folder to the STAR index folder for the genome reference.
   # hg38

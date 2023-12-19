@@ -24,9 +24,9 @@ def create_jeDemultiplex_sampleSheet(sampleSheet_table, file_sampleSheet_new):
 
 
 
-def getBarcodeLength_bcl(config):
+def getBarcodeLength(config, sampleTable_RNA):
 
-    """Retrieve the correct barcode length from the RunInfo.xml files for bcl input"""
+    """Retrieve the correct barcode length from the RunInfo.xml files for bcl input or from the config file + the user-provided barcodes"""
 
     if config["RNA"]["inputType_RNA"] == "bcl":
         # Read xml
@@ -38,7 +38,13 @@ def getBarcodeLength_bcl(config):
         barcodeReadLength = cycles_index2 + cycles_read2
 
     else:
-        barcodeReadLength = config["RNA"]["barcodeReadLength"]
+        lengths = sampleTable_RNA["barcode"].str.len()
+
+        if not lengths.nunique() == 1:
+             raise ValueError("The length of the sample index has to be identical for all samples. Check the RNA barcodes file.")
+
+        sampleIndex_length = lengths.unique()[0]
+        barcodeReadLength = config["RNA"]["dropletBarcode_length"] + config["RNA"]["UMI_length"] + sampleIndex_length
 
 
     return barcodeReadLength
@@ -289,15 +295,16 @@ rule STARsolo:
     conda: "../envs/star.yaml"
     threads: 16 # See also profile, can be overwritten there
 
+
     params:
         ulimitMax = 10000,
         type = 'CB_UMI_Simple',
         cbFilter = '1MM_multi_Nbase_pseudocounts',
         BCstart = 1,
-        BClen = 16,
-        UMIstart = 17,
-        UMIlen = 10,
-        barcodeReadLength = lambda wc: getBarcodeLength_bcl(config),
+        BClen = config["RNA"]["sampleIndex_length"],
+        UMIstart = config["RNA"]["sampleIndex_length"] + 1,
+        UMIlen = config["RNA"]["UMI_length"],
+        barcodeReadLength = lambda wc: getBarcodeLength(config, sampleTable_RNA),
         filter = 'EmptyDrops_CR',
         featureQuantification = config["RNA"]["countQuantificationType"],
         UMIfiltering = 'MultiGeneUMI_CR',
