@@ -86,7 +86,7 @@ We tried to make the file structure as logical as possible, output files and res
 
 ### Proceed with the analysis
 
-After the automated preprocessing pipeline, further preprocessing may be required such as data filtering, cell calling and modality integration. This may happen via the designated `SUMseq` R package (in preparation). Importantly, all output files can be used directly as input for the `SUMseq` R package. Further instructions and vignettes for the R package will follow soon via the designated `SUMseq` R package website.
+After the automated preprocessing pipeline, further preprocessing may be required such as data filtering, cell calling and modality integration. This can be achieved in many ways (R, python) and you can choose your favorite tool - all the necessary files are provided as part of this pipeline.
 
 ## Tools and versions
 
