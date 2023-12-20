@@ -1,7 +1,7 @@
 title: "SUMseq preprocessing pipeline summary"
 subtitle: ""
 intro_text: "Produced by the SUMseq pipeline as developed in the Zaugg Lab (https://git.embl.de/grp-zaugg/SUMseq)"
-report_comment: "Note: Only selected and from MultiQC recognized tools are presented here. Results from je demultiplex (RNA) and chromap (ATAC) and fastp (both ATAC and RNA, due to a bug in this MultiQC version) are currently missing"
+report_comment: "Note: Only selected and from MultiQC recognized tools are presented here. Results from je demultiplex (RNA) and chromap (ATAC) are currently missing because they are not supported yet."
 
 
 show_analysis_paths: True

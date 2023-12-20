@@ -21,6 +21,7 @@ def create_jeDemultiplex_sampleSheet(sampleSheet_table, file_sampleSheet_new, co
     sampleTable_RNA_je = sampleSheet_table[['sampleName', 'barcode', 'R1', 'R2']]
 
     # Add Ns from dropletBarcode_length + UMI_length (usually 26) to the barcode  : 16
+    sampleTable_RNA_je = sampleTable_RNA_je.iloc[:]
     sampleTable_RNA_je["barcode"] = ("N" * (int(config["RNA"]["dropletBarcode_length"]) + int(config["RNA"]["UMI_length"]))) + sampleTable_RNA_je["barcode"]
 
     sampleTable_RNA_je.to_csv(file_sampleSheet_new, sep='\t', index=False, header=False)
@@ -79,7 +80,7 @@ files_demux_RNA = sampleTable_RNA["R1"].tolist() + sampleTable_RNA["R2"].tolist(
 lengths = sampleTable_RNA["barcode"].str.len()
 
 if not lengths.nunique() == 1:
-     raise ValueError("The length of the sample index has to be identical for all samples. Check the RNA barcodes file.")
+     raise ValueError("The length of the sample index has to be identical for all samples. Check the second column of the RNA barcodes file and verify there is no whitespaces or extra characters that may cause this error (" + config["RNA"]["barcodes"] + ")")
 
 sampleIndex_length = int(lengths.unique()[0])
 

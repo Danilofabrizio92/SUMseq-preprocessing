@@ -35,7 +35,7 @@
 
 rule multiqc_dir:
     input: generateAllInputFiles(config["general"]["processRNA"], config["general"]["processATAC"])
-    output: multiqcDir + "/multiqc_report.html"
+    output: multiqcDir + "/SUMseq-preprocessing-pipeline-summary_multiqc_report.html"
     log: logDir_both + "/multiqc.log"
     benchmark: benchmarkDir_both + "/multiqc_dir.benchmark"
     message: "Run multiqc for the root folder {ROOT_dir}..."
@@ -46,6 +46,7 @@ rule multiqc_dir:
         rootDir   = ROOT_dir,
         config    = "resources/multiqc/multiqc_config.yaml"  # see https://snakemake.readthedocs.io/en/stable/snakefiles/rules.html#snakefiles-aux-source-files
     conda: "../envs/multiqc.yaml"
+    singularity: singularity_conda
     shell:
         """
             multiqc \
