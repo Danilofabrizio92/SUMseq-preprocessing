@@ -51,10 +51,11 @@ def getBarcodeLength(config, sampleIndex_length):
 
 def readAndCheck_sampleTable_bcl2fastq(file_sampleTable, file_schema):
 
+    print("Reading file " + file_sampleTable)
     samples = pandas.read_table(file_sampleTable, header=None)
-    #validate(samples, file_schema)
 
     samples = samples.rename({0: 'sampleName', 1: 'barcode'}, axis='columns') #.set_index("sampleName", drop=False)
+    validate(samples, file_schema)
 
     suffixes = ["_R1.fastq.gz", "_R2.fastq.gz", "_I1.fastq.gz", "_I2.fastq.gz"]
 
@@ -72,7 +73,7 @@ def readAndCheck_sampleTable_bcl2fastq(file_sampleTable, file_schema):
 
 # Read and create a modified verison of the original sample names that include the "S_" suffix (bcl-convert has this suffix for each sample)
 
-sampleTable_RNA = readAndCheck_sampleTable_bcl2fastq(config["RNA"]["barcodes"], "schemas/samples.RNA.schema.yaml")
+sampleTable_RNA = readAndCheck_sampleTable_bcl2fastq(config["RNA"]["barcodes"], "../schemas/samples.RNA.schema.yaml")
 
 allSamplesUnique_RNA = sampleTable_RNA["sampleName"].tolist()
 
