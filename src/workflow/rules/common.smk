@@ -59,38 +59,6 @@ multiqcDir       = ROOT_dir + "/RNA+ATAC/QC/multiqc"
 #############
 
 
-def readAndCheck_sampleTable(file_sampleTable):
-    samples = pandas.read_table(file_sampleTable, header=None)
-
-    # samples.columns = ['sampleName', 'barcode']
-
-
-    samples = samples.rename({0: 'sampleName', 1: 'barcode'}, axis='columns') #.set_index("sampleName", drop=False)
-
-    # Check whether all barcodes have the same length
-    lengths = samples["barcode"].str.len()
-
-    if not lengths.nunique() == 1:
-         raise ValueError("The length of the sample index has to be identical for all samples. Check the RNA barcodes file.")
-
-    sampleIndex_length = lengths.unique()[0]
-    print("RNA: The sample indexes have a length of " + str(sampleIndex_length) + " bp.")
-
-    # Create a modified version of the original sample names that include the "S_" suffix (bcl-convert has this suffix for each sample)
-
-    samples["S_index"] = samples.reset_index().index + 1
-
-    samples["sampleName_mod"] = samples["sampleName"] + "_S" + samples["S_index"].astype(str)
-
-    suffixes = ["_R1_001.fastq.gz", "_R2_001.fastq.gz", "_I1_001.fastq.gz", "_I2_001.fastq.gz"]
-
-    samples["R1"] = samples["sampleName_mod"] + suffixes[0]
-    samples["R2"] = samples["sampleName_mod"] + suffixes[1]
-    samples["I1"] = samples["sampleName_mod"] + suffixes[2]
-    samples["I2"] = samples["sampleName_mod"] + suffixes[3]
-
-
-    return samples
 
 
 # Check https://support-docs.illumina.com/SW/DRAGEN_v41/Content/SW/DRAGEN/SampleSheet.htm?Highlight=sampleSheet for right format

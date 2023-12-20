@@ -1,215 +1,87 @@
 $schema: "http://json-schema.org/draft-04/schema#"
 
-description: snakemake configuration file
+description: snakemake configuration file for SUMseq pipeline
 
 type: object
 
 properties:
-  samples:
-    type: string
-  units:
-    type: string
-  experiment:
-    type: object
-    properties:
-      3-prime-rna-seq:
-        type: object
-        properties:
-          activate:
-            type: boolean
-          vendor:
-            type: string
-          plot-qc:
-            type: ["string", "array"]
-          required:
-            - plot-qc
-            - vendor
-            - activate
 
-  resources:
+  general:
     type: object
     properties:
-      ref:
-        type: object
-        properties:
-          species:
-            type: string
-          release:
-            type: string
-          build:
-            type: string
-          pfam:
-            type: string
-          representative_transcripts:
-            type: string
-        required:
-          - species
-          - release
-          - build
-          - pfam
-          - representative_transcripts
-      ontology:
-        type: object
-        properties:
-          gene_ontology:
-            type: string
-            format: uri
-        required:
-          - gene_ontology
-
-  pca:
-    type: object
-    properties:
-      labels:
-        type: array
-        items:
-          type: string
-    required:
-      - labels
-
-  diffexp:
-    type: object
-    properties:
-      models:
-        type: object
-        patternProperties:
-          "^.+$":
-            type: object
-            properties:
-              full:
-                type: string
-              reduced:
-                type: string
-              primary_variable:
-                type: string
-              base_level:
-                type: ["number", "string"]
-            required:
-              - full
-              - reduced
-              - primary_variable
-              - base_level
-      genes_of_interest:
-        type: object
-        properties:
-          activate:
-            type: boolean
-          genelist:
-            type: string
-        required:
-          - genelist
-    required:
-      - models
-      - genes_of_interest
-
-  diffsplice:
-    type: object
-    properties:
-      coding_cutoff:
-        type: number
-      remove_noncoding_orfs:
+      outDir:
+        type: string
+      processRNA:
         type: boolean
-      fdr:
-        type: number
-      min_effect_size:
-        type: number
+      processATAC:
+        type: boolean
+      genome:
+        enum: ["hg38", "chm13v2", "mm10", "mm39"]
+      whiteList:
+        type: string
+      genomeFasta:
+        type: string
     required:
-      - coding_cutoff
-      - remove_noncoding_orfs
-      - fdr
-      - min_effect_size
+      - outDir
+      - processRNA
+      - processATAC
+      - genome
+      - whiteList
+      - genomeFasta
 
-  enrichment:
+  Performance:
     type: object
     properties:
-      goatools:
-        type: object
-        properties:
-          activate:
-            type: boolean
-          fdr_genes:
-            type: number
-          fdr_go_terms:
-            type: number
-        required:
-          - fdr_genes
-          - fdr_go_terms
-      fgsea:
-        type: object
-        properties:
-          activate:
-            type: boolean
-          gene_sets_file:
-            type: string
-          fdr_gene_set:
-            type: number
-          eps:
-            type: number
-        required:
-          - gene_sets_file
-          - fdr_gene_set
-          - eps
-      spia:
-        type: object
-        properties:
-          activate:
-            type: boolean
-          pathway_database:
-            type: string
-        required:
-          - pathway_database
+      STAR_tempDir:
+        type: string
+    required:
+      - STAR_tempDir
 
-  bootstrap_plots:
+  RNA:
     type: object
     properties:
-      FDR:
-        type: number
-      top_n:
+      inputType_RNA:
+        enum: ["bcl"] # fastq supported later
+      bclDir:
+        type: string
+      barcodes:
+        type: string
+      dropletBarcode_length:
         type: integer
-      color_by:
+      UMI_length:
+        type: integer
+      STAR_index:
         type: string
+      countQuantificationType:
+        enum: ["GeneFull", "SJ", "Gene", "Velocyto"]
     required:
-      - FDR
-      - top_n
-      - color_by
+      - inputType_RNA
+      - bclDir
+      - barcodes
+      - dropletBarcode_length
+      - UMI_length
+      - STAR_index
+      - countQuantificationType
 
-  plot_vars:
+  ATAC:
     type: object
     properties:
-      sig_level:
-        type: number
-    required:
-      - sig_level
-
-  params:
-    type: object
-    properties:
-      kallisto:
+      inputType_ATAC:
+        enum: ["bcl"] # fastq supported later
+      bclDir:
         type: string
-      cutadapt-se:
-        type: object
-        properties:
-          adapters:
-            type: string
-          extra:
-            type: string
-      cutadapt-pe:
-        type: object
-        properties:
-          adapters:
-            type: string
-          extra:
-            type: string
+      barcodes:
+        type: string
+      chromapIndex:
+        type: string
     required:
-      - kallisto
-      - cutadapt-se
-      - cutadapt-pe
+      - inputType_ATAC
+      - bclDir
+      - barcodes
+      - chromapIndex
 
 required:
-  - samples
-  - units
-  - resources
-  - pca
-  - diffexp
-  - enrichment
-  - params
+  - general
+  - Performance
+  - RNA
+  - ATAC

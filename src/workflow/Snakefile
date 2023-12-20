@@ -14,11 +14,14 @@ import shutil
 from pathlib import Path
 import numpy
 import xml.etree.ElementTree as ET
+from snakemake.utils import validate
+
 
 # To allow the profile yaml to be in a more general format
 min_version("7.29.0")
 
 configfile: "example/input/config.yaml"
+validate(config, "schemas/config.schema.yaml")
 
 report: "example/report/workflow.rst"
 
