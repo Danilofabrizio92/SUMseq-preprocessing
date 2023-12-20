@@ -67,11 +67,12 @@ def create_bcl_sampleSheet(sampleSheet_simple, sampleSheet_bcl, runInfo_xml):
     """Create a sample sheet as required by bcl-convert based on a simplified user format with just sample names and barcode"""
 
     # Read xml
+    print("Reading file " + runInfo_xml)
     mytree = ET.parse(runInfo_xml)
-    cycles_read1  = mytree.getroot().find("./Run/Reads/Read/[@Number='1'][@IsIndexedRead='N'][@IsReverseComplement='N']").attrib['NumCycles']
-    cycles_index1 = mytree.getroot().find("./Run/Reads/Read/[@Number='2'][@IsIndexedRead='Y'][@IsReverseComplement='N']").attrib['NumCycles']
-    cycles_index2 = mytree.getroot().find("./Run/Reads/Read/[@Number='3'][@IsIndexedRead='Y'][@IsReverseComplement='Y']").attrib['NumCycles']
-    cycles_read2  = mytree.getroot().find("./Run/Reads/Read/[@Number='4'][@IsIndexedRead='N'][@IsReverseComplement='N']").attrib['NumCycles']
+    cycles_read1  = mytree.getroot().find("./Run/Reads/Read/[@Number='1'][@IsIndexedRead='N']").attrib['NumCycles']
+    cycles_index1 = mytree.getroot().find("./Run/Reads/Read/[@Number='2'][@IsIndexedRead='Y']").attrib['NumCycles']
+    cycles_index2 = mytree.getroot().find("./Run/Reads/Read/[@Number='3'][@IsIndexedRead='Y']").attrib['NumCycles']
+    cycles_read2  = mytree.getroot().find("./Run/Reads/Read/[@Number='4'][@IsIndexedRead='N']").attrib['NumCycles']
 
 
     # Read original file and transform
