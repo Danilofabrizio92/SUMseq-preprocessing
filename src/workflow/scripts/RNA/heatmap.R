@@ -92,44 +92,31 @@ colnames(df) <- c("Number of\ninput reads","Uniquely mapped\nreads number","% re
                   "% reads unmapped\ntoo short","% reads with\nvalid cell barcodes","Sequencing\nsaturation")
 
 
-h2 = Heatmap(df[,c(3:4,8:9)], show_column_names = T,
+h2 = Heatmap(df[,c(3:9)], show_column_names = T,
              cluster_columns = F,
-             #col = viridis(100),
-             #col = circlize::colorRamp2(c(0, 100), c("white", "#9A4A06")),
-             name = "% reads",
+             col = viridisLite::cividis(100),
+             name = "%_reads",
              column_names_rot = 45,
              rect_gp = gpar(col = "black", lwd = 1),
              border_gp = gpar(col = "black", lty = 1),
              cell_fun = function(j, i, x, y, w, h, col) {
-               grid.text(df[,c(3:4,8:9)][i, j], x, y, gp = gpar(col = "white"))})
-
-h3 = Heatmap(df[,5:7], show_column_names = T,
-             cluster_columns = F,
-             # right_annotation = row_ha,
-             #col = viridis(100),
-             # col = circlize::colorRamp2(c(0, 100), c("white", "#9A4A06")),
-             name = "% reads",
-             column_names_rot = 45,
-             rect_gp = gpar(col = "black", lwd = 1),
-             border_gp = gpar(col = "black", lty = 1),
-             cell_fun = function(j, i, x, y, w, h, col) {
-               grid.text(df[,5:7][i, j], x, y, gp = gpar(col = "white"))})
+               grid.text(round(df[, c(3:9)][i, j], 2), x, y, gp = gpar(col = "white", fontface = "bold"))})
 
 h1 = Heatmap(df[,1:2], show_column_names = T,
              cluster_columns = F,
-             name = "# of reads",
-             #col = viridis(100),
+             name = "n reads",
+             col = viridisLite::plasma(100),
              column_names_rot = 45,
              rect_gp = gpar(col = "black", lwd = 1),
              border_gp = gpar(col = "black", lty = 1),
              cell_fun = function(j, i, x, y, w, h, col) {
-               grid.text(round(df[,1:2][i, j],1), x, y, gp = gpar(col = "white"))})
+               grid.text(round(df[,1:2][i, j],1), x, y, gp = gpar(col="white",  fontface = "bold"))})
 
 pdf(file = file.path(xargs$output),   # The directory you want to save the file in
-    width = 10, # The width of the plot in inches
+    width = 14, # The width of the plot in inches
     height = 10)
 
-draw( h1 + h2 + h3,
+draw( h1 + h2 ,
       # column_title = "Note, colnames may be misleading, see STAR manual for definitions",
       padding = unit(c(20, 10, 2, 10), "mm"))
 
