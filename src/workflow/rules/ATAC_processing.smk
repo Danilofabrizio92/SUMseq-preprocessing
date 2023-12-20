@@ -16,7 +16,7 @@ def readAndCheck_sampleTable(file_sampleTable, file_schema):
     lengths = samples["barcode"].str.len()
 
     if not lengths.nunique() == 1:
-         raise ValueError("The length of the sample index has to be identical for all samples. Check the RNA barcodes file.")
+         raise ValueError("The length of the sample index has to be identical for all samples. Check the ATAC barcodes file.")
 
     sampleIndex_length = lengths.unique()[0]
     print(" The sample indexes have a length of " + str(sampleIndex_length) + " bp.")
