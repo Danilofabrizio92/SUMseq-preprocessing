@@ -12,13 +12,17 @@ def getFastqForSampleName(sampleTable_RNA, sampleName, readType):
     return inputFile
 
 
-def create_jeDemultiplex_sampleSheet(sampleSheet_table, file_sampleSheet_new):
+def create_jeDemultiplex_sampleSheet(sampleSheet_table, file_sampleSheet_new, config):
 
     if not os.path.exists(os.path.dirname(file_sampleSheet_new)):
         os.makedirs(os.path.dirname(file_sampleSheet_new))
 
     # Save table to be used as input for je demultiplex
     sampleTable_RNA_je = sampleSheet_table[['sampleName', 'barcode', 'R1', 'R2']]
+
+    # Add Ns from dropletBarcode_length + UMI_length (usually 26) to the barcode  : 16
+    sampleTable_RNA_je["barcode"] = ("N" * (int(config["RNA"]["dropletBarcode_length"]) + int(config["RNA"]["UMI_length"]))) + sampleTable_RNA_je["barcode"]
+
     sampleTable_RNA_je.to_csv(file_sampleSheet_new, sep='\t', index=False, header=False)
     print("Finished writing file " + file_sampleSheet_new)
 
@@ -81,7 +85,7 @@ sampleIndex_length = int(lengths.unique()[0])
 
 # Create sample sheet for je demultiplex
 path_sampleTable_mod =  demuxDir + "/" + os.path.basename(config["RNA"]["barcodes"])
-create_jeDemultiplex_sampleSheet(sampleTable_RNA, path_sampleTable_mod)
+create_jeDemultiplex_sampleSheet(sampleTable_RNA, path_sampleTable_mod, config)
 
 
 
