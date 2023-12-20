@@ -386,3 +386,31 @@ rule kneeplot_cell_identification:
          --dataframe {output.dataframe} \
          --cores {threads}
         """
+
+rule heatmap_STARsolo_parce:
+    input:
+        logfile = expand('{dir}/{sample}/Log.final.out', dir = STARDir, sample = allSamplesUnique_RNA),
+        summary   = expand('{dir}/{sample}/Solo.out/' + config["RNA"]["countQuantificationType"] + "/Summary.csv",   dir = STARDir, sample = allSamplesUnique_RNA)
+    output:
+        heatmap  = heatmapDir + "/heatmap.pdf",
+        dataframe = heatmapDir + "/dataframe.qs",
+    benchmark: benchmarkDir + "/heatmap_cell_identification.benchmark"
+    envmodules: "R-bundle-Bioconductor/3.16-foss-2022b-R-4.2.2"
+    singularity: singularity_R
+    threads: 4 # See also profile, can be overwritten there
+    params:
+        sampleNames = allSamplesUnique_RNA,
+        STARDir  = STARDir,
+        quantType = config["RNA"]["countQuantificationType"]
+    shell:
+        """
+        Rscript scripts/RNA/heatmap.R \
+         --STARDir {params.STARDir} \
+         --logfile {input.logfile} \
+         --summaryfile {input.summary} \
+         --sampleNames {params.sampleNames} \
+         --output {output.heatmap} \
+         --dataframe {output.dataframe} \
+         --quantType {params.quantType} \ 
+         --cores {threads}
+        """

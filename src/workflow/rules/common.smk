@@ -40,6 +40,7 @@ fastqcDir        = ROOT_dir + "/RNA/QC/fastqc"
 bcl2fastqqcDir   = ROOT_dir + "/RNA/QC/bcl2fastq"
 STARDir          = ROOT_dir + "/RNA/3.STAR"
 kneeplotDir      = ROOT_dir + "/RNA/QC/kneeplot"
+heatmapDir       = ROOT_dir + "/RNA/QC/heatmap"
 
 logDir_ATAC      = ROOT_dir + "/ATAC/LOGS"
 benchmarkDir_ATAC= ROOT_dir + "/ATAC/benchmarks"
