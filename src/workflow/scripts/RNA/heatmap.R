@@ -26,13 +26,13 @@ xargs <- parser$parse_args()
 ## R Markdown
 #This all produces a dir with mapping stats, per cell stats, and then needed file for reading into seurat. In case it help, here I parse the STAR output to pull key metrics:
 ## Parse STAR outputs
-xargs <- list()
+#xargs <- list()
 
-xargs$STARDir <- file.path("/scratch/pefstath/output_cluster_3/RNA/3.STAR/")
-xargs$sampleNames <- read.table("/g/scb/zaugg/pefstath/SUMseq_hq_data_3/src/workflow/example/input/metadata/sampleSheet_RNA.tsv", header = FALSE)
-xargs$sampleNames <- xargs$sampleNames$V1
-xargs$quantType <- "GeneFull"
-xargs$output <- "/g/scb/zaugg/pefstath/test_output_hq_dataset/heatmap_all_trial.pdf"
+#xargs$STARDir <- file.path("/scratch/pefstath/output_cluster_3/RNA/3.STAR/")
+#xargs$sampleNames <- read.table("/g/scb/zaugg/pefstath/SUMseq_hq_data_3/src/workflow/example/input/metadata/sampleSheet_RNA.tsv", header = FALSE)
+#xargs$sampleNames <- xargs$sampleNames$V1
+#xargs$quantType <- "GeneFull"
+#xargs$output <- "/g/scb/zaugg/pefstath/test_output_hq_dataset/heatmap_all_trial.pdf"
                     
 starLog <- list()
 for(sample in xargs$sampleNames) {
