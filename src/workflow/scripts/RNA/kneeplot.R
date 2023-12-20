@@ -181,26 +181,33 @@ pdf(file = file.path(xargs$output), width = 8, height = 4)
 # Page 1
 plot(plot_list$p1 + plot_list$p2)
 
-# Page 2
-plot(c(0, 1), c(0, 1), ann = FALSE, bty = 'n', type = 'n', xaxt = 'n', yaxt = 'n')
-
-# Initialize an empty message variable
-combined_message <- ""
-
-# Loop through each entry in keep_names and accumulate the messages
-for (n in 1:length(keep_names)) {
-  message = paste0("Error: Unable to calculate inflection point for sample ", keep_names[n],
-                   ". Sample excluded from knee plots.\n")
-  combined_message <- paste0(combined_message, message)
+# Check if there are entries in keep_names
+if (length(keep_names) > 0) {
+  # Page 2
+  plot(c(0, 1), c(0, 1), ann = FALSE, bty = 'n', type = 'n', xaxt = 'n', yaxt = 'n')
+  
+  # Initialize an empty message variable
+  combined_message <- ""
+  
+  # Loop through each entry in keep_names and accumulate the messages
+  for (n in 1:length(keep_names)) {
+    message = paste0("Error: Unable to calculate inflection point for sample ", keep_names[n],
+                     ". Sample excluded from knee plots.\n")
+    combined_message <- paste0(combined_message, message)
+  }
+  
+  # Print the accumulated messages on the second page
+  text(x = 0.5, y = 0.5, combined_message, cex = 1, col = "red")
 }
-
-# Print the accumulated messages on the same page
-text(x = 0.5, y = 0.5, combined_message, cex = 1, col = "red")
 
 # Close the PDF file
 dev.off()
 
-cat(combined_message)
+# Print the accumulated messages only if there are entries in keep_names
+if (length(keep_names) > 0) {
+  cat(combined_message)
+}
+
 
 
 qs::qsave(df, xargs$dataframe)
