@@ -25,7 +25,7 @@ xargs <- parser$parse_args()
                     
 ## R Markdown
 #This all produces a dir with mapping stats, per cell stats, and then needed file for reading into seurat. In case it help, here I parse the STAR output to pull key metrics:
-## Parse STAR outputs
+## Parse STAR output files
 #xargs <- list()
 
 #xargs$STARDir <- file.path("/scratch/pefstath/output_cluster_3/RNA/3.STAR/")
