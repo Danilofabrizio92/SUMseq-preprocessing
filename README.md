@@ -20,7 +20,11 @@ Clone the Git repository so that you have a copy of it in your local directories
 
 #### Snakemake and associated libraries
 
-While you can install `Snakemake` in any way you want, we generally recommend installing it in a new `conda` environment. You may follow the official instructions [here](https://snakemake.readthedocs.io/en/stable/getting_started/installation.html). In addition, verify you have the package `snakemake_wrapper_utils` installed (see [here](https://anaconda.org/bioconda/snakemake-wrapper-utils) for instructions, we recommend using `mamba` to install insteaf of conda for reasons of speed). Importantly, we require at least `Snakemake` version 7.29.0.
+While you can install `Snakemake` in any way you want, we generally recommend installing it in a new `conda` environment. You may follow the official instructions [here](https://snakemake.readthedocs.io/en/stable/getting_started/installation.html).
+
+**Importantly, we require at least version 7.29.0 but we did not yet test and adopt the pipeline to version 8 and above. Thus, we highly recommend to use version 7.32.4 until we made sure that v8 works as well.**
+
+In addition, verify you have the package `snakemake_wrapper_utils` installed (see [here](https://anaconda.org/bioconda/snakemake-wrapper-utils) for instructions, we recommend using `mamba` to install instead of conda for reasons of speed).
 
 #### Singularity
 
