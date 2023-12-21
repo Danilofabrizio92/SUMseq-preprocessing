@@ -37,7 +37,7 @@ xargs <- parser$parse_args()
 starLog <- list()
 for(sample in xargs$sampleNames) {
   tryCatch({
-    l <- read.table(paste0(xargs$STARDir,sample,"/Log.final.out"), sep = "\t", fill = TRUE) ####
+    l <- read.table(paste0(xargs$STARDir,"/",sample,"/Log.final.out"), sep = "\t", fill = TRUE) ####
     l <- data.frame(metric = sub(":", "",sub(" \\|", "", stringr::str_trim(stringr::str_trim(l$V1, "left"), "right"))),
 value = l$V2)
     l <- l[c(5,8,9,10:21,23:26,28:33,35:36),]
@@ -53,7 +53,7 @@ starMetrics$value <- as.numeric(starMetrics$value)
 mappingStats <- list()
 for(sample in xargs$sampleNames) {
   tryCatch({
-    m <- read.csv(paste0(xargs$STARDir,sample, "/Solo.out/", xargs$quantType ,"/Summary.csv"), header = F, row.names = 1)
+    m <- read.csv(paste0(xargs$STARDir, "/",sample, "/Solo.out/", xargs$quantType ,"/Summary.csv"), header = F, row.names = 1)
     colnames(m) <- "pct"
     m$id <- sub("_NNN.*","",sample)
     mappingStats[[sample]] <- m
@@ -99,8 +99,9 @@ h2 = Heatmap(df[,c(3:9)], show_column_names = T,
              column_names_rot = 45,
              rect_gp = gpar(col = "black", lwd = 1),
              border_gp = gpar(col = "black", lty = 1),
+             cluster_rows = FALSE,
              cell_fun = function(j, i, x, y, w, h, col) {
-               grid.text(round(df[, c(3:9)][i, j], 2), x, y, gp = gpar(col = "white", fontface = "bold"))})
+               grid.text(round(df[, c(3:9)][i, j], 1), x, y, gp = gpar(col = "white", fontface = "bold"))})
 
 h1 = Heatmap(df[,1:2], show_column_names = T,
              cluster_columns = F,
@@ -109,8 +110,11 @@ h1 = Heatmap(df[,1:2], show_column_names = T,
              column_names_rot = 45,
              rect_gp = gpar(col = "black", lwd = 1),
              border_gp = gpar(col = "black", lty = 1),
+             cluster_rows = FALSE,
              cell_fun = function(j, i, x, y, w, h, col) {
-               grid.text(round(df[,1:2][i, j],1), x, y, gp = gpar(col="white",  fontface = "bold"))})
+               formatted_number <- format(round(df[,1:2][i, j], 1), big.mark = ",")
+               grid.text(formatted_number, x, y, gp = gpar(col = "white", fontface = "bold"))
+             })
 
 pdf(file = file.path(xargs$output),   # The directory you want to save the file in
     width = 14, # The width of the plot in inches

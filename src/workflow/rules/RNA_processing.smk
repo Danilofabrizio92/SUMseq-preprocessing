@@ -411,6 +411,6 @@ rule heatmap_STARsolo_parce:
          --sampleNames {params.sampleNames} \
          --output {output.heatmap} \
          --dataframe {output.dataframe} \
-         --quantType {params.quantType} \ 
+         --quantType {params.quantType} \
          --cores {threads}
         """
