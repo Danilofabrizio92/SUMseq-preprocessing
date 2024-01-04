@@ -285,6 +285,13 @@ rule fastqc_RNA:
         "v2.6.0/bio/fastqc"
 
 # Rule STARsolo: Alignment and feature counting
+
+#previous params/to be deleted
+#BClen = sampleIndex_length,
+#UMIstart = sampleIndex_length + 1,
+#UMIlen = config["RNA"]["UMI_length"],
+#barcodeReadLength = lambda wc: getBarcodeLength(config, sampleIndex_length),
+
 rule STARsolo:
     input:
         R1_R2 =  rules.fastp_RNA.input,
@@ -309,10 +316,10 @@ rule STARsolo:
         type = 'CB_UMI_Simple',
         cbFilter = '1MM_multi_Nbase_pseudocounts',
         BCstart = 1,
-        BClen = sampleIndex_length,
-        UMIstart = sampleIndex_length + 1,
+        BClen = int(config["RNA"]["dropletBarcode_length"]),
+        UMIstart = int(config["RNA"]["dropletBarcode_length"]) + 1,
         UMIlen = config["RNA"]["UMI_length"],
-        barcodeReadLength = lambda wc: getBarcodeLength(config, sampleIndex_length),
+        barcodeReadLength = barcodeReadLength,
         filter = 'EmptyDrops_CR',
         featureQuantification = config["RNA"]["countQuantificationType"],
         UMIfiltering = 'MultiGeneUMI_CR',

@@ -91,8 +91,9 @@ colnames(df) <- c("Number of\ninput reads","Uniquely mapped\nreads number","% re
                   "% reads mapped\nto transcriptome","% reads mapped\nto multiple loci","% reads mapped\nto too many loci",
                   "% reads unmapped\ntoo short","% reads with\nvalid cell barcodes","Sequencing\nsaturation")
 
+df_order <- df[ order(row.names(df)), ]
 
-h2 = Heatmap(df[,c(3:9)], show_column_names = T,
+h2 = Heatmap(df_order[,c(3:9)], show_column_names = T,
              cluster_columns = F,
              col = viridisLite::cividis(100),
              name = "%_reads",
@@ -103,8 +104,8 @@ h2 = Heatmap(df[,c(3:9)], show_column_names = T,
              cell_fun = function(j, i, x, y, w, h, col) {
                grid.text(round(df[, c(3:9)][i, j], 1), x, y, gp = gpar(col = "white", fontface = "bold"))})
 
-h1 = Heatmap(df[,1:2], show_column_names = T,
-             cluster_columns = F,
+h1 = Heatmap(df_order[,1:2], show_column_names = T,
+             cluster_columns = F,             
              name = "n reads",
              col = viridisLite::plasma(100),
              column_names_rot = 45,
@@ -112,7 +113,7 @@ h1 = Heatmap(df[,1:2], show_column_names = T,
              border_gp = gpar(col = "black", lty = 1),
              cluster_rows = FALSE,
              cell_fun = function(j, i, x, y, w, h, col) {
-               formatted_number <- format(round(df[,1:2][i, j], 1), big.mark = ",")
+               formatted_number <- format(round(df_order[,1:2][i, j], 1), big.mark = ",")
                grid.text(formatted_number, x, y, gp = gpar(col = "white", fontface = "bold"))
              })
 
@@ -126,4 +127,4 @@ draw( h1 + h2 ,
 
 dev.off()
 
-qs::qsave(df, xargs$dataframe)
+qs::qsave(df_order, xargs$dataframe)
