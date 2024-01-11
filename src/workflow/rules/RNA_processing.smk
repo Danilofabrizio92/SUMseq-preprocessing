@@ -285,6 +285,14 @@ rule fastqc_RNA:
         "v2.6.0/bio/fastqc"
 
 # Rule STARsolo: Alignment and feature counting
+
+#Alternative parameters
+        #BCstart = 1,
+       # BClen = int(config["RNA"]["dropletBarcode_length"]),
+        #UMIstart = int(config["RNA"]["dropletBarcode_length"]) + 1,
+       # UMIlen = config["RNA"]["UMI_length"],
+        #barcodeReadLength = barcodeReadLength
+        
 rule STARsolo:
     input:
         R1_R2 =  rules.fastp_RNA.input,
