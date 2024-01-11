@@ -114,8 +114,8 @@ h1 = Heatmap(df_order[,1:2],
              cell_fun = function(j, i, x, y, w, h, col) {
                formatted_number <- format(round(df_order[,1:2][i, j], 1), big.mark = ",")
                grid.text(formatted_number, x, y, gp = gpar(col = "white", fontface = "bold"))
-             }
-)
+                }
+             )
 
 h2 = Heatmap(df_order[,c(3:9)], 
              show_column_names = T,
@@ -128,23 +128,23 @@ h2 = Heatmap(df_order[,c(3:9)],
              cluster_rows = FALSE,
              cell_fun = function(j, i, x, y, w, h, col) {
                grid.text(round(df[, c(3:10)][i, j], 1), x, y, gp = gpar(col = "white", fontface = "bold"))
-             }
-)
+               }
+             )
 #plot
 h3 = Heatmap(
-  df_order[, 10],
-  show_column_names = TRUE,
-  cluster_columns = F,
-  col = viridisLite::viridis(100),
-  name = "Average\nmapped length",
-  column_names_rot = 45,
-  rect_gp = gpar(col = "black", lwd = 1),
-  border_gp = gpar(col = "black", lty = 1),
-  cluster_rows = FALSE,
-  cell_fun = function(j, i, x, y, w, h, col) {
-    grid.text(df[, 10], x, y, gp = gpar(col = "white", fontface = "bold"))
-  }
-)
+            df_order[, 10],
+            show_column_names = TRUE,
+            cluster_columns = F,
+            col = viridisLite::viridis(100),
+            name = "Average\nmapped length",
+            column_names_rot = 45,
+            rect_gp = gpar(col = "black", lwd = 1),
+            border_gp = gpar(col = "black", lty = 1),
+            cluster_rows = FALSE,
+            cell_fun = function(j, i, x, y, w, h, col) {
+              grid.text(df[, 10], x, y, gp = gpar(col = "white", fontface = "bold"))
+            }
+          )
 
 
 pdf(file = file.path(xargs$output),   # The directory you want to save the file in
