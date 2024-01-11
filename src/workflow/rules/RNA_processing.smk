@@ -28,6 +28,37 @@ def create_jeDemultiplex_sampleSheet(sampleSheet_table, file_sampleSheet_new, co
     print("Finished writing file " + file_sampleSheet_new)
 
 
+# import xml.etree.ElementTree as ET
+
+# def getBarcodeLength(config, sampleIndex_length):
+#     """
+#     Retrieve the barcode length based on the input type for RNA.
+
+#     Parameters:
+#     - config (dict): Configuration dictionary containing RNA-related parameters.
+#     - sampleIndex_length (int): Length of the sample index.
+
+#     Returns:
+#     - int: Barcode length.
+#     """
+#     if config["RNA"]["inputType_RNA"] == "bcl":
+#         try:
+#             # Read xml
+#             runInfo_xml = config["RNA"]["bclDir"] + "/RunInfo.xml"
+#             mytree = ET.parse(runInfo_xml)
+#             cycles_index2 = int(mytree.getroot().find("./Run/Reads/Read[@Number='3'][@IsIndexedRead='Y'][@IsReverseComplement='Y']").attrib['NumCycles'])
+#             cycles_read2 = int(mytree.getroot().find("./Run/Reads/Read[@Number='4'][@IsIndexedRead='N'][@IsReverseComplement='N']").attrib['NumCycles'])
+#             barcodeReadLength = cycles_index2 + cycles_read2
+#         except (FileNotFoundError, AttributeError, ValueError) as e:
+#             # Handle exceptions (e.g., file not found, attribute not present, etc.)
+#             print(f"Error reading RunInfo.xml: {e}")
+#             return None
+#     else:
+#         dropletBarcode_length = int(config["RNA"]["dropletBarcode_length"])
+#         UMI_length = int(config["RNA"]["UMI_length"])
+#         barcodeReadLength = dropletBarcode_length + UMI_length + sampleIndex_length
+
+#     return barcodeReadLength
 
 def getBarcodeLength(config, sampleIndex_length):
 
@@ -287,11 +318,12 @@ rule fastqc_RNA:
 # Rule STARsolo: Alignment and feature counting
 
 #Alternative parameters
+
         #BCstart = 1,
-       # BClen = int(config["RNA"]["dropletBarcode_length"]),
-        #UMIstart = int(config["RNA"]["dropletBarcode_length"]) + 1,
-       # UMIlen = config["RNA"]["UMI_length"],
-        #barcodeReadLength = barcodeReadLength
+        #BClen = 16,
+        #UMIstart = 16 + 1,
+        #UMIlen = 10,
+        #barcodeReadLength = 37,
         
 rule STARsolo:
     input:
@@ -302,7 +334,9 @@ rule STARsolo:
         bamfile  = STARDir + "/{sample}/Aligned.sortedByCoord.out.bam",
         features = STARDir + "/{sample}/Solo.out/" + config["RNA"]["countQuantificationType"] + "/raw/features.tsv",
         barcode  = STARDir + "/{sample}/Solo.out/" + config["RNA"]["countQuantificationType"] + "/raw/barcodes.tsv",
-        matrix   = STARDir + "/{sample}/Solo.out/" + config["RNA"]["countQuantificationType"] + "/raw/matrix.mtx"
+        matrix   = STARDir + "/{sample}/Solo.out/" + config["RNA"]["countQuantificationType"] + "/raw/matrix.mtx",
+        summary  = STARDir + "/{sample}/Solo.out/" + config["RNA"]["countQuantificationType"] + "/Summary.csv",
+        logfile =  STARDir + "/{sample}/Log.final.out"
     log: logDir + "/STARsolo/{sample}.log"
     benchmark: benchmarkDir + "/STARsolo/{sample}.benchmark"
     message: "Aligning sample {wildcards.sample} with STAR..."
@@ -310,17 +344,15 @@ rule STARsolo:
     singularity: singularity_conda
     conda: "../envs/star.yaml"
     threads: 16 # See also profile, can be overwritten there
-
-
     params:
         ulimitMax = 10000,
         type = 'CB_UMI_Simple',
         cbFilter = '1MM_multi_Nbase_pseudocounts',
         BCstart = 1,
-        BClen = 16,
-        UMIstart = 16 + 1,
-        UMIlen = 10,
-        barcodeReadLength = 37,
+        BClen = int(config["RNA"]["dropletBarcode_length"]),
+        UMIstart = int(config["RNA"]["dropletBarcode_length"]) + 1,
+        UMIlen = config["RNA"]["UMI_length"],
+        barcodeReadLength = "barcodeReadLength",
         filter = 'EmptyDrops_CR',
         featureQuantification = config["RNA"]["countQuantificationType"],
         UMIfiltering = 'MultiGeneUMI_CR',
@@ -397,10 +429,10 @@ rule kneeplot_cell_identification:
          --cores {threads}
         """
 
-rule heatmap_STARsolo_parce:
+rule heatmap_STARsolo_parce: 
     input:
         logfile = expand('{dir}/{sample}/Log.final.out', dir = STARDir, sample = allSamplesUnique_RNA),
-        summary   = expand('{dir}/{sample}/Solo.out/' + config["RNA"]["countQuantificationType"] + "/Summary.csv",   dir = STARDir, sample = allSamplesUnique_RNA)
+        summary   = expand('{dir}/{sample}/Solo.out/' + config["RNA"]["countQuantificationType"] + "/Summary.csv", dir = STARDir, sample = allSamplesUnique_RNA)
     output:
         heatmap  = heatmapDir + "/heatmap.pdf",
         dataframe = heatmapDir + "/dataframe.qs",
