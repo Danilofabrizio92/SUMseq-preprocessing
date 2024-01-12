@@ -360,18 +360,17 @@ rule STARsolo:
         dedup = '1MM_CR',
         multiMapper = "EM",
         clip3pAdapterSeq = "AAAAAAAA",
-        outDir  = lambda wc: STARDir + '/' + wc.sample + "/",
-        tempDir = lambda wc: config["Performance"]["STAR_tempDir"] + '/' + wc.sample,
+        outDir  = lambda wc: STARDir + '/' + wc.sample + "/"
+        #tempDir = lambda wc: config["Performance"]["STAR_tempDir"] + '/' + wc.sample,
 
     shell:
         """
         ulimit -n {params.ulimitMax}  &&
-        if [ -z "${{TMPDIR:-}}" ]
+        if [ -z "$TMPDIR" ]
             then
                STAR_TMPDIR_STR=""
             else
-              STAR_TMPDIR_STR="--outTmpDir {params.tempDir}"
-              rm -rf {params.tempDir}
+              STAR_TMPDIR_STR="--outTmpDir $TMPDIR"
             fi &&
         mkdir -p {params.outDir} &&
         STAR \

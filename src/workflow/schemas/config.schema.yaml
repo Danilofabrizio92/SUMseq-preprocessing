@@ -29,13 +29,6 @@ properties:
       - whiteList
       - genomeFasta
 
-  Performance:
-    type: object
-    properties:
-      STAR_tempDir:
-        type: string
-    required:
-      - STAR_tempDir
 
   RNA:
     type: object

@@ -32,14 +32,14 @@ general:
 
 
 Performance:
-
-  # Temporary directory used for STAR. As STAR is very heavy on IO, it is highly recommended to use a machine-specific directory here such as `/tmp/STAR` instead of a shared directory that is accessible generally. It does not have to exist yet, but it must be possible to create it.
-  # File system must support FIFO. Cannot be on /g/scb, for example.
-  # BE AWARE: Directory will be deleted (!) before running STAR.
-  STAR_tempDir: "/tmpdata"
-
-  # May not exist, depends on where the pipeline runs
-  STAR_tempDir: "/tmp"
+#
+#   # Temporary directory used for STAR. As STAR is very heavy on IO, it is highly recommended to use a machine-specific directory here such as `/tmp/STAR` instead of a shared directory that is accessible generally. It does not have to exist yet, but it must be possible to create it.
+#   # File system must support FIFO. Cannot be on /g/scb, for example.
+#   # BE AWARE: Directory will be deleted (!) before running STAR.
+#   STAR_tempDir: "/tmpdata"
+#
+#   # May not exist, depends on where the pipeline runs
+#   STAR_tempDir: "/tmp"
 
 RNA:
 
