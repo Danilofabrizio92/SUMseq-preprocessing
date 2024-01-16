@@ -324,7 +324,7 @@ rule fastqc_RNA:
         #UMIstart = 16 + 1,
         #UMIlen = 10,
         #barcodeReadLength = 37,
-        
+
 rule STARsolo:
     input:
         R1_R2 =  rules.fastp_RNA.input,
@@ -370,7 +370,8 @@ rule STARsolo:
             then
                STAR_TMPDIR_STR=""
             else
-              STAR_TMPDIR_STR="--outTmpDir $TMPDIR"
+              STAR_TMPDIR_STR="--outTmpDir $TMPDIR/STAR"
+              chmod 777 $TMPDIR
             fi &&
         mkdir -p {params.outDir} &&
         STAR \
@@ -428,7 +429,7 @@ rule kneeplot_cell_identification:
          --cores {threads}
         """
 
-rule heatmap_STARsolo_parce: 
+rule heatmap_STARsolo_parce:
     input:
         logfile = expand('{dir}/{sample}/Log.final.out', dir = STARDir, sample = allSamplesUnique_RNA),
         summary   = expand('{dir}/{sample}/Solo.out/' + config["RNA"]["countQuantificationType"] + "/Summary.csv", dir = STARDir, sample = allSamplesUnique_RNA)
