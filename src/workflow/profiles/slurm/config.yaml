@@ -39,13 +39,13 @@ show-failed-logs: True
 
 default-resources:
   - "slurm_account=zaugg"
-  - "slurm_partition=htc"
+  - "slurm_partition=bigmem"
 
 set-threads:
   # RNA rules
   bcl2fastq: 20
   joint_barcodes: 16
-  je_demultiplex: 1
+  je_demultiplex: 1‚
   fastp_RNA: 8
   fastqc_RNA: 1
   STARsolo: 16
