@@ -17,7 +17,7 @@ general:
   # runID from aspera folder (230708_VH00558) would be the part of the name that is same for both RNA and ATAC. Currently not used
   # runID: 'test_run'
 
-  # Genome abbreviation. Default hg38. Supported genomes are: mm9, mm10, mm39, hg19, hg38, chm13v2. Needed for all R-based scripts
+  # Genome abbreviation. Default hg38. Supported genomes are: mm9, mm10, mm39, hg19, hg38. Needed for all R-based scripts
   genome: "hg38"
 
   #Path to the barcode whitelist, needed for both RNA and ATAC processing. Relative to the directory from which you invoke snakemake
@@ -27,7 +27,6 @@ general:
   genomeFasta: "/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/resources/genomes/hg38/hg38.fa.gz"
 
   # Other genome assemblies
-  # genomeFasta: "/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/resources/genomes/hg_CHM13v2.0/chm13v2.0.fa.gz"
   # genomeFasta: "/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/resources/genomes/mm39/mm39.fa.gz"
 
 

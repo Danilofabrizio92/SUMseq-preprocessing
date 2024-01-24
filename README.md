@@ -46,10 +46,10 @@ Modify the file `config.yaml` and adapt the path for all parameters that need ad
 
 We currently support the following different genomes:
 
--   for human data `hg38` and the new human gap-free `T2T-CHM13v2.0` assembly as well as . For more details for the latter assembly, see, for example, the [official Github page](https://github.com/marbl/CHM13) or the corresponding publication that are linked from there (such as [this one](https://www.nature.com/articles/s41586-023-06457-y)).
+-   for human data `hg38`. In principal, we also support the new human gap-free `T2T-CHM13v2.0` assembly, but we disabled the support for the time being due to issues with the existing annotation files. For more details for the latter assembly, see, for example, the [official Github page](https://github.com/marbl/CHM13) or the corresponding publication that are linked from there (such as [this one](https://www.nature.com/articles/s41586-023-06457-y)).
 -   for mouse data, `mm10` as well as the newer (and recommended) `mm39` assembly
 
-In the example config, we still use `hg38` as default, while we generally recommend using `T2T-CHM13v2.0` due to its superiority.
+In the example config, we use `hg38` as default.
 
 ##### Barcode files for RNA and ATAC
 
