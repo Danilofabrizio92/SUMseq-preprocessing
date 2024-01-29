@@ -45,11 +45,12 @@ set-threads:
   # RNA rules
   bcl2fastq: 20
   joint_barcodes: 16
-  je_demultiplex: 1‚
+  je_demultiplex: 1
   fastp_RNA: 8
   fastqc_RNA: 1
   STARsolo: 16
   kneeplot_cell_identification: 8
+  heatmap_STARsolo_parce: 4
 
   # ATAC rules
   bcl_convert: 16
@@ -86,7 +87,9 @@ set-resources:
   kneeplot_cell_identification:
     mem_mb: 20000
     runtime: "1h"
-
+heatmap_STARsolo_parce:
+    mem_mb:20000
+    runtime: "1h"
   # ATAC rules
   bcl_convert:
     mem_mb: 80000
