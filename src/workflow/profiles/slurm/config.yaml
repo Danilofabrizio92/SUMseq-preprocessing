@@ -87,8 +87,8 @@ set-resources:
   kneeplot_cell_identification:
     mem_mb: 20000
     runtime: "1h"
-heatmap_STARsolo_parce:
-    mem_mb:20000
+  heatmap_STARsolo_parce:
+    mem_mb: 20000
     runtime: "1h"
   # ATAC rules
   bcl_convert:
