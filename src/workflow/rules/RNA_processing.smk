@@ -22,7 +22,7 @@ def create_jeDemultiplex_sampleSheet(sampleSheet_table, file_sampleSheet_new, co
 
     # Add Ns from dropletBarcode_length + UMI_length (usually 26) to the barcode  : 16
     sampleTable_RNA_je = sampleTable_RNA_je.iloc[:]
-    sampleTable_RNA_je["barcode"] = ("N" * (int(config["RNA"]["dropletBarcode_length"]) + int(config["RNA"]["UMI_length"]))) + sampleTable_RNA_je["barcode"]
+    sampleTable_RNA_je["barcode"] = ("N" * (int(config["RNA"]["dropletBarcode_length"]) + int(config["RNA"]["spacer_length"]) + int(config["RNA"]["UMI_length"]))) + sampleTable_RNA_je["barcode"]
 
     sampleTable_RNA_je.to_csv(file_sampleSheet_new, sep='\t', index=False, header=False)
     print("Finished writing file " + file_sampleSheet_new)
@@ -240,6 +240,48 @@ rule joint_barcodes:
 
 # Step 3: Demultiplex based on the Scifi-sample barcode
 
+# Step 3: Demultiplex based on the Scifi-sample barcode
+barcodeStart = int(config["RNA"]["dropletBarcode_length"]) + int(config["RNA"]["UMI_length"] + int(config["RNA"]["spacer_length"]) + 1
+nameUnassigned = "undecoded"
+#
+# # TODO: defastq puts a ".R1" suffix, not "_R1" as je demultiplex
+# Use example samplesheet as input
+# rule demultiplex_defastq :
+#     input:
+#         R1_read = rules.bcl2fastq.output.R1_read if config["RNA"]["inputType_RNA"] == "bcl" else lambda wc: getFastqForSampleName(sampletable_real, wc.sample, "R1"), # TODO: FIX
+#         R2_appended = rules.joint_barcodes.output.R2_appended,
+#         sampleSheet = ancient(path_sampleTable_barcodes_demultiplex)  # As created anew with every run, make sure the timestamp is ignored and doesnt trigger a rerun
+#     output:
+#         allSamples = expand("{dir}/{sampleFiles}", dir = demuxDir, sampleFiles = files_demux_RNA),
+#         unassigned = expand("{dir}/{nameUnassigned}.{readType}.fastq.gz}", dir = demuxDir, nameUnassigned = nameUnassigned, readType = ["R1", "R2"])
+#     log: logDir + "/defastq_demultiplex.log"
+#     benchmark: benchmarkDir + "/defastq_demultiplex.benchmark"
+#     message: "Demultiplexing with defastq for files {input.R1_read} and {input.R2_appended}. Barcode length: " + barcode_sampleIndex_length + ", Barcode start: " + barcodeStart
+#     threads: 8
+#     #conda: "je.yml" # no conda environment available yet for this
+#     singularity: singularity_conda
+#     params:
+#         outDir = demuxDir # lambda wc: demuxDir + "/" + {wc.cell_type},
+#         barcodeStart = barcodeStart,
+#         barcodeLength = barcode_sampleIndex_length,
+#         barcodePlace = "read2",
+#         allowedMismatches = 1,
+#         nameUndetermined = nameUnassigned
+#     shell:
+#         """
+#         defastq \
+#          --in1 {input.R1} \
+#          --in2 {input.R2} \
+#          --barcode_place {params.barcodePlace} \
+#          --barcode_start {params.barcodeStart} \
+#          --barcode_length {params.length} \
+#          --undecoded {params.nameUndetermined} \
+#          --index {input.sampleSheet} \
+#          --out_folder {params.outDir} \
+#          --allowed_mismatch {params.allowedMismatches} \
+#          --thread {threads}
+#         """
+
 rule je_demultiplex:
     input:
         R1_read = rules.bcl2fastq.output.R1_read if config["RNA"]["inputType_RNA"] == "bcl" else lambda wc: getFastqForSampleName(sampleTable_RNA, wc.sample, "R1"),
@@ -350,7 +392,7 @@ rule STARsolo:
         cbFilter = '1MM_multi_Nbase_pseudocounts',
         BCstart = 1,
         BClen = int(config["RNA"]["dropletBarcode_length"]),
-        UMIstart = int(config["RNA"]["dropletBarcode_length"]) + 1,
+        UMIstart = int(config["RNA"]["dropletBarcode_length"]) + int(config["RNA"]["spacer_length"]) + 1, # TODO check
         UMIlen = config["RNA"]["UMI_length"],
         barcodeReadLength = "barcodeReadLength",
         filter = 'EmptyDrops_CR',
