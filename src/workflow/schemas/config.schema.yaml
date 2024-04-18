@@ -39,9 +39,13 @@ properties:
         type: string
       barcodes:
         type: string
+      demultiplexProgram:
+        enum: ["je", "defastq"]
       dropletBarcode_length:
         type: integer
       UMI_length:
+        type: integer
+      spacer_length:
         type: integer
       STAR_index:
         type: string
@@ -51,7 +55,9 @@ properties:
       - inputType_RNA
       - bclDir
       - barcodes
+      - demultiplexProgram
       - dropletBarcode_length
+      - spacer_length
       - UMI_length
       - STAR_index
       - countQuantificationType
