@@ -80,7 +80,7 @@ def getBarcodeLength(config, sampleIndex_length):
     return barcodeReadLength
 
 
-def readAndCheck_sampleTable_bcl2fastq(file_sampleTable, file_schema):
+def readAndCheck_sampleTable_bcl2fastq(file_sampleTable, file_schema, readDelim = "_"):
 
     print("Reading file " + file_sampleTable)
     samples = pandas.read_table(file_sampleTable, header=None)
@@ -88,7 +88,9 @@ def readAndCheck_sampleTable_bcl2fastq(file_sampleTable, file_schema):
     samples = samples.rename({0: 'sampleName', 1: 'barcode'}, axis='columns') #.set_index("sampleName", drop=False)
     validate(samples, file_schema)
 
-    suffixes = ["_R1.fastq.gz", "_R2.fastq.gz", "_I1.fastq.gz", "_I2.fastq.gz"]
+    suffixesTemp = ["R1.fastq.gz", "R2.fastq.gz", "I1.fastq.gz", "I2.fastq.gz"]
+
+    suffixes = [readDelim + string for string in suffixesTemp]
 
     samples["R1"] = samples["sampleName"] + suffixes[0]
     samples["R2"] = samples["sampleName"] + suffixes[1]
