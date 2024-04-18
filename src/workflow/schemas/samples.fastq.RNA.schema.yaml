@@ -1,0 +1,26 @@
+$schema: "http://json-schema.org/draft-04/schema#"
+
+description: an entry in the sample sheet for RNA for fastq input only
+properties:
+  sampleName:
+    type: string
+    description: sample name/identifier
+  R1:
+    type: string
+    description: Absolute path to the R1 file gzipped fastq format of the corresponding sample
+  R2:
+    type: string
+    description: Absolute path to the R2 file in gzipped fastq format of the corresponding sample
+  I1:
+    type: string
+    description: Absolute path to the I1 file  gzipped fastq format of the corresponding sample
+  I2:
+    type: string
+    description: Absolute path to the I2 file gzipped fastq format of the corresponding sample
+
+required:
+  - sampleName
+  - R1
+  - R2
+  - I1
+  - I2

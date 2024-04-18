@@ -1,6 +1,6 @@
 $schema: "http://json-schema.org/draft-04/schema#"
 
-description: an entry in the sample sheet for RNA
+description: an entry in the barcode sample sheet for RNA
 properties:
   sampleName:
     type: string
