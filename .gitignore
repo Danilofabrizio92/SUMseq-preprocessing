@@ -5,3 +5,11 @@ TODO
 ._*
 *.DS_Store
 .Rhistory
+singularity
+*/example/input/metadata/todo_delete
+Evi/
+Mikael/
+SUMseq_*.tar.gz
+.cache
+.java
+*.Rcheck

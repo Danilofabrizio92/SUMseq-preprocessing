@@ -49,13 +49,16 @@ RNA:
   bclDir:  "/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/data/RNA/bcl/230708_VH00558_369_AAAWL7GHV"
 
   # Path to the barcode sample sheet. Relative to the directory from which you invoke snakemake
-  barcodes: 'example/input/metadata/sampleSheet_RNA.tsv'
+  barcodes: 'example/input/metadata/barcodes_RNA.tsv'
 
   # Length of the droplet barcode. Default is 16 bp. Only change this value if you know what you are doing.
   dropletBarcode_length: 16
 
   # Length of the UMI. Default is 10 bp. Only change this value if you know what you are doing.
   UMI_length: 10
+
+  # Length of spacer. Default 0. Only set to a value >0 if necessary
+  spacer_length: 0
 
 
   # Folder to the STAR index folder for the genome reference.
