@@ -27,16 +27,26 @@ def create_jeDemultiplex_sampleSheet(sampleSheet_table, file_sampleSheet_new, co
     sampleTable_RNA_je.to_csv(file_sampleSheet_new, sep='\t', index=False, header=False)
     print("Finished writing file " + file_sampleSheet_new)
 
+def create_defastqDemultiplex_sampleSheet(barcode_table, file_sampleSheet_barcode_new, config):
+
+    if not os.path.exists(os.path.dirname(file_sampleSheet_barcode_new)):
+        os.makedirs(os.path.dirname(file_sampleSheet_barcode_new))
+
+    # Save table to be used as input for je demultiplex
+    sampleTable_RNA_defastq = barcode_table[['sampleName', 'barcode']]
+
+    sampleTable_RNA_defastq.to_csv(file_sampleSheet_barcode_new, sep=',', index=False, header=False, quoting=csv.QUOTE_NONE)
+    print("Finished writing file " + file_sampleSheet_barcode_new)
 
 # import xml.etree.ElementTree as ET
 
-# def getBarcodeLength(config, sampleIndex_length):
+# def getBarcodeLength(config, bardodeSampleIndex_length):
 #     """
 #     Retrieve the barcode length based on the input type for RNA.
 
 #     Parameters:
 #     - config (dict): Configuration dictionary containing RNA-related parameters.
-#     - sampleIndex_length (int): Length of the sample index.
+#     - bardodeSampleIndex_length (int): Length of the sample index.
 
 #     Returns:
 #     - int: Barcode length.
@@ -56,11 +66,11 @@ def create_jeDemultiplex_sampleSheet(sampleSheet_table, file_sampleSheet_new, co
 #     else:
 #         dropletBarcode_length = int(config["RNA"]["dropletBarcode_length"])
 #         UMI_length = int(config["RNA"]["UMI_length"])
-#         barcodeReadLength = dropletBarcode_length + UMI_length + sampleIndex_length
+#         barcodeReadLength = dropletBarcode_length + UMI_length + bardodeSampleIndex_length
 
 #     return barcodeReadLength
 
-def getBarcodeLength(config, sampleIndex_length):
+def getBarcodeLength(config, bardodeSampleIndex_length):
 
     """Retrieve the correct barcode length from the RunInfo.xml files for bcl input or from the config file + the user-provided barcodes"""
 
@@ -74,7 +84,7 @@ def getBarcodeLength(config, sampleIndex_length):
         barcodeReadLength = cycles_index2 + cycles_read2
 
     else:
-        barcodeReadLength = int(config["RNA"]["dropletBarcode_length"]) + int(config["RNA"]["UMI_length"]) + sampleIndex_length
+        barcodeReadLength = int(config["RNA"]["dropletBarcode_length"]) + int(config["RNA"]["UMI_length"]) + bardodeSampleIndex_length
 
 
     return barcodeReadLength
@@ -104,24 +114,46 @@ def readAndCheck_sampleTable_bcl2fastq(file_sampleTable, file_schema, readDelim 
 #RNA PREPROCESSING #
 ####################
 
+demultiplexProgram = "defastq"
+
 # Read and create a modified verison of the original sample names that include the "S_" suffix (bcl-convert has this suffix for each sample)
 
-sampleTable_RNA = readAndCheck_sampleTable_bcl2fastq(config["RNA"]["barcodes"], "../schemas/barcodes.RNA.schema.yaml")
+if demultiplexProgram == "defastq":
+    readDelim = "."
+elif demultiplexProgram == "je":
+    readDelim = "_"
+else:
+    raise AssertionError("Only defastq or je can be used as demultiplexing choice (hard-coded)")
+
+sampleTable_RNA = readAndCheck_sampleTable_bcl2fastq(config["RNA"]["barcodes"], "../schemas/barcodes.RNA.schema.yaml", readDelim = readDelim)
+
+if demultiplexProgram == "defastq":
+
+    # Create sample sheet for defastq
+    path_sampleTable_defastq =  demuxDir + "/defastq." + os.path.basename(config["RNA"]["barcodes"])
+    create_defastqDemultiplex_sampleSheet(sampleTable_RNA, path_sampleTable_defastq, config)
+
+elif demultiplexProgram == "je":
+
+    # Create sample sheet for je demultiplex
+    path_sampleTable_je =  demuxDir + "/je." + os.path.basename(config["RNA"]["barcodes"])
+    create_jeDemultiplex_sampleSheet(sampleTable_RNA, path_sampleTable_je, config)
+
 
 allSamplesUnique_RNA = sampleTable_RNA["sampleName"].tolist()
 
-files_demux_RNA = sampleTable_RNA["R1"].tolist() + sampleTable_RNA["R2"].tolist()
-
-lengths = sampleTable_RNA["barcode"].str.len()
-
-if not lengths.nunique() == 1:
+# Check barcodes
+barcodeLengths = sampleTable_RNA["barcode"].str.len()
+if not barcodeLengths.nunique() == 1:
      raise ValueError("The length of the sample index has to be identical for all samples. Check the second column of the RNA barcodes file and verify there is no whitespaces or extra characters that may cause this error (" + config["RNA"]["barcodes"] + ")")
 
-sampleIndex_length = int(lengths.unique()[0])
+barcodeSampleIndex_length = int(barcodeLengths.unique()[0])
 
-# Create sample sheet for je demultiplex
-path_sampleTable_mod =  demuxDir + "/" + os.path.basename(config["RNA"]["barcodes"])
-create_jeDemultiplex_sampleSheet(sampleTable_RNA, path_sampleTable_mod, config)
+# The delimiter between sample name and R1 plays a role here and depends on which program for demultiplexing is used
+files_demux_RNA = sampleTable_RNA["R1"].tolist() + sampleTable_RNA["R2"].tolist()
+
+
+
 
 
 
@@ -245,91 +277,91 @@ rule joint_barcodes:
 # Step 3: Demultiplex based on the Scifi-sample barcode
 barcodeStart = int(config["RNA"]["dropletBarcode_length"]) + int(config["RNA"]["UMI_length"]) + int(config["RNA"]["spacer_length"]) + 1
 nameUnassigned = "undecoded"
-#
-# # TODO: defastq puts a ".R1" suffix, not "_R1" as je demultiplex
-# Use example samplesheet as input
-# rule demultiplex_defastq :
-#     input:
-#         R1_read = rules.bcl2fastq.output.R1_read if config["RNA"]["inputType_RNA"] == "bcl" else lambda wc: getFastqForSampleName(sampletable_real, wc.sample, "R1"), # TODO: FIX
-#         R2_appended = rules.joint_barcodes.output.R2_appended,
-#         sampleSheet = ancient(path_sampleTable_barcodes_demultiplex)  # As created anew with every run, make sure the timestamp is ignored and doesnt trigger a rerun
-#     output:
-#         allSamples = expand("{dir}/{sampleFiles}", dir = demuxDir, sampleFiles = files_demux_RNA),
-#         unassigned = expand("{dir}/{nameUnassigned}.{readType}.fastq.gz}", dir = demuxDir, nameUnassigned = nameUnassigned, readType = ["R1", "R2"])
-#     log: logDir + "/defastq_demultiplex.log"
-#     benchmark: benchmarkDir + "/defastq_demultiplex.benchmark"
-#     message: "Demultiplexing with defastq for files {input.R1_read} and {input.R2_appended}. Barcode length: " + barcode_sampleIndex_length + ", Barcode start: " + barcodeStart
-#     threads: 8
-#     #conda: "je.yml" # no conda environment available yet for this
-#     singularity: singularity_conda
-#     params:
-#         outDir = demuxDir # lambda wc: demuxDir + "/" + {wc.cell_type},
-#         barcodeStart = barcodeStart,
-#         barcodeLength = barcode_sampleIndex_length,
-#         barcodePlace = "read2",
-#         allowedMismatches = 1,
-#         nameUndetermined = nameUnassigned
-#     shell:
-#         """
-#         defastq \
-#          --in1 {input.R1} \
-#          --in2 {input.R2} \
-#          --barcode_place {params.barcodePlace} \
-#          --barcode_start {params.barcodeStart} \
-#          --barcode_length {params.length} \
-#          --undecoded {params.nameUndetermined} \
-#          --index {input.sampleSheet} \
-#          --out_folder {params.outDir} \
-#          --allowed_mismatch {params.allowedMismatches} \
-#          --thread {threads}
-#         """
 
-rule je_demultiplex:
-    input:
-        R1_read = rules.bcl2fastq.output.R1_read if config["RNA"]["inputType_RNA"] == "bcl" else lambda wc: getFastqForSampleName(sampleTable_RNA, wc.sample, "R1"),
-        R2_appended = rules.joint_barcodes.output.R2_appended,
-        sampleSheet = ancient(path_sampleTable_mod)  # As created anew with every run, make sure the timestamp is ignored and doesnt trigger a rerun
-    output:
-        allSamples = expand("{dir}/{sampleFiles}", dir = demuxDir, sampleFiles = files_demux_RNA),
-        R1_unassignedFile = demuxDir + "/unassigned_1.fastq.gz",
-        R2_unassignedFile = demuxDir + "/unassigned_2.fastq.gz"
-    log: logDir + "/je_demultiplex.log"
-    benchmark: benchmarkDir + "/je_demultiplex.benchmark"
-    message: "Demultiplexing with je for {input.R1_read} and {input.R2_appended}"
-    envmodules: "je/2.0.2.RC-Java"
-    singularity: singularity_conda
-    conda: "../envs/je.yaml"
-    threads: 1  # See also profile, can be overwritten there
-    params:
-        demuxDir = demuxDir,
-        BPOS = "READ_2",
-        BM = "READ_2",
-        MM = 2,
-        CLIP_BARCODE = False,
-        KEEP_UNASSIGNED_READ = True,
-        FORCE = True
-    shell:
-        """
-        je demultiplex \
-        F1={input.R1_read} \
-        F2={input.R2_appended} \
-        BF={input.sampleSheet} \
-        BPOS={params.BPOS} \
-        BM={params.BM} \
-        MM={params.MM} \
-        CLIP_BARCODE={params.CLIP_BARCODE} \
-        KEEP_UNASSIGNED_READ={params.KEEP_UNASSIGNED_READ} \
-        UNASSIGNED_FILE_NAME_1={output.R1_unassignedFile} \
-        UNASSIGNED_FILE_NAME_2={output.R2_unassignedFile} \
-        FORCE={params.FORCE} \
-        O={params.demuxDir} >{log} 2>&1
-        """
+if demultiplexProgram == "defastq":
+    rule demultiplex_defastq :
+        input:
+            R1 = rules.bcl2fastq.output.R1_read if config["RNA"]["inputType_RNA"] == "bcl" else lambda wc: getFastqForSampleName(sampletable_real, wc.sample, "R1"), # TODO: FIX
+            R2_appended = rules.joint_barcodes.output.R2_appended,
+            sampleSheet = ancient(path_sampleTable_defastq)  # As created anew with every run, make sure the timestamp is ignored and doesnt trigger a rerun
+        output:
+            allSamples = expand("{dir}/{sampleFiles}", dir = demuxDir, sampleFiles = files_demux_RNA),
+            unassigned = expand("{dir}/{nameUnassigned}.{readType}.fastq.gz", dir = demuxDir, nameUnassigned = nameUnassigned, readType = ["R1", "R2"])
+        log: logDir + "/defastq_demultiplex.log"
+        benchmark: benchmarkDir + "/defastq_demultiplex.benchmark"
+        message: "Demultiplexing with defastq for files {input.R1} and {input.R2_appended}. Barcode length: " + str(barcodeSampleIndex_length) + ", Barcode start: " + str(barcodeStart)
+        threads: 8
+        #conda: "je.yml" # no conda environment available yet for this
+        singularity: singularity_conda
+        params:
+            outDir = demuxDir, # lambda wc: demuxDir + "/" + {wc.cell_type},
+            barcodeStart = barcodeStart,
+            barcodeLength = barcodeSampleIndex_length,
+            barcodePlace = "read2",
+            allowedMismatches = 1,
+            nameUndetermined = nameUnassigned
+        shell:
+            """
+            defastq \
+             --in1 {input.R1} \
+             --in2 {input.R2_appended} \
+             --barcode_place {params.barcodePlace} \
+             --barcode_start {params.barcodeStart} \
+             --barcode_length {params.barcodeLength} \
+             --undecoded {params.nameUndetermined} \
+             --index {input.sampleSheet} \
+             --out_folder {params.outDir} \
+             --allowed_mismatch {params.allowedMismatches} \
+             --thread {threads}
+            """
+else:
+    rule je_demultiplex:
+        input:
+            R1_read = rules.bcl2fastq.output.R1_read if config["RNA"]["inputType_RNA"] == "bcl" else lambda wc: getFastqForSampleName(sampleTable_RNA, wc.sample, "R1"),
+            R2_appended = rules.joint_barcodes.output.R2_appended,
+            sampleSheet = ancient(path_sampleTable_je)  # As created anew with every run, make sure the timestamp is ignored and doesnt trigger a rerun
+        output:
+            allSamples = expand("{dir}/{sampleFiles}", dir = demuxDir, sampleFiles = files_demux_RNA),
+            R1_unassignedFile = demuxDir + "/unassigned_1.fastq.gz",
+            R2_unassignedFile = demuxDir + "/unassigned_2.fastq.gz"
+        log: logDir + "/je_demultiplex.log"
+        benchmark: benchmarkDir + "/je_demultiplex.benchmark"
+        message: "Demultiplexing with je for {input.R1_read} and {input.R2_appended}"
+        envmodules: "je/2.0.2.RC-Java"
+        singularity: singularity_conda
+        conda: "../envs/je.yaml"
+        threads: 1  # See also profile, can be overwritten there
+        params:
+            demuxDir = demuxDir,
+            BPOS = "READ_2",
+            BM = "READ_2",
+            MM = 2,
+            CLIP_BARCODE = False,
+            KEEP_UNASSIGNED_READ = True,
+            FORCE = True
+        shell:
+            """
+            je demultiplex \
+            F1={input.R1_read} \
+            F2={input.R2_appended} \
+            BF={input.sampleSheet} \
+            BPOS={params.BPOS} \
+            BM={params.BM} \
+            MM={params.MM} \
+            CLIP_BARCODE={params.CLIP_BARCODE} \
+            KEEP_UNASSIGNED_READ={params.KEEP_UNASSIGNED_READ} \
+            UNASSIGNED_FILE_NAME_1={output.R1_unassignedFile} \
+            UNASSIGNED_FILE_NAME_2={output.R2_unassignedFile} \
+            FORCE={params.FORCE} \
+            O={params.demuxDir} >{log} 2>&1
+            """
+
 
 
 # Rule fastp: Quality profiling
 rule fastp_RNA:
     input:
-        sample=expand("{dir}/{{sample}}{suffix}", dir = demuxDir, suffix = ["_R1.fastq.gz", "_R2.fastq.gz"]) # Only R1 and R2 here, last index is not included
+        sample=expand("{dir}/{{sample}}{suffix}", dir = demuxDir, suffix = [readDelim + "R1.fastq.gz", readDelim + "R2.fastq.gz"]) # Only R1 and R2 here, last index is not included
     output:
         html= fastpDir + "/{sample}.fastp.html",
         json= fastpDir + "/{sample}.fastp.json"
@@ -346,7 +378,7 @@ rule fastp_RNA:
 # Rule fastp: Quality profiling
 rule fastqc_RNA:
     input:
-        sample=expand("{dir}/{{sample}}_{{read}}.fastq.gz", dir = demuxDir)
+        sample=expand("{dir}/{{sample}}{readDelim}{{read}}.fastq.gz", dir = demuxDir, readDelim = readDelim)
     output:
         html = fastqcDir + "/{sample}_{read}.html",
         zip  = fastqcDir + "/{sample}_{read}_fastqc.zip"

@@ -13,6 +13,7 @@ import os
 import shutil
 from pathlib import Path
 import numpy
+import csv
 import xml.etree.ElementTree as ET
 from snakemake.utils import validate
 
