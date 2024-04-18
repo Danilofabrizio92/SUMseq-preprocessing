@@ -26,7 +26,7 @@ While you can install `Snakemake` in any way you want, we generally recommend in
 
 In addition, verify you have the package `snakemake_wrapper_utils` installed (see [here](https://anaconda.org/bioconda/snakemake-wrapper-utils) for instructions, we recommend using `mamba` to install instead of conda for reasons of speed).
 
-#### Singularity
+#### Singularity / apptainer
 
 We created a [Singularity-specific README](src/workflow/singularity/README.md) for all Singularity-related content, please check there for installation instructions.
 
@@ -69,10 +69,12 @@ For the cluster mode, we currently only provide a profile for the SLURM cluster 
 
 ### Run the pipeline
 
-After all preparations, you can finally run the pipeline, and typical `Snakemake` rules and guidelines apply. We strongly recommend that ou use the profiles we already provide. We also strongly recommend to always start with a `dry-run`. Once this works and looks as expected, you can remove this argument and run it for real. Typical commands are summarized here:
+After all preparations, you can finally run the pipeline, and typical `Snakemake` rules and guidelines apply. We strongly recommend that you use the profiles we already provide. We also strongly recommend to always start with a `dry-run`. Once this works and looks as expected, you can remove this argument and run it for real. Typical commands are summarized here:
 
 -   Dry-run using the cluster (slurm) profile: `snakemake --profile profiles/slurm --dry-run`
 -   Dry-run using the local profile: `snakemake --profile profiles/local --dry-run`
+
+By default, without specifying a config file explicitly, this uses by default the config file in `examples/input/config.yaml`. To specify a different config file, simply invoke `snakemake` in addition with `--config` and specify your config file path.
 
 By default, both profiles activate Singularity and therefore all rules are run within the containers that we provide so that no software installation is necessary except for what is mentioned in the Installation instructions above. For more details, see the [Singularity-specific README](src/workflow/singularity/README.md)
 
