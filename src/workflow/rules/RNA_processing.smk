@@ -106,7 +106,7 @@ def readAndCheck_sampleTable_bcl2fastq(file_sampleTable, file_schema, readDelim 
 
 # Read and create a modified verison of the original sample names that include the "S_" suffix (bcl-convert has this suffix for each sample)
 
-sampleTable_RNA = readAndCheck_sampleTable_bcl2fastq(config["RNA"]["barcodes"], "../schemas/samples.RNA.schema.yaml")
+sampleTable_RNA = readAndCheck_sampleTable_bcl2fastq(config["RNA"]["barcodes"], "../schemas/barcodes.RNA.schema.yaml")
 
 allSamplesUnique_RNA = sampleTable_RNA["sampleName"].tolist()
 
@@ -243,7 +243,7 @@ rule joint_barcodes:
 # Step 3: Demultiplex based on the Scifi-sample barcode
 
 # Step 3: Demultiplex based on the Scifi-sample barcode
-barcodeStart = int(config["RNA"]["dropletBarcode_length"]) + int(config["RNA"]["UMI_length"] + int(config["RNA"]["spacer_length"]) + 1
+barcodeStart = int(config["RNA"]["dropletBarcode_length"]) + int(config["RNA"]["UMI_length"]) + int(config["RNA"]["spacer_length"]) + 1
 nameUnassigned = "undecoded"
 #
 # # TODO: defastq puts a ".R1" suffix, not "_R1" as je demultiplex
