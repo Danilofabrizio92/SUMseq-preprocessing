@@ -16,6 +16,7 @@ import numpy
 import csv
 import xml.etree.ElementTree as ET
 from snakemake.utils import validate
+import warnings
 
 
 # To allow the profile yaml to be in a more general format

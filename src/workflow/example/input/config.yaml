@@ -48,6 +48,10 @@ RNA:
   # Absolute path to the bcl dir. Only needed if inputType_RNA: "bcl". Make sure the file RunInfo.xml exists
   bclDir:  "/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/data/RNA/bcl/230708_VH00558_369_AAAWL7GHV"
 
+  # Only relevant and needed if inputType_RNA: "fastq", ignored otherwise
+  # 5 columns, column names are checked and must be identical: sampleName, R1, R2, I1, I2
+  fastq_sampleTable: 'example/input/metadata/sampleSheet.fastq_RNA.tsv'
+
   # Path to the barcode sample sheet. Relative to the directory from which you invoke snakemake
   barcodes: 'example/input/metadata/barcodes_RNA.tsv'
 
