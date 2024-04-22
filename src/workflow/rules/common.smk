@@ -101,6 +101,27 @@ def create_bcl_sampleSheet(sampleSheet_simple, sampleSheet_bcl, runInfo_xml):
     print("Finished writing file " + sampleSheet_bcl)
 
 
+
+def getFastqForSampleName(barcodeTable, sampleName, readType):
+    """text"""
+    inputFile = []
+
+    # Return either the R1, R2, I2 or I2 file
+    inputFile.append(numpy.asarray(barcodeTable.loc[barcodeTable["sampleName"] == sampleName, readType]))
+
+    return inputFile
+
+
+def read_fastq_sampleTable(sampleSheet_fastq, file_schema):
+
+    sampleTable_fastq = pandas.read_table(sampleSheet_fastq, sep="\t")
+
+    validate(sampleTable_fastq, file_schema)
+
+
+    return sampleTable_fastq
+
+
 def generateAllInputFiles(includeRNA, includeATAC):
     """
     Function defining all requested inputs for the rule all except the multiqc output
