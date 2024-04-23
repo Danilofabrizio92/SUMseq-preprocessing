@@ -43,7 +43,7 @@ def readAndCheck_sampleTable(file_sampleTable, file_schema):
 #####################
 
 # Read and create a modified verison of the original sample names that include the "S_" suffix (bcl-convert has this suffix for each sample)
-sampleTable_ATAC = readAndCheck_sampleTable(config["ATAC"]["barcodes"], "../schemas/samples.ATAC.schema.yaml")
+sampleTable_ATAC = readAndCheck_sampleTable(config["ATAC"]["barcodes"], "../schemas/barcodes.ATAC.schema.yaml")
 
 allSamplesUnique_ATAC_orig = sampleTable_ATAC["sampleName"].tolist()
 allSamplesUnique_ATAC = sampleTable_ATAC["sampleName_mod"].tolist()

@@ -95,7 +95,7 @@ ATAC:
   bclDir: '/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/data/ATAC/bcl/230711_VH00558_371_AAAWKYHHV'
 
   # Path to the sample sheet. Relative to the directory from which you invoke snakemake
-  barcodes: 'example/input/metadata/sampleSheet_ATAC.tsv'
+  barcodes: 'example/input/metadata/barcodes_ATAC.tsv'
 
   # Chromap index hg38
   chromapIndex: '/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/resources/genomes/hg38/Chromap/index'
