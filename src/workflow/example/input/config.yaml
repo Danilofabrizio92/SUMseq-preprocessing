@@ -45,6 +45,12 @@ RNA:
   # Either "bcl" or "fastq"
   inputType_RNA: "bcl"
 
+  # Should reads be demultiplexed (by I1) when having bcl input? The default is NO I1 demultiplexing
+  # If yes, provide the full path to a tsv file,
+  # If not, leave it empty (""). Only supported when inputType_RNA: "bcl"
+  demultiplexI1: "example/input/metadata/indexes_I1_RNA.tsv"
+  #demultiplexI1: ""
+
   # Absolute path to the bcl dir. Only needed if inputType_RNA: "bcl". Make sure the file RunInfo.xml exists
   bclDir:  "/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/data/RNA/bcl/230708_VH00558_369_AAAWL7GHV"
 

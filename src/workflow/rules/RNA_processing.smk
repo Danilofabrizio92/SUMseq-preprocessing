@@ -13,10 +13,10 @@ def getFastqForSampleName(barcodeTable_RNA, sampleName, readType):
     return inputFile
 
 
-def create_jeDemultiplex_sampleSheet(sampleSheet_table, file_sampleSheet_new, config):
+def create_jeDemultiplex_sampleSheet(sampleSheet_table, file_sampleSheet, config):
 
-    if not os.path.exists(os.path.dirname(file_sampleSheet_new)):
-        os.makedirs(os.path.dirname(file_sampleSheet_new))
+    if not os.path.exists(os.path.dirname(file_sampleSheet)):
+        os.makedirs(os.path.dirname(file_sampleSheet))
 
     # Save table to be used as input for je demultiplex
     barcodeTable_RNA_je = sampleSheet_table[['sampleName', 'barcode', 'R1', 'R2']]
@@ -25,19 +25,41 @@ def create_jeDemultiplex_sampleSheet(sampleSheet_table, file_sampleSheet_new, co
     barcodeTable_RNA_je = barcodeTable_RNA_je.iloc[:]
     barcodeTable_RNA_je["barcode"] = ("N" * (int(config["RNA"]["dropletBarcode_length"]) + int(config["RNA"]["spacer_length"]) + int(config["RNA"]["UMI_length"]))) + barcodeTable_RNA_je["barcode"]
 
-    barcodeTable_RNA_je.to_csv(file_sampleSheet_new, sep='\t', index=False, header=False)
-    print("Finished writing file " + file_sampleSheet_new)
+    barcodeTable_RNA_je.to_csv(file_sampleSheet, sep='\t', index=False, header=False)
+    print("Finished writing file " + file_sampleSheet)
 
-def create_defastqDemultiplex_sampleSheet(barcode_table, file_sampleSheet_barcode_new, config):
+def create_defastqDemultiplex_sampleSheet(barcode_table, file_sampleSheet, config):
 
-    if not os.path.exists(os.path.dirname(file_sampleSheet_barcode_new)):
-        os.makedirs(os.path.dirname(file_sampleSheet_barcode_new))
+    if not os.path.exists(os.path.dirname(file_sampleSheet)):
+        os.makedirs(os.path.dirname(file_sampleSheet))
 
     # Save table to be used as input for je demultiplex
     barcodeTable_RNA_defastq = barcode_table[['sampleName', 'barcode']]
 
-    barcodeTable_RNA_defastq.to_csv(file_sampleSheet_barcode_new, sep=',', index=False, header=False, quoting=csv.QUOTE_NONE)
-    print("Finished writing file " + file_sampleSheet_barcode_new)
+    barcodeTable_RNA_defastq.to_csv(file_sampleSheet, sep=',', index=False, header=False, quoting=csv.QUOTE_NONE)
+    print("Finished writing file " + file_sampleSheet)
+
+
+
+def create_bcl2fastqDemultiplex_sampleSheet(barcode_table, file_sampleSheet, config):
+
+    if not os.path.exists(os.path.dirname(file_sampleSheet)):
+        os.makedirs(os.path.dirname(file_sampleSheet))
+
+    # [Data]
+    # Lane,SampleID,Index
+    # 1,index1,ATCACG
+    # ...
+    # 1,index10,TAGCTT
+    with open(file_sampleSheet, 'w') as file:
+        file.write("[Data]\n")
+        file.write("Lane,SampleID,Index\n")
+
+        for rowCur in list(range(0, barcode_table.shape[0])):
+                file.write("1," + barcode_table.loc[rowCur, "sampleName"] + "," + barcode_table.loc[rowCur, "barcode"] + '\n')
+
+    print("Finished writing file " + file_sampleSheet)
+
 
 # import xml.etree.ElementTree as ET
 
@@ -111,6 +133,18 @@ def readAndCheck_sampleTable_bcl2fastq(file_sampleTable, file_schema, readDelim 
 
     return samples
 
+def readAndCheck_I1_table(file_sampleTable, file_schema):
+
+    print("Reading file " + file_sampleTable)
+    barcodes = pandas.read_table(file_sampleTable, header=None)
+
+    barcodes = barcodes.rename({0: 'sampleName', 1: 'barcode'}, axis='columns') #.set_index("sampleName", drop=False)
+    validate(barcodes, file_schema)
+
+    barcodes["S"] = "S" + (barcodes.reset_index().index+1).astype(str)
+    barcodes["sampleName_bcl2fastq"] = barcodes["sampleName"] + "_" + barcodes["S"]
+
+    return barcodes
 
 def read_RNA_fastq_sampleTable(sampleSheet_fastq, file_schema):
 
@@ -136,7 +170,30 @@ elif demultiplexProgram == "je":
 else:
     raise AssertionError("Only defastq or je can be used as demultiplexing choice (hard-coded)")
 
+print("Use " + demultiplexProgram + " for demultiplexing reads based on R2/I2")
 barcodeTable_RNA = readAndCheck_sampleTable_bcl2fastq(config["RNA"]["barcodes"], "../schemas/barcodes.RNA.schema.yaml", readDelim = readDelim)
+
+
+# Optional: Demultiplexing by I1
+if not "".__eq__(config["RNA"]["demultiplexI1"]):
+
+    print("Demultiplex files by I1 because the parameter demultiplexI1 was not equal to the empty string")
+    if config["RNA"]["inputType_RNA"] == "fastq":
+        AssertionError("With I1 demultiplexing, input can not be in fastq format.")
+    demultiplexI1 = True
+    I1_table_RNA = readAndCheck_I1_table(config["RNA"]["demultiplexI1"], "../schemas/barcodes.RNA.schema.yaml")
+    # Create sample sheet for bcl2fastq
+    path_sampleTable_bcl2fastq =  demuxDir + "/bcl2fastq." + os.path.basename(config["RNA"]["demultiplexI1"]).removesuffix('.tsv') + ".csv"
+    create_bcl2fastqDemultiplex_sampleSheet(I1_table_RNA, path_sampleTable_bcl2fastq, config)
+    allCellTypesUnique_RNA = I1_table_RNA["sampleName"].tolist()
+    allCellTypesUnique_RNA_bcl2fastq = I1_table_RNA["sampleName_bcl2fastq"].tolist()
+    print("Recognized cell types: " + ''.join(allCellTypesUnique_RNA))
+else:
+    allCellTypesUnique_RNA = "Undetermined"
+    allCellTypesUnique_RNA_bcl2fastq = "Undetermined_S0"
+    demultiplexI1 = False
+    I1_table_RNA = None
+
 
 if demultiplexProgram == "defastq":
 
@@ -175,11 +232,11 @@ if config["RNA"]["inputType_RNA"] == "fastq":
 
     # The actual sample name is ignored here for now, because we dont need it at the moment - the names of the filenames appears in the barcode table
     # We nevertheless store it here to retrieve it when looking it up in the function
-    allCellTypesUnique = sampletable_fastq["sampleName"].tolist()
-    sampleName_RNA_fastq = allCellTypesUnique[0]
-    
-    
+    allCellTypesUnique_RNA = sampletable_fastq["sampleName"].tolist()
+    sampleName_RNA_fastq = allCellTypesUnique_RNA[0]
 
+
+# print(allCellTypesUnique_RNA)
 
 # Delete STAR temp directory before starting (STAR errors out otherwise if it already exists)
 # if os.path.exists(config["Performance"]["STAR_tempDir"]):
@@ -195,17 +252,14 @@ if config["RNA"]["inputType_RNA"] == "fastq":
 # runInfo file: S0 / 001, where this comes from
 # no-lane-splitting: always S0 or 001
 
+
 # Step 1: bcl2fastq to generate fastq files from bclfiles provided by the sequencing facility
 if config["RNA"]["inputType_RNA"] == "bcl":
     rule bcl2fastq:
         input:
             configFile = config["RNA"]["bclDir"] + "/RunInfo.xml" # One exemplary file from the many files needed to run bcl2fastq
         output:
-        # see /scratch/pefstath/BM_Atlas/bcl2fastq_out/230708_VH00558_369_AAAWL7GHV
-            I1_read = fastqDir + "/Undetermined_S0_I1_001.fastq.gz",
-            I2_read = fastqDir + "/Undetermined_S0_I2_001.fastq.gz",
-            R1_read = fastqDir + "/Undetermined_S0_R1_001.fastq.gz",
-            R2_read = fastqDir + "/Undetermined_S0_R2_001.fastq.gz"
+            all = expand("{dir}/{allCellTypes}_{readType}_001.fastq.gz", dir = fastqDir, allCellTypes = allCellTypesUnique_RNA_bcl2fastq, readType = ["I1", "I2", "R1", "R2"])
         log: logDir + "/bcl2fastq.log"
         benchmark: benchmarkDir + "/bcl2fastq.benchmark"
         message: "Running bcl2fastq for RNA modality"
@@ -215,6 +269,7 @@ if config["RNA"]["inputType_RNA"] == "bcl":
         threads: 16 # See also profile, can be overwritten there
         params:
             inputDir = config["RNA"]["bclDir"],
+            sampleSheet = "--sample-sheet " + path_sampleTable_bcl2fastq if demultiplexI1 else "",
             OutDir =  fastqDir,
             mask = 0,
             otherOptions = "--create-fastq-for-index-reads --no-lane-splitting",
@@ -224,6 +279,7 @@ if config["RNA"]["inputType_RNA"] == "bcl":
         shell:
             """
             bcl2fastq -R {params.inputDir} \
+            {params.sampleSheet} \
             -o {params.OutDir} \
             --mask-short-adapter-reads {params.mask} \
             -r {threads} -p {threads} -w {threads} \
@@ -278,22 +334,36 @@ if config["RNA"]["inputType_RNA"] == "bcl":
     #         """
 
 # Step 2: Join the Scifi and Bead barcodes in one fastq file
-# Use process substitution here to avoid unnecessary IO
+
+def getSampleName_bcl2fastq(cell_type, I1_table_RNA):
+
+    # If no table was provided (no I1 demultiplexing, use the standard naming for bcl2fastq)
+    if I1_table_RNA is None:
+        return "Undetermined_S0"
+    else:
+        sampleName = I1_table_RNA.loc[I1_table_RNA["sampleName"] == cell_type, "sampleName_bcl2fastq"].values
+        if not len(sampleName) == 1:
+             raise ValueError("Expected to find exactly one row for " + cell_type + " in I1 barcode table, but found " + str(len(sampleName)))
+
+        return sampleName[0]
+
+
 rule joint_barcodes:
     input:
-        I2_read = rules.bcl2fastq.output.I2_read if config["RNA"]["inputType_RNA"] == "bcl" else getFastqForSampleName(sampletable_fastq, sampleName_RNA_fastq, "I2"),
-        R2_read = rules.bcl2fastq.output.R2_read if config["RNA"]["inputType_RNA"] == "bcl" else getFastqForSampleName(sampletable_fastq, sampleName_RNA_fastq, "R2")
-        #I2_read = rules.bcl2fastq.output.I2_read if config["RNA"]["inputType_RNA"] == "bcl" else lambda wc: getFastqForSampleName(barcodeTable_RNA, wc.sample, "I2"),
-        #R2_read = rules.bcl2fastq.output.R2_read if config["RNA"]["inputType_RNA"] == "bcl" else lambda wc: getFastqForSampleName(barcodeTable_RNA, wc.sample, "R2")
+        # I2_read = rules.bcl2fastq.output.I2_read if config["RNA"]["inputType_RNA"] == "bcl" else getFastqForSampleName(sampletable_fastq, sampleName_RNA_fastq, "I2"),
+        # R2_read = rules.bcl2fastq.output.R2_read if config["RNA"]["inputType_RNA"] == "bcl" else getFastqForSampleName(sampletable_fastq, sampleName_RNA_fastq, "R2")
+        R2_read = lambda wc: fastqDir + "/" + getSampleName_bcl2fastq(wc.cell_type, I1_table_RNA) + "_R2_001.fastq.gz" if config["RNA"]["inputType_RNA"] == "bcl" else getFastqForSampleName(sampletable_fastq, sampleName_RNA_fastq, "R2"),
+        I2_read = lambda wc: fastqDir + "/" + getSampleName_bcl2fastq(wc.cell_type, I1_table_RNA) + "_I2_001.fastq.gz" if config["RNA"]["inputType_RNA"] == "bcl" else getFastqForSampleName(sampletable_fastq, sampleName_RNA_fastq, "I2")
     output:
-        R2_appended = fastqDir + "/R2.appended.fastq.gz"
-    log: logDir + "/joint_barcodes.log"
-    benchmark: benchmarkDir + "/joint_barcodes.benchmark"
-    message: "Merging fastq I2 and R2 barcode files"
+        R2_appended = fastqDir + "/{cell_type}/R2.appended.fastq.gz"
+    log: logDir + "/{cell_type}/joint_barcodes.log"
+    benchmark: benchmarkDir + "/{cell_type}/joint_barcodes.benchmark"
+    message: "Merging fastq I2 and R2 barcode files  for {wildcards.cell_type}"
     threads: 16 # See also profile, can be overwritten there
     singularity: singularity_conda
     params:
     shell:
+        # Use process substitution here to avoid unnecessary IO
         """
         paste -d '\\n' <(zcat {input.I2_read}) <(zcat {input.R2_read}) | sed -n 'p;n;n;N;s/\\n//p' | pigz -p{threads} > {output.R2_appended}
         """
@@ -307,21 +377,20 @@ nameUnassigned = "undecoded"
 if demultiplexProgram == "defastq":
     rule demultiplex_defastq :
         input:
-            R1 = rules.bcl2fastq.output.R1_read if config["RNA"]["inputType_RNA"] == "bcl" else getFastqForSampleName(sampletable_fastq, sampleName_RNA_fastq, "R1"),
-            # R1 = rules.bcl2fastq.output.R1_read if config["RNA"]["inputType_RNA"] == "bcl" else lambda wc: getFastqForSampleName(sampletable_real, wc.sample, "R1"), # TODO: FIX
+            R1 = lambda wc: fastqDir + "/" + getSampleName_bcl2fastq(wc.cell_type, I1_table_RNA) + "_R1_001.fastq.gz" if config["RNA"]["inputType_RNA"] == "bcl" else getFastqForSampleName(sampletable_fastq, sampleName_RNA_fastq, "R1"),
             R2_appended = rules.joint_barcodes.output.R2_appended,
             sampleSheet = ancient(path_sampleTable_defastq)  # As created anew with every run, make sure the timestamp is ignored and doesnt trigger a rerun
         output:
-            allSamples = expand("{dir}/{sampleFiles}", dir = demuxDir, sampleFiles = files_demux_RNA),
-            unassigned = expand("{dir}/{nameUnassigned}.{readType}.fastq.gz", dir = demuxDir, nameUnassigned = nameUnassigned, readType = ["R1", "R2"])
-        log: logDir + "/defastq_demultiplex.log"
-        benchmark: benchmarkDir + "/defastq_demultiplex.benchmark"
-        message: "Demultiplexing with defastq for files {input.R1} and {input.R2_appended}. Barcode length: " + str(barcodeSampleIndex_length) + ", Barcode start: " + str(barcodeStart)
+            allSamples = expand("{dir}/{{cell_type}}/{sampleFiles}", dir = demuxDir, sampleFiles = files_demux_RNA),
+            unassigned = expand("{dir}/{{cell_type}}/{nameUnassigned}.{readType}.fastq.gz", dir = demuxDir, nameUnassigned = nameUnassigned, readType = ["R1", "R2"])
+        log: logDir + "/{cell_type}/defastq_demultiplex.log"
+        benchmark: benchmarkDir + "/{cell_type}/defastq_demultiplex.benchmark"
+        message: "Demultiplexing with defastq for files {input.R1} and {input.R2_appended} for {wildcards.cell_type} . Barcode length: " + str(barcodeSampleIndex_length) + ", Barcode start: " + str(barcodeStart)
         threads: 8
         #conda: "je.yml" # no conda environment available yet for this
         singularity: singularity_conda
         params:
-            outDir = demuxDir, # lambda wc: demuxDir + "/" + {wc.cell_type},
+            outDir = lambda wc: demuxDir + "/" + wc.cell_type,
             barcodeStart = barcodeStart,
             barcodeLength = barcodeSampleIndex_length,
             barcodePlace = "read2",
@@ -344,23 +413,22 @@ if demultiplexProgram == "defastq":
 else:
     rule je_demultiplex:
         input:
-            R1_read = rules.bcl2fastq.output.R1_read if config["RNA"]["inputType_RNA"] == "bcl" else getFastqForSampleName(sampletable_fastq, sampleName_RNA_fastq, "R1"),
-            # R1_read = rules.bcl2fastq.output.R1_read if config["RNA"]["inputType_RNA"] == "bcl" else lambda wc: getFastqForSampleName(barcodeTable_RNA, wc.sample, "R1"),
+            R1 = lambda wc: fastqDir + "/" + getSampleName_bcl2fastq(wc.cell_type, I1_table_RNA) + "_R1_001.fastq.gz" if config["RNA"]["inputType_RNA"] == "bcl" else getFastqForSampleName(sampletable_fastq, sampleName_RNA_fastq, "R1"),
             R2_appended = rules.joint_barcodes.output.R2_appended,
             sampleSheet = ancient(path_sampleTable_je)  # As created anew with every run, make sure the timestamp is ignored and doesnt trigger a rerun
         output:
-            allSamples = expand("{dir}/{sampleFiles}", dir = demuxDir, sampleFiles = files_demux_RNA),
-            R1_unassignedFile = demuxDir + "/unassigned_1.fastq.gz",
-            R2_unassignedFile = demuxDir + "/unassigned_2.fastq.gz"
-        log: logDir + "/je_demultiplex.log"
-        benchmark: benchmarkDir + "/je_demultiplex.benchmark"
-        message: "Demultiplexing with je for {input.R1_read} and {input.R2_appended}"
+            allSamples = expand("{dir}/{{cell_type}}/{sampleFiles}", dir = demuxDir, sampleFiles = files_demux_RNA),
+            R1_unassignedFile = demuxDir + "/{cell_type}/unassigned_1.fastq.gz",
+            R2_unassignedFile = demuxDir + "/{cell_type}/unassigned_2.fastq.gz"
+        log: logDir + "/{cell_type}/je_demultiplex.log"
+        benchmark: benchmarkDir + "/{cell_type}/je_demultiplex.benchmark"
+        message: "Demultiplexing with je for {input.R1_read} and {input.R2_appended} for {wildcards.cell_type} "
         envmodules: "je/2.0.2.RC-Java"
         singularity: singularity_conda
         conda: "../envs/je.yaml"
         threads: 1  # See also profile, can be overwritten there
         params:
-            demuxDir = demuxDir,
+            demuxDir = lambda wc: demuxDir + "/" + {wc.cell_type},
             BPOS = "READ_2",
             BM = "READ_2",
             MM = 2,
@@ -370,7 +438,7 @@ else:
         shell:
             """
             je demultiplex \
-            F1={input.R1_read} \
+            F1={input.R1} \
             F2={input.R2_appended} \
             BF={input.sampleSheet} \
             BPOS={params.BPOS} \
@@ -389,13 +457,13 @@ else:
 # Rule fastp: Quality profiling
 rule fastp_RNA:
     input:
-        sample=expand("{dir}/{{sample}}{suffix}", dir = demuxDir, suffix = [readDelim + "R1.fastq.gz", readDelim + "R2.fastq.gz"]) # Only R1 and R2 here, last index is not included
+        sample=expand("{dir}/{{cell_type}}/{{sample}}{suffix}", dir = demuxDir, suffix = [readDelim + "R1.fastq.gz", readDelim + "R2.fastq.gz"]) # Only R1 and R2 here, last index is not included
     output:
-        html= fastpDir + "/{sample}.fastp.html",
-        json= fastpDir + "/{sample}.fastp.json"
-    log: logDir  + "/fastp/pe_wo_trimming/{sample}.log"
-    benchmark: benchmarkDir + "/fastp/pe_wo_trimming/{sample}.benchmark"
-    message: "Run fastp for sample {wildcards.sample}"
+        html= fastpDir + "/{cell_type}/{sample}.fastp.html",
+        json= fastpDir + "/{cell_type}/{sample}.fastp.json"
+    log: logDir  + "/{cell_type}/fastp/pe_wo_trimming/{sample}.log"
+    benchmark: benchmarkDir + "/{cell_type}/fastp/pe_wo_trimming/{sample}.benchmark"
+    message: "Run fastp for {wildcards.cell_type} and sample {wildcards.sample}"
     params:
         extra="--reads_to_process 100000000"
     threads: 8 # See also profile, can be overwritten there
@@ -406,12 +474,13 @@ rule fastp_RNA:
 # Rule fastp: Quality profiling
 rule fastqc_RNA:
     input:
-        sample=expand("{dir}/{{sample}}{readDelim}{{read}}.fastq.gz", dir = demuxDir, readDelim = readDelim)
+        sample=expand("{dir}/{{cell_type}}/{{sample}}{readDelim}{{read}}.fastq.gz", dir = demuxDir, readDelim = readDelim)
     output:
-        html = fastqcDir + "/{sample}_{read}.html",
-        zip  = fastqcDir + "/{sample}_{read}_fastqc.zip"
-    log: logDir  + "/fastqc/{sample}_{read}.log"
-    benchmark: benchmarkDir + "/fastqc/{sample}_{read}.benchmark"
+        html = fastqcDir + "/{cell_type}/{sample}_{read}.html",
+        zip  = fastqcDir + "/{cell_type}/{sample}_{read}_fastqc.zip"
+    log: logDir  + "/{cell_type}/fastqc/{sample}_{read}.log"
+    benchmark: benchmarkDir + "/{cell_type}/fastqc/{sample}_{read}.benchmark"
+    message: "Run fastqc for {wildcards.cell_type} and sample {wildcards.sample} and {wildcards.read}"
     params:
         extra = "--quiet"
     threads: 1 # See also profile, can be overwritten there
@@ -435,15 +504,15 @@ rule STARsolo:
         whiteListFile = config["general"]["whiteList"],
         indexDir = config["RNA"]["STAR_index"]
     output:
-        bamfile  = STARDir + "/{sample}/Aligned.sortedByCoord.out.bam",
-        features = STARDir + "/{sample}/Solo.out/" + config["RNA"]["countQuantificationType"] + "/raw/features.tsv",
-        barcode  = STARDir + "/{sample}/Solo.out/" + config["RNA"]["countQuantificationType"] + "/raw/barcodes.tsv",
-        matrix   = STARDir + "/{sample}/Solo.out/" + config["RNA"]["countQuantificationType"] + "/raw/matrix.mtx",
-        summary  = STARDir + "/{sample}/Solo.out/" + config["RNA"]["countQuantificationType"] + "/Summary.csv",
-        logfile =  STARDir + "/{sample}/Log.final.out"
-    log: logDir + "/STARsolo/{sample}.log"
-    benchmark: benchmarkDir + "/STARsolo/{sample}.benchmark"
-    message: "Aligning sample {wildcards.sample} with STAR..."
+        bamfile  = STARDir + "/{cell_type}/{sample}/Aligned.sortedByCoord.out.bam",
+        features = STARDir + "/{cell_type}/{sample}/Solo.out/" + config["RNA"]["countQuantificationType"] + "/raw/features.tsv",
+        barcode  = STARDir + "/{cell_type}/{sample}/Solo.out/" + config["RNA"]["countQuantificationType"] + "/raw/barcodes.tsv",
+        matrix   = STARDir + "/{cell_type}/{sample}/Solo.out/" + config["RNA"]["countQuantificationType"] + "/raw/matrix.mtx",
+        summary  = STARDir + "/{cell_type}/{sample}/Solo.out/" + config["RNA"]["countQuantificationType"] + "/Summary.csv",
+        logfile =  STARDir + "/{cell_type}/{sample}/Log.final.out"
+    log: logDir + "/{cell_type}/STARsolo/{sample}.log"
+    benchmark: benchmarkDir + "/{cell_type}/STARsolo/{sample}.benchmark"
+    message: "Aligning sample {wildcards.sample} for {wildcards.cell_type} with STAR..."
     envmodules: "STAR/2.7.11a-GCC-12.3.0"
     singularity: singularity_conda
     conda: "../envs/star.yaml"
@@ -507,14 +576,14 @@ rule STARsolo:
 
 rule kneeplot_cell_identification:
     input:
-        features = expand('{dir}/{sample}/Solo.out/' + config["RNA"]["countQuantificationType"] + "/raw/features.tsv", dir = STARDir, sample = allSamplesUnique_RNA),
-        barcode  = expand('{dir}/{sample}/Solo.out/' + config["RNA"]["countQuantificationType"] + "/raw/barcodes.tsv",  dir = STARDir, sample = allSamplesUnique_RNA),
-        matrix   = expand('{dir}/{sample}/Solo.out/' + config["RNA"]["countQuantificationType"] + "/raw/matrix.mtx",   dir = STARDir, sample = allSamplesUnique_RNA)
+        features = expand('{dir}/{{cell_type}}/{sample}/Solo.out/' + config["RNA"]["countQuantificationType"] + "/raw/features.tsv", dir = STARDir, sample = allSamplesUnique_RNA),
+        barcode  = expand('{dir}/{{cell_type}}/{sample}/Solo.out/' + config["RNA"]["countQuantificationType"] + "/raw/barcodes.tsv",  dir = STARDir, sample = allSamplesUnique_RNA),
+        matrix   = expand('{dir}/{{cell_type}}/{sample}/Solo.out/' + config["RNA"]["countQuantificationType"] + "/raw/matrix.mtx",   dir = STARDir, sample = allSamplesUnique_RNA)
     output:
-        dataframe = kneeplotDir + "/merged_dataframe.qs",
-        kneeplot  = kneeplotDir + "/kneeplot.pdf",
-        matrix_list  = kneeplotDir + "/matrix_list.qs"
-    benchmark: benchmarkDir + "/kneeplot_cell_identification.benchmark"
+        dataframe = kneeplotDir + "/{cell_type}/merged_dataframe.qs",
+        kneeplot  = kneeplotDir + "/{cell_type}/kneeplot.pdf",
+        matrix_list  = kneeplotDir + "/{cell_type}/matrix_list.qs"
+    benchmark: benchmarkDir + "/{cell_type}/kneeplot_cell_identification.benchmark"
     envmodules: "R-bundle-Bioconductor/3.16-foss-2022b-R-4.2.2"
     singularity: singularity_R
     threads: 16 # See also profile, can be overwritten there
@@ -535,12 +604,12 @@ rule kneeplot_cell_identification:
 
 rule heatmap_STARsolo_parce:
     input:
-        logfile = expand('{dir}/{sample}/Log.final.out', dir = STARDir, sample = allSamplesUnique_RNA),
-        summary   = expand('{dir}/{sample}/Solo.out/' + config["RNA"]["countQuantificationType"] + "/Summary.csv", dir = STARDir, sample = allSamplesUnique_RNA)
+        logfile = expand('{dir}/{{cell_type}}/{sample}/Log.final.out', dir = STARDir, sample = allSamplesUnique_RNA),
+        summary   = expand('{dir}/{{cell_type}}/{sample}/Solo.out/' + config["RNA"]["countQuantificationType"] + "/Summary.csv", dir = STARDir, sample = allSamplesUnique_RNA)
     output:
-        heatmap  = heatmapDir + "/heatmap.pdf",
-        dataframe = heatmapDir + "/dataframe.qs",
-    benchmark: benchmarkDir + "/heatmap_cell_identification.benchmark"
+        heatmap  = heatmapDir + "/{cell_type}/heatmap.pdf",
+        dataframe = heatmapDir + "/{cell_type}/dataframe.qs",
+    benchmark: benchmarkDir + "/{cell_type}/heatmap_cell_identification.benchmark"
     envmodules: "R-bundle-Bioconductor/3.16-foss-2022b-R-4.2.2"
     singularity: singularity_R
     threads: 4 # See also profile, can be overwritten there

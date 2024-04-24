@@ -1,0 +1,14 @@
+$schema: "http://json-schema.org/draft-04/schema#"
+
+description: an entry in the I1 barcode sample sheet for RNA
+properties:
+  sampleName:
+    type: string
+    description: sample name/identifier
+  barcode:
+    type: string
+    description: sample index / barcode.
+
+required:
+  - sampleName
+  - barcode

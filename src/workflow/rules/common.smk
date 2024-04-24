@@ -134,12 +134,12 @@ def generateAllInputFiles(includeRNA, includeATAC):
         wanted_input.extend(
             expand(
                 [
-                    "{dir}/{sample}/Aligned.sortedByCoord.out.bam",
-                    "{dir}/{sample}/Solo.out/GeneFull/raw/{file}",
-                    "{dir2}/{sample}.fastp.html",
-                    "{dir3}/{sample}_{read}.html",
-                    "{dir4}/kneeplot.pdf",
-                    "{dir5}/heatmap.pdf"
+                    "{dir}/{cell_type}/{sample}/Aligned.sortedByCoord.out.bam",
+                    "{dir}/{cell_type}/{sample}/Solo.out/GeneFull/raw/{file}",
+                    "{dir2}/{cell_type}/{sample}.fastp.html",
+                    "{dir3}/{cell_type}/{sample}_{read}.html",
+                    "{dir4}/{cell_type}/kneeplot.pdf",
+                    "{dir5}/{cell_type}/heatmap.pdf"
                 ],
                 dir = STARDir,
                 dir2 = fastpDir,
@@ -147,6 +147,7 @@ def generateAllInputFiles(includeRNA, includeATAC):
                 dir4 = kneeplotDir,
                 dir5 = heatmapDir,
                 sample = allSamplesUnique_RNA,
+                cell_type = allCellTypesUnique_RNA,
                 file = ["features.tsv", "barcodes.tsv", "matrix.mtx"],
                 read = ["R1", "R2"]
             )

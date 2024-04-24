@@ -51,9 +51,16 @@ We currently support the following different genomes:
 
 In the example config, we use `hg38` as default.
 
+##### RNA I1 demultiplexing (optional)
+
+Depending on the experimental setup, additional I1 demultiplexing (e.g., having different cell types, each of which is then also demultiplexed a second time using the provided barcode scheme from below) can be performed by the pipeline. This is done in the first step, when converting the bcl input to fastq files using `bcl2fastq`. To enable I1 demultiplexing, provide the path to the I1 barcode table (paramter `demultiplexI1`) in the config file.
+
+Note that when I1 demultipelxing is needed, fastq input is NOT supported at the moment.
+
+
 ##### Barcode files for RNA and ATAC
 
-You also need to adapt the content of the `barcodes` files for both RNA and ATAC, see the examples in the `metadata` directory and adjust them accordingly. Make sure to have the same column separator (TAB) as the original files. Verify with `cat -A {filename}` that it looks identical to the original files.
+You also need to adapt the content of the `barcodes` files for both RNA and ATAC, see the examples in the `metadata` directory and adjust them accordingly. Make sure to have the same column separator (TAB) as the original files. Verify with `cat -A {filename}` that it looks identical to the provided example files.
 
 #### Input data (files and folders)
 
