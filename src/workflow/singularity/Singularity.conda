@@ -31,12 +31,16 @@ FROM: continuumio/miniconda3
   mamba install --yes fastp
   mamba install --yes multiqc
   mamba install --yes star
-  mamba install --yes je-suite
+  # Not needed anymore: mamba install --yes je-suite
   mamba install --yes htslib
   mamba install --yes chromap
   mamba install -c main --yes pigz
   mamba install --yes -c dranew bcl2fastq
 
+  # Install defastq, follow instructions here: https://github.com/OpenGene/defastq
+  wget http://opengene.org/defastq/defastq
+  mv defastq /opt/conda/bin/
+  chmod a+x /opt/conda/bin/defastq
 
 %environment
 
