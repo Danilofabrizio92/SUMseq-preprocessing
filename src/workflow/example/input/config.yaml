@@ -20,7 +20,7 @@ general:
   # Genome abbreviation. Default hg38. Supported genomes are: mm9, mm10, mm39, hg19, hg38. Needed for all R-based scripts
   genome: "hg38"
 
-  #Path to the barcode whitelist, needed for both RNA and ATAC processing. Relative to the directory from which you invoke snakemake
+  #Path to the barcode whitelist, needed for both RNA and ATAC processing. The barcodes on the gel beads of the 10x Genomics platform. Relative to the directory from which you invoke snakemake or an absolute path. Make sure to select a correct one here: Depending on the sequencing chemistry and machine, it may be the reverse complement or not. The default is to use the 10x Single Cell ATAC 
   whiteList: "resources/10x_barcodeWhitelist/737K-cratac-v1.revComp.txt"
 
   # hg38
