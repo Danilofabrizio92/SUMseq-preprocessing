@@ -5,6 +5,7 @@ TODO
 ._*
 *.DS_Store
 .Rhistory
+*internal*
 *.sif
 */example/input/metadata/todo_delete
 Evi/
