@@ -5,7 +5,7 @@ TODO
 ._*
 *.DS_Store
 .Rhistory
-singularity
+*.sif
 */example/input/metadata/todo_delete
 Evi/
 Mikael/

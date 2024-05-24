@@ -33,6 +33,7 @@ The containers are stored as `sif` and can be used normally as any other Singula
 -   `STAR` (2.7.11a)
 -   `R` (4.3.0)
 -   `multiqc` (1.18)
+-   `defastq` (0.2.0)
 
 **Note that different tool versions may produce errors, warnings and/or incompatibilities that we are not aware of. For this reason, we can only provide support for cases for which our Singularity containers have been used.**
 
