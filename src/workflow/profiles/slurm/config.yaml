@@ -46,6 +46,7 @@ set-threads:
   bcl2fastq: 20
   joint_barcodes: 16
   je_demultiplex: 1
+  demultiplex_defastq: 16
   fastp_RNA: 8
   fastqc_RNA: 1
   STARsolo: 16
@@ -76,6 +77,9 @@ set-resources:
     mem_mb: 10000
     runtime: "2h"
   je_demultiplex:
+    mem_mb: 30000
+    runtime: "48h"
+  demultiplex_defastq:
     mem_mb: 30000
     runtime: "48h"
   fastqc_RNA:
