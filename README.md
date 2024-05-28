@@ -72,13 +72,15 @@ For the cluster mode, we currently only provide a profile for the SLURM cluster 
 
 ### Run the pipeline
 
-After all preparations, you can finally run the pipeline, and typical `Snakemake` rules and guidelines apply. We strongly recommend that you use the profiles we already provide. We also strongly recommend to always start with a `dry-run`. Once this works and looks as expected, you can remove this argument and run it for real. Typical commands are summarized here:
+After all preparations, you can finally run the pipeline, and typical `Snakemake` rules and guidelines apply. We strongly recommend that you use the profiles we already provide. Profiles are setting default command line arguments, and we provide a few profiles for commonly used settings. It is of course also possible to not use the profiles we provide, make sure to specify all command line arguments that are needed / useful for your analysis in that case.
 
--   Dry-run using the cluster (slurm) profile: `snakemake --profile profiles/slurm --dry-run`
--   Dry-run using the cluster (slurm) profile with increased resources: `snakemake --profile profiles/slurm_high --dry-run`
+Nevertheless, we also strongly recommend to always start with a `dry-run`. Once this works and looks as expected, you can remove this argument and run it for real. Typical commands that use the pre-shipped profiles using the "example" config file data are summarized here:
+
+-   Dry-run using the cluster (SLURM) profile: `snakemake --profile profiles/slurm --dry-run`
+-   Dry-run using the cluster (SLURM) profile with increased resources: `snakemake --profile profiles/slurm_high --dry-run`
 -   Dry-run using the local profile: `snakemake --profile profiles/local --dry-run`
 
-By default, without specifying a config file explicitly, this uses by default the config file in `examples/input/config.yaml`. To specify a different config file, simply invoke `snakemake` in addition with `--config` and specify your config file path.
+By default, without specifying a config file explicitly, this uses by default the config file in `examples/input/config.yaml`. To specify a different config file, simply invoke `snakemake` in addition with `--configfile` and specify your config file path.
 
 By default, all profiles activate Singularity and therefore all rules are run within the containers that we provide so that no software installation is necessary except for what is mentioned in the Installation instructions above. For more details, see the [Singularity-specific README](src/workflow/singularity/README.md)
 
