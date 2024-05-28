@@ -5,7 +5,6 @@
 general:
 
   # Root output dir. Make sure this directory is located somewhere on `/scratch` and NOT on `/g`. Specify the absolute path here.
-  outDir: "/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/output_cluster"
   outDir: "/scratch/carnold/output_cluster_new"
 
   # Process RNA. True or False
@@ -14,13 +13,10 @@ general:
   # Process ATAC. True or False
   processATAC: True
 
-  # runID from aspera folder (230708_VH00558) would be the part of the name that is same for both RNA and ATAC. Currently not used
-  # runID: 'test_run'
-
   # Genome abbreviation. Default hg38. Supported genomes are: mm9, mm10, mm39, hg19, hg38. Needed for all R-based scripts
   genome: "hg38"
 
-  #Path to the barcode whitelist, needed for both RNA and ATAC processing. The barcodes on the gel beads of the 10x Genomics platform. Relative to the directory from which you invoke snakemake or an absolute path. Make sure to select a correct one here: Depending on the sequencing chemistry and machine, it may be the reverse complement or not. The default is to use the 10x Single Cell ATAC 
+  #Path to the barcode whitelist, needed for both RNA and ATAC processing. The barcodes on the gel beads of the 10x Genomics platform. Relative to the directory from which you invoke snakemake or an absolute path. Make sure to select a correct one here: Depending on the sequencing chemistry and machine, it may be the reverse complement or not. The default is to use the 10x Single Cell ATAC
   whiteList: "resources/10x_barcodeWhitelist/737K-cratac-v1.revComp.txt"
 
   # hg38
@@ -31,14 +27,7 @@ general:
 
 
 Performance:
-#
-#   # Temporary directory used for STAR. As STAR is very heavy on IO, it is highly recommended to use a machine-specific directory here such as `/tmp/STAR` instead of a shared directory that is accessible generally. It does not have to exist yet, but it must be possible to create it.
-#   # File system must support FIFO. Cannot be on /g/scb, for example.
-#   # BE AWARE: Directory will be deleted (!) before running STAR.
-#   STAR_tempDir: "/tmpdata"
-#
-#   # May not exist, depends on where the pipeline runs
-#   STAR_tempDir: "/tmp"
+# Currently no parameters here
 
 RNA:
 
@@ -79,12 +68,6 @@ RNA:
   # Refers to the argument soloFeatures from STAR. Either Gene, SJ, or GeneFull. Default GeneFull.
   # In addition to the normal gene counts (gene), STARsolo can calculate counts for other transcriptomic features: (1) pre-mRNA counts, useful for single-nucleus RNA-seq. This counts all read that overlap gene loci, i.e. included both exonic and intronic reads (GeneFull) OR (2) counts for annotated and novel splice junctions (SJ)
   countQuantificationType: "GeneFull"
-
-  # #Here the merged fastq file with the scifi barcode is stored
-  # fastqDir: 'SUM-seq_analysis/RNA/fastq_files'
-  #
-  # #Sample sheet with sample names and barcodes for RNA
-  # sampleSheet: 'SUM-seq_example_data/RNA/samplesheet.txt'
 
 
 ATAC:
