@@ -22,15 +22,16 @@ import warnings
 # To allow the profile yaml to be in a more general format
 min_version("7.29.0")
 
-configfile: "example/input/config.yaml"
+# Default config files are disabled here as they can obsfucate issues with the real config file
+#configfile: "example/input/config.yaml"
 validate(config, "schemas/config.schema.yaml")
 
 report: "example/report/workflow.rst"
 
 
 include: "rules/common.smk"
-include: "rules/ATAC_processing.smk"
 include: "rules/RNA_processing.smk"
+include: "rules/ATAC_processing.smk"
 include: "rules/RNA+ATAC_processing.smk"
 
 
