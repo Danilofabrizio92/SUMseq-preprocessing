@@ -83,8 +83,8 @@ set-resources:
     mem_mb: 30000
     runtime: "48h"
   demultiplex_defastq:
-    mem_mb: 30000
-    runtime: "48h"
+    mem_mb: 40000
+    runtime: "15h"
   fastqc_RNA:
     mem_mb: 10000
     runtime: "2h"
