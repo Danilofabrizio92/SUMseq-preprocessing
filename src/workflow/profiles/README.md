@@ -1,13 +1,15 @@
 # Explanations
 
-This directory provides snakemake profiles. Invoke it with the --profile option, see the workflow folder for an example.
+This directory provides snakemake profiles. Invoke it with the `--profile` option, see the workflow folder for an example.
 
 Currently it contains:
 
--   SLURM profile
--   local profile
+-   SLURM profiles (cluster execution)
+    - Profile `slurm`: default profile for "regular" SUMseq runs (e.g., NextSeq runs)
+    - Profile `slurm_high`: "high" resources profile for  "high-throughput" SUMseq runs (e.g., NovaSeq or AVITI runs)
+-   Profile `local`: local profile (local execution)
 
-The only difference between them is whether or not SLURM is being used. It uses the following options for running snakemake:
+The only difference between them is whether or not a cluster system (here: SLURM) is being used. It uses the following options for running snakemake:
 
 ## Performance options
 
@@ -37,8 +39,28 @@ The only difference between them is whether or not SLURM is being used. It uses 
 
 ## Container, modules and conda
 
-`use-singularity: False`
+`use-singularity: True`
 
-`use-conda: True`
+`singularity-prefix`: Adjust to a local path that can be used and shared across users
 
-`use-envmodules: True`
+`singularity-args`
+
+-   Default: `"--bind /g/scb,/g/zaugg,/scratch,/tmp:/var/log/bcl-convert"`
+
+-   Add all directories here (comma-separated) that the Singularity containers may need access to. Important: Keep the `/tmp:/var/log/bcl-convert` part here, see the documentation for details:
+
+`use-conda: False`
+
+`use-envmodules: False`
+
+## Cluster options
+
+`slurm: True`
+
+`jobs: 100`
+
+`max-jobs-per-second: 10`
+
+`max-status-checks-per-second: 10`
+
+`show-failed-logs: True`

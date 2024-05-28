@@ -22,7 +22,7 @@ keep-incomplete: False
 # Container, modules and conda
 use-singularity: True
 singularity-prefix: "/g/zaugg/zaugg_shared/Programs/Snakemake/singularity"
-# Important: Do not remove the /var/logs/bcl-convert bind here, ssee the documentation for details
+# Important: Do not remove the /var/logs/bcl-convert bind here, see the documentation for details
 singularity-args: "--bind /g/scb,/g/zaugg,/scratch,/tmp:/var/log/bcl-convert"
 
 use-conda: False
@@ -46,6 +46,7 @@ set-threads:
   bcl2fastq: 20
   joint_barcodes: 16
   je_demultiplex: 1
+  demultiplex_defastq: 16
   fastp_RNA: 8
   fastqc_RNA: 1
   STARsolo: 16
@@ -71,6 +72,9 @@ set-resources:
     runtime: "48h"
   joint_barcodes:
     mem_mb: 20000
+    runtime: "15h"
+  demultiplex_defastq:
+    mem_mb: 40000
     runtime: "15h"
   fastp_RNA:
     mem_mb: 10000

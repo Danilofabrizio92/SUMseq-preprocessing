@@ -26,7 +26,7 @@ singularity-prefix: "/g/zaugg/zaugg_shared/Programs/Snakemake/singularity"
 # Important: Do not remove the /var/logs/bcl-convert bind here, ssee the documentation for details
 singularity-args: "--bind /g/scb,/g/zaugg,/scratch,/tmp:/var/logs/bcl-convert"
 
-use-conda: False 
+use-conda: False
 # conda-prefix: "/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/resources/snakemake/condaEnvironments"
 
 use-envmodules: False
@@ -45,6 +45,7 @@ set-threads:
   bcl2fastq: 20
   joint_barcodes: 16
   je_demultiplex: 1
+  demultiplex_defastq: 16
   fastp_RNA: 8
   fastqc_RNA: 1
   STARsolo: 16
