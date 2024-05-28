@@ -82,6 +82,9 @@ set-resources:
   je_demultiplex:
     mem_mb: 30000
     runtime: "48h"
+  demultiplex_defastq:
+    mem_mb: 30000
+    runtime: "48h"
   fastqc_RNA:
     mem_mb: 10000
     runtime: "2h"
