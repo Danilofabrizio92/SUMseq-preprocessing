@@ -1,13 +1,12 @@
 #!/usr/local/bin/Rscript
 
-library(ComplexHeatmap)
+suppressPackageStartupMessages(library(ComplexHeatmap))
 library(RColorBrewer)
 library(draw)
 library(reshape2)
 library(argparse)
 library(qs)
 library(rhdf5)
-
 
 parser <- ArgumentParser(description= 'Heatmap creation')
 parser$add_argument('--sampleNames', '-s', help= 'Samples names', nargs = "+",  required= TRUE)
@@ -22,23 +21,17 @@ parser$add_argument('--cores', '-c', help= 'Cores to use', nargs= 1, required= T
 xargs <- list()
 xargs <- parser$parse_args()
 
+# Save xargs object to disk for easier debugging in R
+qs::qsave(xargs, paste0(dirname(xargs$output), "/xargs.qs"))
+# xargs = qs:qread("path/to/xargs.qs")
 
-## R Markdown
 #This all produces a dir with mapping stats, per cell stats, and then needed file for reading into seurat. In case it help, here I parse the STAR output to pull key metrics:
+
 ## Parse STAR outputs
-
-# xargs <- list()
-# xargs$STARDir <- file.path("/scratch/pefstath/output_cluster_RNA_AAC3FLFHV/RNA/3.STAR/")
-# xargs$sampleNames <- read.table("/g/scb/zaugg/pefstath/SUMseq_RNA_AAC3FLFHV_V2/src/workflow/example/input/metadata/sampleSheet_RNA.tsv", header = FALSE)
-# xargs$sampleNames <- xargs$sampleNames$V1
-# xargs$quantType <- "GeneFull"
-# xargs$output <- "/g/scb/zaugg/pefstath/SUMseq_RNA_AAC3FLFHV_V2/src/workflow/example/output/heatmap.pdf"
-# xargs$dataframe <- "/g/scb/zaugg/pefstath/SUMseq_RNA_AAC3FLFHV_V2/src/workflow/example/output/heatmap/dataframe_trial.qs"
-
 starLog <- list()
 for(sample in xargs$sampleNames) {
   tryCatch({
-    l <- read.table(paste0(xargs$STARDir,sample,"/Log.final.out"), sep = "\t", fill = TRUE) ####
+    l <- read.table(paste0(xargs$STARDir, "/", sample,"/Log.final.out"), sep = "\t", fill = TRUE) ####
     l <- data.frame(metric = sub(":", "",sub(" \\|", "", stringr::str_trim(stringr::str_trim(l$V1, "left"), "right"))),
                     value = l$V2)
     l <- l[c(5,8,9,10:21,23:26,28:33,35:36),]
@@ -54,7 +47,7 @@ starMetrics$value <- as.numeric(starMetrics$value)
 mappingStats <- list()
 for(sample in xargs$sampleNames) {
   tryCatch({
-    m <- read.csv(paste0(xargs$STARDir,sample, "/Solo.out/", xargs$quantType ,"/Summary.csv"), header = F, row.names = 1)
+    m <- read.csv(paste0(xargs$STARDir, "/", sample, "/Solo.out/", xargs$quantType ,"/Summary.csv"), header = F, row.names = 1)
     colnames(m) <- "pct"
     m$id <- sub("_NNN.*","",sample)
     mappingStats[[sample]] <- m
@@ -80,17 +73,13 @@ toPlot <- c("Number of input reads","Uniquely mapped reads number","Pct.Reads.un
 # reformat to matrix for heatmap
 df <- matrix(nrow = length(unique(starMetrics$id)), ncol = length(toPlot),
              dimnames = list(unique(starMetrics$id),toPlot))
+
 for(i in rownames(df)) {
   for(j in colnames(df)) {
     df[i,j] <- as.numeric(starMetrics[starMetrics$id == i & starMetrics$metric == j,"value"])
   }
-} <- matrix(nrow = length(unique(starMetrics$id)), ncol = length(toPlot),
-            dimnames = list(unique(starMetrics$id),toPlot))
-for(i in rownames(df)) {
-  for(j in colnames(df)) {
-    df[i,j] <- as.numeric(starMetrics[starMetrics$id == i & starMetrics$metric == j,"value"])
-  }
-}
+} 
+
 
 df[,c(3:4,8:9)] <- df[,c(3:4,8:9)] * 100
 
