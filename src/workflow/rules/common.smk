@@ -145,7 +145,7 @@ def generateAllInputFiles(includeRNA, includeATAC):
                 dir2 = fastpDir,
                 dir3 = fastqcDir,
                 dir4 = kneeplotDir,
-                dir5 = heatmapDir,
+                dir5 = heatmapDir,print(
                 sample = allSamplesUnique_RNA,
                 file = ["features.tsv", "barcodes.tsv", "matrix.mtx"],
                 read = ["R1", "R2"]
@@ -159,7 +159,7 @@ def generateAllInputFiles(includeRNA, includeATAC):
                 [
                     "{dir}/{sample}_fragments.bed.gz",
                     "{dir2}/{sample}.fastp.html",
-                    "{dir3}/{sample}_{read}.html",
+                    "{dir3}/{sample}_{read}{suffix}.html",
                     "{dir4}/{sample}.arrow"
                 ],
                 dir = fragmentDir_ATAC,
@@ -167,7 +167,8 @@ def generateAllInputFiles(includeRNA, includeATAC):
                 dir3 = fastqcDir_ATAC,
                 dir4 = ArchRDir_ATAC + "/ArrowFiles",
                 sample = allSamplesUnique_ATAC,
-                read = ["R1_001", "R2_001"]
+                read = ["R1", "R2"],
+                suffix = suffixFiles_ATAC
             )
         )
 

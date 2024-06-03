@@ -28,7 +28,6 @@ validate(config, "schemas/config.schema.yaml")
 
 report: "example/report/workflow.rst"
 
-
 include: "rules/common.smk"
 include: "rules/RNA_processing.smk"
 include: "rules/ATAC_processing.smk"

@@ -5,16 +5,6 @@ if config["general"]["processRNA"]:
     #############
 
 
-    def getFastqForSampleName(barcodeTable_RNA, sampleName, readType):
-        """text"""
-        inputFile = []
-
-        # Return either the R1, R2, I2 or I2 file
-        inputFile.append(numpy.asarray(barcodeTable_RNA.loc[barcodeTable_RNA["sampleName"] == sampleName, readType]))
-
-        return inputFile
-
-
     def create_jeDemultiplex_sampleSheet(sampleSheet_table, file_sampleSheet_new, config):
 
         if not os.path.exists(os.path.dirname(file_sampleSheet_new)):
@@ -114,14 +104,7 @@ if config["general"]["processRNA"]:
         return samples
 
 
-    def read_RNA_fastq_sampleTable(sampleSheet_fastq, file_schema):
 
-        sampleTable_fastq = pandas.read_table(sampleSheet_fastq, sep="\t")
-
-        validate(sampleTable_fastq, file_schema)
-
-
-        return sampleTable_fastq
 
     ####################
     #RNA PREPROCESSING #
@@ -168,7 +151,7 @@ if config["general"]["processRNA"]:
 
     # Read fastq table in case it is fastq input
     if config["RNA"]["inputType_RNA"] == "fastq":
-        sampletable_fastq = read_RNA_fastq_sampleTable(config["RNA"]["fastq_sampleTable"], "../schemas/samples.fastq.RNA.schema.yaml")
+        sampletable_fastq = read_fastq_sampleTable(config["RNA"]["fastq_sampleTable"], "../schemas/samples.fastq.RNA.schema.yaml")
 
         num_rows = sampletable_fastq.shape[0]
 

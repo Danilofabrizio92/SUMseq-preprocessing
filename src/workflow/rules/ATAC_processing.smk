@@ -1,9 +1,26 @@
 if config["general"]["processATAC"]:
-
     #############
     # FUNCTIONS #
     #############
 
+    def check_fastq_input (dir_fastq, file_sampleTable, file_suffix):
+
+        sampletable_fastq = read_fastq_sampleTable(config["ATAC"]["fastq_sampleTable"], "../schemas/samples.fastq.ATAC.schema.yaml")
+
+        # 1. Collect all unique sample names
+        allSampleNamesUnique = sampletable_fastq["sampleName"].tolist()
+
+        # 2. For each of them, check whether I2, R1 and R2 are present
+        for sample in allSampleNamesUnique:
+
+            for read in ["_R1", "_R2", "_I2"]:
+                filenameCur = dir_fastq + "/" + sample + read + file_suffix + ".fastq.gz"
+                if not os.path.isfile(filenameCur):
+                    raise AssertionError("File " + filenameCur + " for sample " + sample + " is missing but required for ATAC processing.")
+
+        print("Successfully parsed and checked input files for the following specified samples: " +  ', '.join(allSampleNamesUnique))
+
+        return allSampleNamesUnique
 
     def readAndCheck_sampleTable(file_sampleTable, file_schema):
 
@@ -43,21 +60,22 @@ if config["general"]["processATAC"]:
     # ATAC PREPROCESSING #
     #####################
 
-
-    # Read and create a modified verison of the original sample names that include the "S_" suffix (bcl-convert has this suffix for each sample)
-    sampleTable_ATAC = readAndCheck_sampleTable(config["ATAC"]["barcodes"], "../schemas/barcodes.ATAC.schema.yaml")
-
-    allSamplesUnique_ATAC_orig = sampleTable_ATAC["sampleName"].tolist()
-    allSamplesUnique_ATAC = sampleTable_ATAC["sampleName_mod"].tolist()
-
-    files_demux_ATAC = sampleTable_ATAC["R1"].tolist() + sampleTable_ATAC["R2"].tolist() + sampleTable_ATAC["I1"].tolist() + sampleTable_ATAC["I2"].tolist()
-
-    # Modify the original barcodes file and make it compatible with bcl-convert
-    path_sampleTable_mod =  demuxDir_ATAC + "/" + os.path.basename(config["ATAC"]["barcodes"])
-    create_bcl_sampleSheet(config["ATAC"]["barcodes"], path_sampleTable_mod, config["ATAC"]["bclDir"] + "/RunInfo.xml")
-
-
     if config["ATAC"]["inputType_ATAC"] == "bcl":
+        # Read and create a modified verison of the original sample names that include the "S_" suffix (bcl-convert has this suffix for each sample)
+        sampleTable_ATAC = readAndCheck_sampleTable(config["ATAC"]["barcodes"], "../schemas/barcodes.ATAC.schema.yaml")
+
+        allSamplesUnique_ATAC_orig = sampleTable_ATAC["sampleName"].tolist()
+        allSamplesUnique_ATAC = sampleTable_ATAC["sampleName_mod"].tolist()
+
+        files_demux_ATAC = sampleTable_ATAC["R1"].tolist() + sampleTable_ATAC["R2"].tolist() + sampleTable_ATAC["I1"].tolist() + sampleTable_ATAC["I2"].tolist()
+
+        # Modify the original barcodes file and make it compatible with bcl-convert
+        path_sampleTable_mod =  demuxDir_ATAC + "/" + os.path.basename(config["ATAC"]["barcodes"])
+        create_bcl_sampleSheet(config["ATAC"]["barcodes"], path_sampleTable_mod, config["ATAC"]["bclDir"] + "/RunInfo.xml")
+
+        demuxFolder = demuxDir_ATAC
+        suffixFiles_ATAC  = "_001"
+
         rule bcl_convert:
             input:
                 sampleTable = ancient(path_sampleTable_mod), # As created anew with every run, make sure the timestamp is ignored and doesnt trigger a rerun
@@ -97,11 +115,16 @@ if config["general"]["processATAC"]:
                 ln -s {params.sourceFolder} {params.destFolder}
                 """
 
+    else: # fastq input
+
+        suffixFiles_ATAC  = config["ATAC"]["fastq_fileSuffix"]
+        demuxFolder = config["ATAC"]["fastq_inputFolder"]
+        allSamplesUnique_ATAC = check_fastq_input(demuxFolder, config["ATAC"]["fastq_sampleTable"], suffixFiles_ATAC)
+
 
     rule fastp_ATAC:
         input:
-            #rules.bcl_convert.output.allSamples
-            sample=expand("{dir}/{{sample}}_{suffix}.fastq.gz", dir = demuxDir_ATAC, suffix = ["R1_001", "R2_001"])
+            sample=expand("{dir}/{{sample}}_{reads}{suffix}.fastq.gz", dir = demuxFolder, reads = ["R1", "R2"], suffix = suffixFiles_ATAC)
         output:
             html= fastpDir_ATAC + "/{sample}.fastp.html",
             json= fastpDir_ATAC + "/{sample}.fastp.json"
@@ -118,12 +141,12 @@ if config["general"]["processATAC"]:
     # Rule fastp: Quality profiling
     rule fastqc_ATAC:
         input:
-            sample=expand("{dir}/{{sample}}_{{read}}.fastq.gz", dir = demuxDir_ATAC)
+            sample=expand("{dir}/{{sample}}_{{readSuffix}}.fastq.gz", dir = demuxFolder)
         output:
-            html = fastqcDir_ATAC + "/{sample}_{read}.html",
-            zip  = fastqcDir_ATAC + "/{sample}_{read}_fastqc.zip"
-        log: logDir_ATAC  + "/fastqc/{sample}_{read}.log"
-        benchmark: benchmarkDir_ATAC + "/fastqc/{sample}_{read}.benchmark"
+            html = fastqcDir_ATAC + "/{sample}_{readSuffix}.html",
+            zip  = fastqcDir_ATAC + "/{sample}_{readSuffix}_fastqc.zip"
+        log: logDir_ATAC  + "/fastqc/{sample}_{readSuffix}.log"
+        benchmark: benchmarkDir_ATAC + "/fastqc/{sample}_{readSuffix}.benchmark"
         params:
             extra = "--quiet"
         threads: 1 # See also profile, can be overwritten there
@@ -134,9 +157,9 @@ if config["general"]["processATAC"]:
 
     rule chromap:
         input:
-            cellBarcode = demuxDir_ATAC + '/{sample}_I2_001.fastq.gz',
-            R1 =          demuxDir_ATAC + '/{sample}_R1_001.fastq.gz',
-            R2 =          demuxDir_ATAC + '/{sample}_R2_001.fastq.gz',
+            cellBarcode = demuxFolder + '/{sample}_I2' + suffixFiles_ATAC + '.fastq.gz',
+            R1 =          demuxFolder + '/{sample}_R1' + suffixFiles_ATAC + '.fastq.gz',
+            R2 =          demuxFolder + '/{sample}_R2' + suffixFiles_ATAC + '.fastq.gz',
             whiteListFile = config["general"]["whiteList"],
             genomeFasta = config["general"]["genomeFasta"],
             chromapIndex = config["ATAC"]["chromapIndex"]
