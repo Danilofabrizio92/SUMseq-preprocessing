@@ -37,9 +37,12 @@ The containers are stored as `sif` and can be used normally as any other Singula
 
 **Note that different tool versions may produce errors, warnings and/or incompatibilities that we are not aware of. For this reason, we can only provide support for cases for which our Singularity containers have been used.**
 
-## Singularity-related notes
+## Apptainer / Singularity-related notes
 
 -   when using Singularity, make sure to include at least the following bind path to the list of bind paths (see the `singularity-args` keyword in the profiles we provide: `/tmp:/var/log/bcl-convert`. While `/tmp` can be exchanged to writable directory of your choice, `/var/log/bcl-convert` must remain as such because this path is hard-coded into the tool `bcl-convert` and since Singularity containers are read-only, this path must be writable - therefore the additional bind path to allow that.
+
+For example, to query the installed version of `bcl-convert`, the following command can be used:
+`apptainer exec  --bind "/tmp:/var/log/bcl-convert" Singularity.conda.sif  bcl-convert --version`
 
 ## Singularity recipe details
 

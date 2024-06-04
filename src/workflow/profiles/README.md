@@ -5,8 +5,8 @@ This directory provides snakemake profiles. Invoke it with the `--profile` optio
 Currently it contains:
 
 -   SLURM profiles (cluster execution)
-    - Profile `slurm`: default profile for "regular" SUMseq runs (e.g., NextSeq runs)
-    - Profile `slurm_high`: "high" resources profile for  "high-throughput" SUMseq runs (e.g., NovaSeq or AVITI runs)
+    -   Profile `slurm`: default profile for "regular" SUMseq runs (e.g., NextSeq runs)
+    -   Profile `slurm_high`: "high" resources profile for "high-throughput" SUMseq runs (e.g., NovaSeq or AVITI runs)
 -   Profile `local`: local profile (local execution)
 
 The only difference between them is whether or not a cluster system (here: SLURM) is being used. It uses the following options for running snakemake:
@@ -47,7 +47,7 @@ The only difference between them is whether or not a cluster system (here: SLURM
 
 -   Default: `"--bind /g/scb,/g/zaugg,/scratch,/tmp:/var/log/bcl-convert"`
 
--   Add all directories here (comma-separated) that the Singularity containers may need access to. Important: Keep the `/tmp:/var/log/bcl-convert` part here, see the documentation for details:
+-   Add all directories here (comma-separated) that the Singularity containers may need access to. Important: Keep the `/tmp:/var/log/bcl-convert` part here, see the documentation for details.
 
 `use-conda: False`
 

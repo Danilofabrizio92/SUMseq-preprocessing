@@ -17,15 +17,18 @@ software_versions:
   RNA:
     bcl2fastq: "2.19.0"
     je-suite: "2.0.RC"
+    defastq: "0.2.0"
     fastp: "0.23.4"
     FastQC: "0.12.1"
     star: "2.7.11a"
   ATAC:
-    bcl-convert: "4.0.3-2el7.x86_64"
+    bcl-convert: "00.000.000.4.2.4"
     fastp: "0.23.4"
     FastQC: "0.12.1"
     chromap: "0.2.5"
     ArchR: "1.0.2"
+  Shared:
+    R: 4.3.0
 
 
 module_order:

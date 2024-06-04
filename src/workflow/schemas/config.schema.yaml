@@ -16,7 +16,7 @@ properties:
       processATAC:
         type: boolean
       genome:
-        enum: ["hg38", "chm13v2", "mm10", "mm39"]
+        enum: ["hg38", "chm13v2", "mm10", "mm39", "hg38_mm10"]
       whiteList:
         type: string
       genomeFasta:
