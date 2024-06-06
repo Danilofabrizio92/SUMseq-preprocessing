@@ -53,7 +53,7 @@ RNA:
   # Length of spacer. Default 0. Only set to a value >0 if necessary
   spacer_length: 0
 
-  # Either defastq or je. This parameter may be deleted once we settle for a default demultiplxing program
+  # Either "defastq" or "je". The default is "defastq", which is much faster than "je".
   demultiplexProgram: "defastq"
 
 
