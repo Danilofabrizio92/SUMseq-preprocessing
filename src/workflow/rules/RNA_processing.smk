@@ -214,8 +214,8 @@ if config["general"]["processRNA"]:
                 -r {threads} -p {threads} -w {threads} \
                 {params.otherOptions} &&
                 mkdir -p {params.destFolder} &&
-                ln -s {params.sourceFolder_reports} {params.destFolder} &&
-                ln -s {params.sourceFolder_stats} {params.destFolder}
+                ln -fs {params.sourceFolder_reports} {params.destFolder} &&
+                ln -fs {params.sourceFolder_stats} {params.destFolder}
                 """
 
 

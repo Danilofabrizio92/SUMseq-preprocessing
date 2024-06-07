@@ -112,7 +112,7 @@ if config["general"]["processATAC"]:
                     --bcl-num-compression-threads {threads} \
                     --bcl-num-decompression-threads {threads} &&
                 mkdir -p {params.destFolder} &&
-                ln -s {params.sourceFolder} {params.destFolder}
+                ln -fs {params.sourceFolder} {params.destFolder}
                 """
 
     else: # fastq input
@@ -231,7 +231,6 @@ if config["general"]["processATAC"]:
     #         tabix -p bed --force {output.bed}
     #         """
 
-    minFrags_ArchR = 500
 
     # general ArchR object generation
     rule create_ArchR_project:
@@ -250,7 +249,7 @@ if config["general"]["processATAC"]:
         threads: 1 # See also profile, can be overwritten there
         params:
             genome = config["general"]["genome"],
-            minFrags = minFrags_ArchR,
+            minFrags = 0, # no filtering to prevent ArchR to crash with bad samples
             sampleNames = allSamplesUnique_ATAC,
             other = "", # "--useMergedFragmentFile",
             outputFolder = ArchRDir_ATAC,
@@ -268,5 +267,5 @@ if config["general"]["processATAC"]:
              {params.other} \
              --threads {threads} &&
              mkdir -p {params.destFolder} &&
-             ln -s {params.sourceFolder} {params.destFolder}
+             ln -fs {params.sourceFolder} {params.destFolder}
             """

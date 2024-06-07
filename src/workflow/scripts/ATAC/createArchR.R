@@ -81,12 +81,12 @@ Sys.setenv(HDF5_USE_FILE_LOCKING = "FALSE")
 Sys.setenv(RHDF5_USE_FILE_LOCKING = "FALSE")
 
 
-
+# We here set the filter criteria to 0 so that ArchR does not fail for bad samples. It can then be filtered later by the user
 
 ArrowFiles <- createArrowFiles(
     inputFiles = inputFiles,
     sampleNames = sampleNames,
-    minTSS = 4, # Can be filtered more stringently later
+    minTSS = 0, # Can be filtered more stringently later
     minFrags = xargs$minFrags,
     addTileMat = TRUE,
     geneAnnotation = geneAnnotation,
