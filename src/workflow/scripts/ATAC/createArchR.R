@@ -20,7 +20,7 @@ parser$add_argument('--threads', help= 'Number of threads', nargs= 1, type = "in
 xargs <- list()
 xargs <- parser$parse_args()
 # Save xargs object to disk for easier debugging in R
-qs::qsave(xargs, paste0(dirname(xargs$outputDir), "/xargs.qs"))
+qs::qsave(xargs, paste0(xargs$outputDir, "/xargs.qs"))
 
 
 outdir <- xargs$outputDir
