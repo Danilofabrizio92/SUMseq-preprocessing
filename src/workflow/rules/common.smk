@@ -145,7 +145,7 @@ def generateAllInputFiles(includeRNA, includeATAC):
                 dir2 = fastpDir,
                 dir3 = fastqcDir,
                 dir4 = kneeplotDir,
-                dir5 = heatmapDir,print(
+                dir5 = heatmapDir,
                 sample = allSamplesUnique_RNA,
                 file = ["features.tsv", "barcodes.tsv", "matrix.mtx"],
                 read = ["R1", "R2"]
