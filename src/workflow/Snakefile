@@ -37,4 +37,4 @@ include: "rules/RNA+ATAC_processing.smk"
 rule all:
     input:
         generateAllInputFiles(config["general"]["processRNA"], config["general"]["processATAC"]),
-        multiqcDir + "/SUMseq-preprocessing-pipeline-summary_multiqc_report.html"
+        multiqcDir + "/multiqc_report.html"
