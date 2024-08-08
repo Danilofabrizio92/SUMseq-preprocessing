@@ -121,6 +121,10 @@ if config["general"]["processATAC"]:
         demuxFolder = config["ATAC"]["fastq_inputFolder"]
         allSamplesUnique_ATAC = check_fastq_input(demuxFolder, config["ATAC"]["fastq_sampleTable"], suffixFiles_ATAC)
 
+        # Make sure this is also defined because the bcl branch defines it and it is referenced in the common.smk file
+        allSamplesUnique_ATAC_orig = allSamplesUnique_ATAC
+
+
 
     rule fastp_ATAC:
         input:
