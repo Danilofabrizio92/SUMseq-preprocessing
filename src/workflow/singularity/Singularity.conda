@@ -2,16 +2,19 @@ Bootstrap: docker
 FROM: continuumio/miniconda3
 
 %labels
-  Version v1.0
+  Version v1.1
 
 %help
   Singularity image for the SUMseq pipeline (command line tools)
 
 %post
-
+  # Change July 2024: https://superuser.com/questions/1782162/how-can-i-fix-these-apt-repository-errors
+  echo "deb [trusted=yes] http://archive.debian.org/debian stretch main non-free contrib" > /etc/apt/sources.list
+  echo "deb-src [trusted=yes] http://archive.debian.org/debian stretch main non-free contrib" >> /etc/apt/sources.list
+  echo "deb [trusted=yes] http://archive.debian.org/debian-security stretch/updates main non-free contrib" >> /etc/apt/sources.list
   apt update
   apt install -y software-properties-common
-  add-apt-repository -r universe
+  #add-apt-repository -r universe # doesnt work anymore, see first lines
   apt-get install -y alien
   wget https://webdata.illumina.com/downloads/software/bcl-convert/bcl-convert-4.2.4-2.el8.x86_64.rpm
   alien bcl-convert-4.2.4-2.el8.x86_64.rpm
@@ -31,7 +34,7 @@ FROM: continuumio/miniconda3
   mamba install --yes fastp
   mamba install --yes multiqc
   mamba install --yes star
-  # Not needed anymore: mamba install --yes je-suite
+  mamba install --yes je-suite
   mamba install --yes htslib
   mamba install --yes chromap
   mamba install -c main --yes pigz
