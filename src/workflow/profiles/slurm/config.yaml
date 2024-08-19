@@ -6,7 +6,7 @@
 cores: 16
 local-cores: 2
 latency-wait: 300
-restart-times: 0
+restart-times: 1
 
 # Development options
 printshellcmds: True

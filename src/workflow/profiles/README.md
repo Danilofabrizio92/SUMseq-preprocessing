@@ -9,6 +9,9 @@ Currently it contains:
     -   Profile `slurm_high`: "high" resources profile for "high-throughput" SUMseq runs (e.g., NovaSeq or AVITI runs)
 -   Profile `local`: local profile (local execution)
 
+
+Note that all profiles currently use the `--restart-times 1` parameter, which means that failed jobs are automatically restarted once. This should solve many temporary (cluster-related) problems that may occur, and this is suited for cluster systems. This value can of course be adjusted.
+
 The only difference between them is whether or not a cluster system (here: SLURM) is being used. It uses the following options for running snakemake:
 
 ## Performance options
@@ -19,7 +22,7 @@ The only difference between them is whether or not a cluster system (here: SLURM
 
 `latency-wait: 300`
 
-`restart-times: 0`
+`restart-times: 1`
 
 ## Development options
 

@@ -142,9 +142,22 @@ There is a few limitations currently that we plan to address in the future:
 -   additional downstream rules for further QC and processing
 -   the multiqc report misses a few tools, either because they are simply not yet officially supported and recognized (e.g., `je`, `defastq` or `chromap`).
 
-## Bugs and Issues
+## Known bugs, new bugs and other ssues
 
-If you encounter bugs, errors, if you have recommendations, please post an Issue here: <https://git.embl.de/grp-zaugg/SUMseq/-/issues>
+### Known bugs
+
+In this section, we report recurring and issues that have been reported.
+
+#### `ERROR: The 0 read in {bla.fastq.gz}}, FASTQ should start with @, not`
+
+This error seems to only occur for particular gz files (those coming from AVITI) and only when using `defastq`, while it works with `je` - indicating it is a bug of `defastq`. We do not know exactly where the bug comes from and how it can be fixed, but there are currently two workarounds for this:
+
+1.  Switch to `je` for demultiplexing (this takes significantly longer, though, unfortunately)
+2.  Decompress the fastq.gz file and recompress to gz: This seems to work but also needs a significant amount of time and disk space (hundreds of GB, a few hours of running time)
+
+### Other bugs
+
+If you encounter other bugs, errors, if you have recommendations, please post an Issue here: <https://git.embl.de/grp-zaugg/SUMseq/-/issues>
 
 Feel free to contact us for other questions you may have: Christian ([christian.arnold\@embl.de](mailto:christian.arnold@embl.de)), Evi ([pefstath\@embl.de](mailto:pefstath@embl.de)) and Mikael ([mikael.marttinen\@embl.de](mailto:mikael.marttinen@embl.de))
 
