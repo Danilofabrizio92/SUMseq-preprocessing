@@ -42,21 +42,23 @@ First, we recommend to copy the `examples/input` directory to a new folder and m
 
 In addition to the actual experimental files, you also need various annotation files. For the supported genome assembly versions (`mm10`, `mm39`, `hg38`), we also provide compatible annotation files as public downloads that can be used. Of course, you may use your own versions of these. In that case, we recommend to download one example resource file and compare with with your own one to make sure they are compatible.
 
-1. Genomes (in gzipepd fasta format, for ATAC)
-    - hg38: [Download here](https://s3.embl.de/zaugg-web/SUMseq/resources/hg38/hg38.fa.gz)
-    - mm10: [Download here](https://s3.embl.de/zaugg-web/SUMseq/resources/mm10/mm10.fa.gz)
-    - mm38: [Download here](https://s3.embl.de/zaugg-web/SUMseq/resources/mm38/mm38.fa.gz)
-2. `STAR` index files (folder, for RNA)
-    - hg38: [Download here](https://s3.embl.de/zaugg-web/SUMseq/resources/hg38/STAR/STAR_bp100.fa.gz)
-    - mm10: [Download here](https://s3.embl.de/zaugg-web/SUMseq/resources/mm10/STAR/STAR_bp100.fa.gz)
-    - mm38: [Download here](https://s3.embl.de/zaugg-web/SUMseq/resources/mm38/STAR/STAR_bp100.fa.gz)
-3. `chromap` index (individual file, for ATAC)
-    - hg38: [Download here](https://s3.embl.de/zaugg-web/SUMseq/resources/hg38/Chromap/index)
-    - mm10: [Download here](https://s3.embl.de/zaugg-web/SUMseq/resources/mm10/Chromap/index)
-    - mm38: [Download here](https://s3.embl.de/zaugg-web/SUMseq/resources/mm38/Chromap/index)
-    
-Download these files, and reference them in the config file. In the near future, we will also provide a way to download them automatically as part of the pipeline, but this is a feature that is not yet available.
-    
+1.  Genomes (in gzipped fasta format, for ATAC)
+    -   hg38: [Download here](https://s3.embl.de/zaugg-web/SUMseq/resources/hg38/hg38.fa.gz)
+    -   mm10: [Download here](https://s3.embl.de/zaugg-web/SUMseq/resources/mm10/mm10.fa.gz)
+    -   mm38: [Download here](https://s3.embl.de/zaugg-web/SUMseq/resources/mm38/mm38.fa.gz)
+2.  `STAR` index files (folder, for RNA, needs to be unzipped to use)
+    -   hg38: [Download here](https://s3.embl.de/zaugg-web/SUMseq/resources/hg38/STAR/STAR_bp100.fa.gz)
+    -   mm10: [Download here](https://s3.embl.de/zaugg-web/SUMseq/resources/mm10/STAR/STAR_bp100.fa.gz)
+    -   mm38: [Download here](https://s3.embl.de/zaugg-web/SUMseq/resources/mm38/STAR/STAR_bp100.fa.gz)
+3.  `chromap` index (individual file, for ATAC)
+    -   hg38: [Download here](https://s3.embl.de/zaugg-web/SUMseq/resources/hg38/Chromap/index)
+    -   mm10: [Download here](https://s3.embl.de/zaugg-web/SUMseq/resources/mm10/Chromap/index)
+    -   mm38: [Download here](https://s3.embl.de/zaugg-web/SUMseq/resources/mm38/Chromap/index)
+
+Download these files, and reference them in the config file. For the STAR resource, unzip the downloaded archive and provide the path to the unzipped folder in the config file.
+
+In the near future, we will also provide a way to download them automatically as part of the pipeline, but this is a feature that is not yet available.
+
 #### Configuration files and options
 
 In total, only three files have to be prepared /adapted.
