@@ -157,14 +157,17 @@ For more details, see the [Apptainer/Singularity-specific README](src/workflow/s
 
 There is a few limitations currently that we plan to address in the future:
 
--   SUMseq barcode files are not yet verified against a whitelist. This feature is in development
--   for RNA, input must either be BCL or multiplexed fast
+-   for ATAC, input must either be BCL or demultiplexed fastq, but it cannot be multiplexed fastq (as for RNA)
 -   support for AVITI and NovaSeq and notes how to adjust the pipeline is also in development. AVITI input already works, but we do not yet support BCL input for AVITI yet, see above.
--   the combined hg38 + mm10 genome is not yet supported in ArchR, but we are working on it
 -   additional demultiplexing of RNA by I1 is not yet possible but in development (available in a separate branch but not yet merged and fully tested)
--   provide an automatic way of downloading the resources as part of the pipeline (in progress)
--   additional downstream rules for further QC and processing (in progress)
 -   the multiqc report misses a few tools, either because they are simply not yet officially supported and recognized (e.g., `je`, `defastq` or `chromap`).
+
+## Upcoming features
+
+-   SUMseq barcode files are not yet verified against a whitelist. This feature is in development
+-   provide an automatic way of downloading the resources as part of the pipeline (in progress)
+-   support for a combined hg38 + mm10 genome
+-   additional downstream rules for further QC and processing (in progress)
 
 ## Known bugs, new bugs and other ssues
 
