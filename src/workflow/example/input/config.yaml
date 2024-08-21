@@ -19,9 +19,8 @@ general:
   #Path to the barcode whitelist, needed for both RNA and ATAC processing. The barcodes on the gel beads of the 10x Genomics platform. Relative to the directory from which you invoke snakemake or an absolute path. Make sure to select a correct one here: Depending on the sequencing chemistry and machine, it may be the reverse complement or not. The default is to use the 10x Single Cell ATAC
   whiteList: "resources/10x_barcodeWhitelist/737K-cratac-v1.revComp.txt"
 
-  # hg38
+  # Genome in (compressed) fasta format. See the README file for downloads for all supported genome versions.
   genomeFasta: "/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/resources/genomes/hg38/hg38.fa.gz"
-
   # Other genome assemblies
   # genomeFasta: "/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/resources/genomes/mm39/mm39.fa.gz"
 
@@ -53,14 +52,13 @@ RNA:
   # Length of spacer. Default 0. Only set to a value >0 if necessary
   spacer_length: 0
 
-  # Either "defastq" or "je". The default is "defastq", which is much faster than "je".
+  # Either "defastq" or "je". The default is "defastq", which is much faster than "je". For AVITI data, use "je" if defastq throws errors.
   demultiplexProgram: "defastq"
 
 
-  # Folder to the STAR index folder for the genome reference.
+  # Folder to the STAR index folder for the genome reference. See the README file for downloads for all supported genome versions.
   # hg38
   STAR_index: '/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/resources/genomes/hg38/STAR/STAR_bp100'
-
   # Other genome assemblies
   # STAR_index: '/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/resources/genomes/hg_CHM13v2.0/STAR/STAR_bp100'
   # STAR_index: '/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/resources/genomes/mm39/STAR/STAR_bp100'
@@ -93,7 +91,8 @@ ATAC:
   # Path to the sample sheet. Relative to the directory from which you invoke snakemake
   barcodes: 'example/input/metadata/barcodes_ATAC.tsv'
 
-  # Chromap index hg38
+  # Chromap index.  See the README file for downloads for all supported genome versions.
+  # hg38
   chromapIndex: '/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/resources/genomes/hg38/Chromap/index'
 
   # Other genome assemblies
