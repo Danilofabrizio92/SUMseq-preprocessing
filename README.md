@@ -40,15 +40,16 @@ First, we recommend to copy the `examples/input` directory to a new folder and m
 
 #### Retrieve the annotation data and auxiliary files
 
-In addition to the actual experimental files, you also need various annotation files. For the supported genome assembly versions (`mm10`, `mm39`, `hg38`), we also provide compatible annotation files as public downloads that can be used. Of course, you may use your own versions of these. In that case, we recommend to download one example resource file and compare with with your own one to make sure they are compatible.
+In addition to the actual experimental files, you also need various annotation files. For the supported genome assembly versions (`mm10`, `mm39`, `hg38`), we provide compatible annotation files as public downloads that can be used.
 
-1.  Genomes (in gzipped fasta format, for ATAC): [hg38](https://s3.embl.de/zaugg-web/SUMseq/resources/hg38/hg38.fa.gz), [mm10](https://s3.embl.de/zaugg-web/SUMseq/resources/mm10/mm10.fa.gz), [mm39](https://s3.embl.de/zaugg-web/SUMseq/resources/mm39/mm39.fa.gz)
-2.  `STAR` index files (folder, for RNA, needs to be uncompressed to use): [hg38](https://s3.embl.de/zaugg-web/SUMseq/resources/hg38/STAR/STAR_bp100.tar.gz), [mm10](https://s3.embl.de/zaugg-web/SUMseq/resources/mm10/STAR/STAR_bp100.tar.gz), [mm39](https://s3.embl.de/zaugg-web/SUMseq/resources/mm39/STAR/STAR_bp100.tar.gz)
-3.  `chromap` index (individual file, for ATAC): [hg38](https://s3.embl.de/zaugg-web/SUMseq/resources/hg38/Chromap/index), [mm10](https://s3.embl.de/zaugg-web/SUMseq/resources/mm10/Chromap/index), [mm39](https://s3.embl.de/zaugg-web/SUMseq/resources/mm39/Chromap/index)
+**Users have 3 options here:**
 
-Download these files, and reference them in the config file. For the STAR resource, unzip the downloaded archive and provide the path to the unzipped folder in the config file.
-
-In the near future, we will also provide a way to download them automatically as part of the pipeline, but this is a feature that is not yet available.
+1.  Download them beforehand using our downloads: After the download, reference their path in the config file. For the STAR resource, uncompress the downloaded archive and provide the path to the uncompressed folder in the config file. The files can be downloaded here:
+    -   Genomes (in gzipped fasta format, for ATAC): [hg38](https://s3.embl.de/zaugg-web/SUMseq/resources/hg38/hg38.fa.gz), [mm10](https://s3.embl.de/zaugg-web/SUMseq/resources/mm10/mm10.fa.gz), [mm39](https://s3.embl.de/zaugg-web/SUMseq/resources/mm39/mm39.fa.gz)
+    -   `STAR` index files (folder, for RNA, needs to be uncompressed to use): [hg38](https://s3.embl.de/zaugg-web/SUMseq/resources/hg38/STAR/STAR_bp100.tar.gz), [mm10](https://s3.embl.de/zaugg-web/SUMseq/resources/mm10/STAR/STAR_bp100.tar.gz), [mm39](https://s3.embl.de/zaugg-web/SUMseq/resources/mm39/STAR/STAR_bp100.tar.gz)
+    -   `chromap` index (individual file, for ATAC): [hg38](https://s3.embl.de/zaugg-web/SUMseq/resources/hg38/Chromap/index), [mm10](https://s3.embl.de/zaugg-web/SUMseq/resources/mm10/Chromap/index), [mm39](https://s3.embl.de/zaugg-web/SUMseq/resources/mm39/Chromap/index)
+2.  Use your own version: In that case, we recommend to download one example resource file (see 1) and compare with with your own one to make sure they are compatible.
+3.  **Keep the values empty so that our defaults are being used (see 1, but additionally with automatic downloads as part of the pipeline, the default, easiest and recommended way)**.
 
 #### Configuration files and options
 
@@ -56,7 +57,7 @@ In total, only three files have to be prepared /adapted.
 
 ##### config.yaml
 
-Modify the file `config.yaml` and adapt the path for all parameters that need adaptation. Auxiliary files can be either (1) downloaded beforehand using our files (see above), (2) self-prepared / customized to your needs or (3) **kept empty so that our defaults are being used (with automatic downloads as part of the pipeline, the default)**. For more information and guidelines, see the description in the example config file.
+Modify the file `config.yaml` and adapt the path for all parameters that need adaptation. For more information and guidelines, see the description in the example config file.
 
 **We currently support the following different genomes:**
 
