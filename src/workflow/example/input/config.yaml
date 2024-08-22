@@ -37,7 +37,8 @@ RNA:
   bclDir:  "/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/data/RNA/bcl/230708_VH00558_369_AAAWL7GHV"
 
   # Only relevant and needed if inputType_RNA: "fastq", ignored otherwise
-  # 5 columns, column names are checked and must be identical: sampleName, R1, R2, I1, I2
+  # 5 columns, column names are checked and must be identical: sampleName, R1, R2, I1, I2. 
+  # Only ONE header line and ONE data line is supported, all additional lines are ignored. fastq files **before** demultiplexing have to be specified, see README
   fastq_sampleTable: 'example/input/metadata/sampleSheet.fastq_RNA.tsv'
 
   # Path to the barcode sample sheet. Relative to the directory from which you invoke snakemake

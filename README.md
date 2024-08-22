@@ -38,7 +38,7 @@ Time to prepare the analysis. In this step, 3 files have to modified / prepared,
 
 First, we recommend to copy the `examples/input` directory to a new folder and modify / adopt the files for the new analysis.
 
-#### Retrieve the annotation data
+#### Retrieve the annotation data and auxiliary files
 
 In addition to the actual experimental files, you also need various annotation files. For the supported genome assembly versions (`mm10`, `mm39`, `hg38`), we also provide compatible annotation files as public downloads that can be used. Of course, you may use your own versions of these. In that case, we recommend to download one example resource file and compare with with your own one to make sure they are compatible.
 
@@ -65,9 +65,9 @@ In total, only three files have to be prepared /adapted.
 
 ##### config.yaml
 
-Modify the file `config.yaml` and adapt the path for all parameters that need adaptation. Genome-specific auxiliary files that are required may have to retrieved separately if you do not have access to the path as specified in the config file. We soon provide a separate download link that contains all required auxiliary files. For more information and guidelines, see the description in the example config file.
+Modify the file `config.yaml` and adapt the path for all parameters that need adaptation. Auxiliary files can be either (1) downloaded beforehand using our files (see above), (2) self-prepared / customized to your needs or (3) **kept empty so that our defaults are being used (with automatic downloads as part of the pipeline, the default)**. For more information and guidelines, see the description in the example config file.
 
-We currently support the following different genomes:
+**We currently support the following different genomes:**
 
 -   for human data `hg38`. In principal, we also support the new human gap-free `T2T-CHM13v2.0` assembly, but we disabled the support for the time being due to issues with the existing annotation files. For more details for the latter assembly, see, for example, the [official Github page](https://github.com/marbl/CHM13) or the corresponding publication that are linked from there (such as [this one](https://www.nature.com/articles/s41586-023-06457-y)).
 -   for mouse data, `mm10` as well as the newer (and recommended) `mm39` assembly
@@ -79,9 +79,10 @@ In the example config, we use `hg38` as default.
 
 You also need to adapt the content of the `barcodes` files for both RNA and ATAC, see the examples in the `metadata` directory and adjust them accordingly. Make sure to have the same column separator (TAB) as the original files. Verify with `cat -A {filename}` that it looks identical to the original files.
 
-Make sure the barcodes are correctly specified - SUMseq uses a total of 96 possible oligos for RNA and ATAC (whitelist). For standard NextSeq analyses, RNA barcode directionality is the original direction and for ATAC it's the reverse complement. Sometimes users just tend to give the original direction for both, hence the ATAC fails.
+**Make sure the barcodes are correctly specified** - SUMseq uses a total of 96 possible oligos for RNA and ATAC (whitelist). For standard NextSeq analyses, RNA barcode directionality is the original direction and for ATAC it is usually the reverse complement. Sometimes users just tend to give the original direction for both, hence the ATAC fails. **Depending on the sequencing machine, you may also have to reverse the barcodes for ATAC**. This is a list of sequencing platforms and protocols along with the barcode directionality. Please verify the correctness, we give this here only for a rough orientation:
 
-Depending on the sequencing machine, you may also have to reverse the barcodes.
+-   original cell barcode whitelist: NovaSeq 6000 with v1 reagents, MiniSeq with rapid reagent kits, MiSeq, HiSeq 2500, or HiSeq 2000
+-   reverse complement of the cell barcode whitelist: iSeq 100, MiniSeq with standard reagent kits, NextSeq systems, NovaSeq 6000 with v1.5 reagents, NovaSeq X/X Plus, HiSeq X, or HiSeq 3000/4000
 
 #### Input data (files and folders)
 
@@ -95,9 +96,9 @@ For the pipeline to work, locate (and copy to a different folder, if necessary) 
 
 In addition, we also support input directly from fastq files. Here, an additional fastq-specific sample sheet is needed and has to be referenced in the config file. Due to the way how the libraries are constructed, this works slightly differently for RNA and ATAC:
 
-1.  RNA: The fastq files **before** demultiplexing have to be specified (that is, R1, R2, I1, and I2). They can be located anywhere on disk, they just have to be referenced in the fastq sample sheet.
+1.  RNA: The fastq files **before** demultiplexing have to be specified (**that is, exactly one line with 4 files**: R1, R2, I1, and I2). They can be located anywhere on disk, they just have to be referenced in the fastq sample sheet. They are usually named "Undetermined"and the like because they contain reads from different samples as these are the multiplexed files. **The actual sample name in this table is ignored** as the real samples names are specified and determined from the barcode file.
 
-2.  ATAC: The fastq files **after** demultiplexing have to be specified. For this, in addition to the fastq sample sheet (which only requires the names of the sample, one column), two additional parameters have to be specified in the config file: `fastq_inputFolder` and `fastq_fileSuffix`. All input files (that is, R1, R2, I1 and I2) from each specified sample have to be located in the same folder and they have to be named consistently. For further explanations, see the config file.
+2.  ATAC: The fastq files **after** demultiplexing have to be specified. For this, in addition to the fastq sample sheet (which, unlike RNA, only requires the names of the sample, one column), two additional parameters have to be specified in the config file: `fastq_inputFolder` and `fastq_fileSuffix`. All input files (that is, R1, R2, I1 and I2) from each specified sample have to be located in the same folder and they have to be named consistently. If you used AVITI, all fastq files may be located in individual subfolders as part of the `bases2fastq` output - you have to either create symlinks or move the files to the same input folder. For further explanations, see the config file.
 
 ### Decide for local or cluster execution
 
@@ -157,25 +158,24 @@ For more details, see the [Apptainer/Singularity-specific README](src/workflow/s
 
 There is a few limitations currently that we plan to address in the future:
 
--   for ATAC, input must either be BCL or demultiplexed fastq, but it cannot be multiplexed fastq (as for RNA)
--   support for AVITI and NovaSeq and notes how to adjust the pipeline is also in development. AVITI input already works, but we do not yet support BCL input for AVITI yet, see above.
+-   for ATAC, input must either be BCL or demultiplexed fastq, but it cannot be multiplexed fastq (as for RNA). We may add support for this soon.
+-   support for AVITI and NovaSeq and notes how to adjust the pipeline is also in development. AVITI input already works in principle, but we do not yet support BCL input for AVITI yet, fastq generation has to be run outside of the pipeline.
 -   additional demultiplexing of RNA by I1 is not yet possible but in development (available in a separate branch but not yet merged and fully tested)
 -   the multiqc report misses a few tools, either because they are simply not yet officially supported and recognized (e.g., `je`, `defastq` or `chromap`).
 
 ## Upcoming features
 
 -   SUMseq barcode files are not yet verified against a whitelist. This feature is in development
--   provide an automatic way of downloading the resources as part of the pipeline (in progress)
 -   support for a combined hg38 + mm10 genome
 -   additional downstream rules for further QC and processing (in progress)
 
-## Known bugs, new bugs and other ssues
+## Known bugs, new bugs and other issues
 
 ### Known bugs
 
 In this section, we report recurring and issues that have been reported.
 
-#### `ERROR: The 0 read in {bla.fastq.gz}}, FASTQ should start with @, not`
+#### ERROR: The 0 read in {bla.fastq.gz}, FASTQ should start with \@, not
 
 This error seems to only occur for particular gz files (those coming from AVITI) and only when using `defastq`, while it works with `je` - indicating it is a bug of `defastq`. We do not know exactly where the bug comes from and how it can be fixed, but there are currently two workarounds for this:
 

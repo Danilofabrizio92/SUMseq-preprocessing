@@ -1,5 +1,2 @@
 sampleName	R1	R2	I1	I2
-CD34_cond1_t10_HLI	/g/zaugg/carnold/Projects/Pipelines/SUMseq/src/workflow/example/output/output/RNA/1.fastq/Undetermined_S0_R1_001.fastq.gz	/g/zaugg/carnold/Projects/Pipelines/SUMseq/src/workflow/example/output/output/RNA/1.fastq/Undetermined_S0_R2_001.fastq.gz	/g/zaugg/carnold/Projects/Pipelines/SUMseq/src/workflow/example/output/output/RNA/1.fastq/Undetermined_S0_I1_001.fastq.gz	/g/zaugg/carnold/Projects/Pipelines/SUMseq/src/workflow/example/output/output/RNA/1.fastq/Undetermined_S0_I2_001.fastq.gz
-CD34_cond1_t10_HLII	/path/to/R1	/path/to/R2	/path/to/I1	/path/to/I2
-CD34_cond1_t14_HLI	/path/to/R1	/path/to/R2	/path/to/I1	/path/to/I2
-CD34_cond1_t14_HLII	/path/to/R1	/path/to/R2	/path/to/I1	/path/to/I2
+CD34_cond1	/g/zaugg/carnold/Projects/Pipelines/SUMseq/src/workflow/example/output/output/RNA/1.fastq/Undetermined_S0_R1_001.fastq.gz	/g/zaugg/carnold/Projects/Pipelines/SUMseq/src/workflow/example/output/output/RNA/1.fastq/Undetermined_S0_R2_001.fastq.gz	/g/zaugg/carnold/Projects/Pipelines/SUMseq/src/workflow/example/output/output/RNA/1.fastq/Undetermined_S0_I1_001.fastq.gz	/g/zaugg/carnold/Projects/Pipelines/SUMseq/src/workflow/example/output/output/RNA/1.fastq/Undetermined_S0_I2_001.fastq.gz
