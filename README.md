@@ -58,6 +58,10 @@ In total, only three files have to be prepared /adapted.
 ##### config.yaml
 
 Modify the file `config.yaml` and adapt the path for all parameters that need adaptation. For more information and guidelines, see the description in the example config file.
+See also the section Input data for more details.
+
+Also note that ATAC and RNA modalities can be processed separately, and there are two parameters to specify whether the modalities are to be processed: `processRNA` and `processATAC`.
+
 
 **We currently support the following different genomes:**
 
@@ -90,7 +94,7 @@ In addition, we also support input directly from fastq files. Here, an additiona
 
 1.  RNA: The fastq files **before** demultiplexing have to be specified (**that is, exactly one line with 4 files**: R1, R2, I1, and I2). They can be located anywhere on disk, they just have to be referenced in the fastq sample sheet. They are usually named "Undetermined"and the like because they contain reads from different samples as these are the multiplexed files. **The actual sample name in this table is ignored** as the real samples names are specified and determined from the barcode file.
 
-2.  ATAC: The fastq files **after** demultiplexing have to be specified. For this, in addition to the fastq sample sheet (which, unlike RNA, only requires the names of the sample, one column), two additional parameters have to be specified in the config file: `fastq_inputFolder` and `fastq_fileSuffix`. All input files (that is, R1, R2, I1 and I2) from each specified sample have to be located in the same folder and they have to be named consistently. If you used AVITI, all fastq files may be located in individual subfolders as part of the `bases2fastq` output - you have to either create symlinks or move the files to the same input folder. For further explanations, see the config file.
+2.  ATAC: The fastq files **after** demultiplexing have to be specified. For this, in addition to the fastq sample sheet (which, unlike RNA, only requires the names of the sample, one column), two additional parameters have to be specified in the config file: `fastq_inputFolder` and `fastq_fileSuffix`. All input files (that is, R1, R2, I1 and I2) from each specified sample have to be located in the same folder and they have to be named consistently. If you used AVITI, all fastq files may be located in individual subfolders as part of the `bases2fastq` output - you have to either create symlinks or move the files to the same input folder. Also, if any of the reads (such as I2) contains a `_UMI` suffix, this also has to be removed to have consistent naming for all read files. For further explanations, see the config file.
 
 ### Decide for local or cluster execution
 
