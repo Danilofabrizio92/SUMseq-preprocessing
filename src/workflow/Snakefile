@@ -17,6 +17,8 @@ import csv
 import xml.etree.ElementTree as ET
 from snakemake.utils import validate
 import warnings
+from snakemake.remote.HTTP import RemoteProvider as HTTPRemoteProvider
+
 
 
 # To allow the profile yaml to be in a more general format
@@ -32,6 +34,8 @@ include: "rules/common.smk"
 include: "rules/RNA_processing.smk"
 include: "rules/ATAC_processing.smk"
 include: "rules/RNA+ATAC_processing.smk"
+
+localrules: all, downloadGenomeFasta, downloadChromapIndex
 
 
 rule all:

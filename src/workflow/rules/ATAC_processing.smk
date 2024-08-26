@@ -60,6 +60,46 @@ if config["general"]["processATAC"]:
     # ATAC PREPROCESSING #
     #####################
 
+    downloadChromapIndex = False
+    chromapURL = ""
+    if len(config["ATAC"]["chromapIndex"]) == 0:
+        downloadChromapIndex = True
+        chromapURL = "s3.embl.de/zaugg-web/SUMseq/resources/" + config["general"]["genome"] + "/Chromap/index"
+
+    if downloadChromapIndex:
+        rule downloadChromapIndex:
+            input:
+                HTTPRemoteProvider().remote(chromapURL, keep_local=True)
+            output:
+                index = resourcesDir_ATAC + "/Chromap/index",
+            log: logDir_ATAC  + "/downloadChromapIndex.log"
+            benchmark: benchmarkDir_ATAC + "/downloadChromapIndex.benchmark"
+            message: "Downloading Chromap index from " + chromapURL
+            threads: 1 # See also profile, can be overwritten there
+            shell: """cp {input} {output.index}"""
+
+    downloadGenomeFasta = False
+    genomeFastaURL = ""
+    if len(config["general"]["genomeFasta"]) == 0:
+        downloadGenomeFasta = True
+        GenomeFastaURL = "s3.embl.de/zaugg-web/SUMseq/resources/" + config["general"]["genome"] + "/" + config["general"]["genome"] + ".fa.gz"
+
+
+
+    if downloadGenomeFasta:
+        rule downloadGenomeFasta:
+            input:
+                HTTPRemoteProvider().remote(GenomeFastaURL, keep_local=True)
+            output:
+                index = resourcesDir_ATAC + "/" + config["general"]["genome"] + ".fa.gz"
+            log: logDir_ATAC  + "/downloadGenomeFasta.log"
+            benchmark: benchmarkDir_ATAC + "/downloadGenomeFasta.benchmark"
+            message: "Downloading genome fasta from " + GenomeFastaURL
+            threads: 1 # See also profile, can be overwritten there
+            shell: """cp {input} {output}"""
+
+
+
     if config["ATAC"]["inputType_ATAC"] == "bcl":
         # Read and create a modified verison of the original sample names that include the "S_" suffix (bcl-convert has this suffix for each sample)
         sampleTable_ATAC = readAndCheck_sampleTable(config["ATAC"]["barcodes"], "../schemas/barcodes.ATAC.schema.yaml")
@@ -124,6 +164,8 @@ if config["general"]["processATAC"]:
         # Make sure this is also defined because the bcl branch defines it and it is referenced in the common.smk file
         allSamplesUnique_ATAC_orig = allSamplesUnique_ATAC
 
+        # TODO: Make a new case and rule if demultiplexing is wanted for fastq also
+
 
 
     rule fastp_ATAC:
@@ -165,8 +207,8 @@ if config["general"]["processATAC"]:
             R1 =          demuxFolder + '/{sample}_R1' + suffixFiles_ATAC + '.fastq.gz',
             R2 =          demuxFolder + '/{sample}_R2' + suffixFiles_ATAC + '.fastq.gz',
             whiteListFile = config["general"]["whiteList"],
-            genomeFasta = config["general"]["genomeFasta"],
-            chromapIndex = config["ATAC"]["chromapIndex"]
+            genomeFasta = config["general"]["genomeFasta"] if not downloadGenomeFasta else rules.downloadGenomeFasta.output,
+            chromapIndex = config["ATAC"]["chromapIndex"] if not downloadChromapIndex else rules.downloadChromapIndex.output.index
         output:
             bed = temp(fragmentDir_ATAC  + '/{sample}_fragments.bed')
         message: "Generating fragment file for sample {wildcards.sample} with Chromap..."

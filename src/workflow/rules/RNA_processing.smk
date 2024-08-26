@@ -164,8 +164,6 @@ if config["general"]["processRNA"]:
         sampleName_RNA_fastq = allCellTypesUnique[0]
 
 
-
-
     # Delete STAR temp directory before starting (STAR errors out otherwise if it already exists)
     # if os.path.exists(config["Performance"]["STAR_tempDir"]):
     #     shutil.rmtree(config["Performance"]["STAR_tempDir"])
@@ -176,6 +174,32 @@ if config["general"]["processRNA"]:
     ########
     #RULES #
     ########
+
+
+    downloadSTARIndex = False
+    STAR_index_URL = ""
+    if len(config["RNA"]["STAR_index"]) == 0:
+        downloadSTARIndex = True
+        STAR_index_URL = "s3.embl.de/zaugg-web/SUMseq/resources/" + config["general"]["genome"] + "/STAR/STAR_bp100.tar"
+
+    if downloadSTARIndex:
+
+        outDir = resourcesDir + "/STAR/index_bp100"
+
+        rule downloadSTARIndex:
+            input:
+                #HTTPRemoteProvider().remote(STAR_index_URL, keep_local=True)  #doesnt work properly...
+            output:
+                downloadedFile = temp(resourcesDir + "/STAR/STAR_bp100.tar"),
+                index = directory(outDir)
+            log: logDir  + "/downloadSTARIndex.log"
+            benchmark: benchmarkDir + "/downloadSTARIndex.benchmark"
+            message: "Downloading STAR index from " + STAR_index_URL
+            threads: 1 # See also profile, can be overwritten there
+            params:
+                URL = STAR_index_URL,
+                outdir = outDir # using output.index causes errors in the command for whichever reason...
+            shell: """wget --no-clobber -O {output.downloadedFile} {params.URL} && mkdir -p {params.outdir} && tar --strip-components=1 -xvf {output.downloadedFile} -C {params.outdir}"""
 
     # runInfo file: S0 / 001, where this comes from
     # no-lane-splitting: always S0 or 001
@@ -418,7 +442,7 @@ if config["general"]["processRNA"]:
         input:
             R1_R2 =  rules.fastp_RNA.input,
             whiteListFile = config["general"]["whiteList"],
-            indexDir = config["RNA"]["STAR_index"]
+            indexDir = config["RNA"]["STAR_index"] if not downloadSTARIndex else rules.downloadSTARIndex.output.index,
         output:
             bamfile  = STARDir + "/{sample}/Aligned.sortedByCoord.out.bam",
             features = STARDir + "/{sample}/Solo.out/" + config["RNA"]["countQuantificationType"] + "/raw/features.tsv",

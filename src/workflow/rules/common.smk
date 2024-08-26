@@ -32,6 +32,7 @@ ROOT_dir = os.path.normpath(config["general"]["outDir"])
 
 logDir           = ROOT_dir + "/RNA/LOGS"
 benchmarkDir     = ROOT_dir + "/RNA/benchmarks"
+resourcesDir     = ROOT_dir + "/RNA/downloadedResourceFiles"
 fastqDir         = ROOT_dir + "/RNA/1.fastq"
 demuxDir         = ROOT_dir + "/RNA/2.Demux"
 bclConvertqc     = ROOT_dir + "/RNA/QC/bclConvert"
@@ -44,6 +45,7 @@ heatmapDir       = ROOT_dir + "/RNA/QC/heatmap"
 
 logDir_ATAC      = ROOT_dir + "/ATAC/LOGS"
 benchmarkDir_ATAC= ROOT_dir + "/ATAC/benchmarks"
+resourcesDir_ATAC= ROOT_dir + "/ATAC/downloadedResourceFiles"
 demuxDir_ATAC    = ROOT_dir + "/ATAC/2.Demux"
 bclConvertqc_ATAC= ROOT_dir + "/ATAC/QC/bclConvert"
 fastpDir_ATAC    = ROOT_dir + "/ATAC/QC/fastp"
@@ -54,6 +56,7 @@ ArchRDir_ATAC    = ROOT_dir + "/ATAC/4.ArchR_projectFolder"
 logDir_both      = ROOT_dir + "/RNA+ATAC/LOGS"
 benchmarkDir_both= ROOT_dir + "/RNA+ATAC/benchmarks"
 multiqcDir       = ROOT_dir + "/RNA+ATAC/QC/multiqc"
+
 
 #############
 # FUNCTIONS #
