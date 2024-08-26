@@ -8,7 +8,7 @@ general:
   outDir: "/scratch/carnold/output_cluster_new"
 
   # Process RNA. True or False
-  processRNA: False
+  processRNA: True
 
   # Process ATAC. True or False
   processATAC: True
@@ -19,11 +19,8 @@ general:
   #Path to the barcode whitelist, needed for both RNA and ATAC processing. The barcodes on the gel beads of the 10x Genomics platform. Relative to the directory from which you invoke snakemake or an absolute path. Make sure to select a correct one here: Depending on the sequencing chemistry and machine, it may be the reverse complement or not. The default is to use the 10x Single Cell ATAC
   whiteList: "resources/10x_barcodeWhitelist/737K-cratac-v1.revComp.txt"
 
-  # Genome in (compressed) fasta format. See the README file for downloads for all supported genome versions.
-  genomeFasta: "/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/resources/genomes/hg38/hg38.fa.gz"
-  # Other genome assemblies
-  # genomeFasta: "/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/resources/genomes/mm39/mm39.fa.gz"
-
+  # Path to genome in (compressed) fasta format. Default: empty string (automatic download based on specified genome version). See the README file for details
+  genomeFasta: ""
 
 Performance:
 # Currently no parameters here
@@ -37,7 +34,7 @@ RNA:
   bclDir:  "/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/data/RNA/bcl/230708_VH00558_369_AAAWL7GHV"
 
   # Only relevant and needed if inputType_RNA: "fastq", ignored otherwise
-  # 5 columns, column names are checked and must be identical: sampleName, R1, R2, I1, I2. 
+  # 5 columns, column names are checked and must be identical: sampleName, R1, R2, I1, I2.
   # Only ONE header line and ONE data line is supported, all additional lines are ignored. fastq files **before** demultiplexing have to be specified, see README
   fastq_sampleTable: 'example/input/metadata/sampleSheet.fastq_RNA.tsv'
 
@@ -57,12 +54,8 @@ RNA:
   demultiplexProgram: "defastq"
 
 
-  # Folder to the STAR index folder for the genome reference. See the README file for downloads for all supported genome versions.
-  # hg38
-  STAR_index: '/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/resources/genomes/hg38/STAR/STAR_bp100'
-  # Other genome assemblies
-  # STAR_index: '/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/resources/genomes/hg_CHM13v2.0/STAR/STAR_bp100'
-  # STAR_index: '/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/resources/genomes/mm39/STAR/STAR_bp100'
+  # Path to STAR index folder. Default: empty string (automatic download based on specified genome version). See the README file for details
+  STAR_index: ''
 
   # Refers to the argument soloFeatures from STAR. Either Gene, SJ, or GeneFull. Default GeneFull.
   # In addition to the normal gene counts (gene), STARsolo can calculate counts for other transcriptomic features: (1) pre-mRNA counts, useful for single-nucleus RNA-seq. This counts all read that overlap gene loci, i.e. included both exonic and intronic reads (GeneFull) OR (2) counts for annotated and novel splice junctions (SJ)
@@ -71,7 +64,7 @@ RNA:
 
 ATAC:
   # Either "bcl" or "fastq"
-  inputType_ATAC: "fastq"
+  inputType_ATAC: "bcl"
 
   # Absolute path to the bcl dir. Only needed if inputType_ATAC: "bcl"
   bclDir: '/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/test_run/data/ATAC/bcl/230711_VH00558_371_AAAWKYHHV'
@@ -92,10 +85,5 @@ ATAC:
   # Path to the sample sheet. Relative to the directory from which you invoke snakemake
   barcodes: 'example/input/metadata/barcodes_ATAC.tsv'
 
-  # Chromap index.  See the README file for downloads for all supported genome versions.
-  # hg38
-  chromapIndex: '/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/resources/genomes/hg38/Chromap/index'
-
-  # Other genome assemblies
-  # chromapIndex: '/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/resources/genomes/hg_CHM13v2.0/Chromap/index'
-  # chromapIndex: '/g/scb/zaugg/zaugg_shared/data/SUM-seq_example_dir/resources/genomes/mm39/Chromap/index'
+  # Path to Chromap index file. Default: empty string (automatic download based on specified genome version). See the README file for details
+  chromapIndex: ""
