@@ -5,13 +5,13 @@
 general:
 
   # Root output dir. Make sure this directory is located somewhere on `/scratch` and NOT on `/g`. Specify the absolute path here.
-  outDir: "/scratch/carnold/output_cluster_new"
+  outDir: "/scratch/pefstath/sumseq_test"
 
   # Process RNA. True or False
   processRNA: True
 
   # Process ATAC. True or False
-  processATAC: True
+  processATAC: False
 
   # Genome abbreviation. Default hg38. Supported genomes are: mm9, mm10, mm39, hg19, hg38. Needed for all R-based scripts
   genome: "hg38"
@@ -51,7 +51,7 @@ RNA:
   spacer_length: 0
 
   # Either "defastq" or "je". The default is "defastq", which is much faster than "je". For AVITI data, use "je" if defastq throws errors.
-  demultiplexProgram: "defastq"
+  demultiplexProgram: "je"
 
 
   # Path to STAR index folder. Default: empty string (automatic download based on specified genome version). See the README file for details
@@ -73,7 +73,7 @@ ATAC:
   # Input folder for the fastq files. All fastq files must be in the same directory.
   # The naming must be {name}_{read}_{suffix}.fastq.gz.
   # {name} is the samepl name. {read} is either R1, R2, I1 or I2. {suffix} is any suffix, see the parameter fastq_fileSuffix below
-  fastq_inputFolder: '/g/zaugg/carnold/Projects/Pipelines/SUMseq/src/workflow/example/output/output/ATAC/2.Demux'
+  fastq_inputFolder: '/g/scb/zaugg/pefstath/SUMseq/src/workflow/example/output/output/ATAC/2.Demux'
 
   # Only relevant and needed if inputType_ATAC: "fastq", ignored otherwise
   # 1 column only, column names are checked and must be identical: sampleName
