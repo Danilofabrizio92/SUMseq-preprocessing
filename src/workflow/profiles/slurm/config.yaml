@@ -52,6 +52,7 @@ set-threads:
   STARsolo: 16
   kneeplot_cell_identification: 8
   heatmap_STARsolo_parce: 4
+  generate_seurat: 4
 
   # ATAC rules
   bcl_convert: 16

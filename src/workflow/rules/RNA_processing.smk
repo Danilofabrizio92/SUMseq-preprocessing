@@ -569,3 +569,29 @@ if config["general"]["processRNA"]:
              --quantType {params.quantType} \
              --cores {threads}
             """
+            
+    rule generate_seurat:
+    input:
+        features = expand('{dir}/{sample}/Solo.out/' + config["RNA"]["countQuantificationType"] + "/raw/features.tsv", dir = STARDir, sample = allSamplesUnique_RNA),
+        barcode  = expand('{dir}/{sample}/Solo.out/' + config["RNA"]["countQuantificationType"] + "/raw/barcodes.tsv",  dir = STARDir, sample = allSamplesUnique_RNA),
+        matrix   = expand('{dir}/{sample}/Solo.out/' + config["RNA"]["countQuantificationType"] + "/raw/matrix.mtx",   dir = STARDir, sample = allSamplesUnique_RNA)
+    output:
+        merged_seurat  = SeuratDir + "/seurat_obj_mrg.qs",
+    benchmark: benchmarkDir + "/generate_seurat.benchmark"
+    envmodules: "R-bundle-Bioconductor/3.16-foss-2022b-R-4.2.2"
+    singularity: singularity_R
+    threads: 4 # See also profile, can be overwritten there
+    params:
+        sampleNames = allSamplesUnique_RNA,
+        STARDir  = STARDir,
+    shell:
+        """
+        Rscript scripts/RNA/GenerateSeurat.R \
+        --features {input.features} \
+        --barcode {input.barcode} \
+        --matrix {input.matrix} \
+        --STARDir {params.STARDir} \
+        --sampleNames {params.sampleNames} \
+        --output {output.merged_seurat} \
+        --cores {threads}
+        """

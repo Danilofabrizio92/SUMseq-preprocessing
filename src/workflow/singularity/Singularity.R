@@ -24,7 +24,8 @@ FROM: bioconductor/bioconductor_docker
   R --slave -e "BiocManager::install(c('DropletUtils', 'BiocParallel', 'ComplexHeatmap'))"
   R --slave -e "install.packages(c('Matrix', 'pbmcapply', 'patchwork', 'RColorBrewer', 'draw' ))"  
 
-
+  # Create Seurat Object script
+  R --slave -e "install.packages(c('Seurat','scCustomize'))"
 
 
   # R --slave -e "BiocManager::install(c('DESeq2', 'GenomicRanges', 'DiffBind', 'ChIPseeker', 'org.Hs.eg.db', 'org.Mm.eg.db', 'TxDb.Hsapiens.UCSC.hg19.knownGene', 'TxDb.Hsapiens.UCSC.hg38.knownGene', 'BSgenome.Hsapiens.UCSC.hg19', 'BSgenome.Hsapiens.UCSC.hg38', 'TxDb.Mmusculus.UCSC.mm10.knownGene',

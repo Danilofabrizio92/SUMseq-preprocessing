@@ -42,6 +42,7 @@ bcl2fastqqcDir   = ROOT_dir + "/RNA/QC/bcl2fastq"
 STARDir          = ROOT_dir + "/RNA/3.STAR"
 kneeplotDir      = ROOT_dir + "/RNA/QC/kneeplot"
 heatmapDir       = ROOT_dir + "/RNA/QC/heatmap"
+SeuratDir        = ROOT_dir + "/RNA/4.SeuratObj"
 
 logDir_ATAC      = ROOT_dir + "/ATAC/LOGS"
 benchmarkDir_ATAC= ROOT_dir + "/ATAC/benchmarks"
@@ -149,6 +150,7 @@ def generateAllInputFiles(includeRNA, includeATAC):
                 dir3 = fastqcDir,
                 dir4 = kneeplotDir,
                 dir5 = heatmapDir,
+                dir6 = SeuratDir,
                 sample = allSamplesUnique_RNA,
                 file = ["features.tsv", "barcodes.tsv", "matrix.mtx"],
                 read = ["R1", "R2"]
