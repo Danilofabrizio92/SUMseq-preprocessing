@@ -577,7 +577,7 @@ if config["general"]["processRNA"]:
             matrix   = expand('{dir}/{sample}/Solo.out/' + config["RNA"]["countQuantificationType"] + "/raw/matrix.mtx",   dir = STARDir, sample = allSamplesUnique_RNA)
         output:
             merged_seurat  = SeuratDir + "/seurat_obj_mrg.qs",
-        benchmark: benchmarkDir + "/generate_seurat.benchmark"
+        benchmark: benchmarkDir + "/generate_seurat.benchm  ark"
         envmodules: "R-bundle-Bioconductor/3.16-foss-2022b-R-4.2.2"
         singularity: singularity_R
         threads: 4 # See also profile, can be overwritten there

@@ -25,7 +25,9 @@ FROM: bioconductor/bioconductor_docker
   R --slave -e "install.packages(c('Matrix', 'pbmcapply', 'patchwork', 'RColorBrewer', 'draw' ))"  
 
   # Create Seurat Object script
-  R --slave -e "install.packages(c('Seurat','scCustomize'))"
+  #R --slave -e "remotes::install_version("Seurat", "4.4.0", repos = c("https://satijalab.r-universe.dev", getOption("repos")))"
+  R --slave -e "install.packages('Seurat', version = '4.0.4')"
+  R --slave -e "install.packages('scCustomize')"
 
 
   # R --slave -e "BiocManager::install(c('DESeq2', 'GenomicRanges', 'DiffBind', 'ChIPseeker', 'org.Hs.eg.db', 'org.Mm.eg.db', 'TxDb.Hsapiens.UCSC.hg19.knownGene', 'TxDb.Hsapiens.UCSC.hg38.knownGene', 'BSgenome.Hsapiens.UCSC.hg19', 'BSgenome.Hsapiens.UCSC.hg38', 'TxDb.Mmusculus.UCSC.mm10.knownGene',

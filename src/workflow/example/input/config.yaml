@@ -11,7 +11,7 @@ general:
   processRNA: True
 
   # Process ATAC. True or False
-  processATAC: False
+  processATAC: True
 
   # Genome abbreviation. Default hg38. Supported genomes are: mm9, mm10, mm39, hg19, hg38. Needed for all R-based scripts
   genome: "hg38"
