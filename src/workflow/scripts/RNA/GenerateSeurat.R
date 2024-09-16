@@ -10,7 +10,7 @@ parser$add_argument('--sampleNames', '-s', help= 'Samples names', nargs = "+",  
 parser$add_argument('--features', '-f', help= 'STARsolo output features file', nargs = "+",  required= TRUE) 
 parser$add_argument('--barcode', '-b', help= 'STARsolo output barcodes file', nargs = "+",  required= TRUE) 
 parser$add_argument('--matrix', '-m', help= 'STARsolo output matrix file', nargs = "+",  required= TRUE)
-parser$add_argument('--STARDir', '-d', help= 'STARsolo directory', nargs= 1, required= TRUE) 
+parser$add_argument('--STARDir', '-d', help= 'STARsolo directory', nargs = "+", required= TRUE)
 parser$add_argument('--output', '-p', help= 'output', nargs= 1, required= TRUE) 
 parser$add_argument('--cores', '-c', help= 'Cores to use', nargs= 1, required= TRUE)
 
