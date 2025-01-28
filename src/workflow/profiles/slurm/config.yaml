@@ -89,6 +89,9 @@ set-resources:
   fastqc_RNA:
     mem_mb: 10000
     runtime: "2h"
+  downloadSTARIndex:
+    mem_mb: 20000
+    runtime: "5h"   
   STARsolo:
     mem_mb: 40000
     runtime: "5h"
@@ -98,6 +101,10 @@ set-resources:
   heatmap_STARsolo_parce:
     mem_mb: 20000
     runtime: "1h"
+  generate_seurat:
+    mem_mb: 30000
+    runtime: "10h"
+
   # ATAC rules
   bcl_convert:
     mem_mb: 80000
@@ -120,6 +127,7 @@ set-resources:
   create_ArchR_project:
     mem_mb: 30000
     runtime: "10h"
+
 
   # Combined rules
   multiqc_dir:

@@ -194,4 +194,7 @@ Alphabetical order to avoid any unwanted prioritization: - Christian: Technical 
 
 ## Citation
 
-If you use the SUMseq protocol and /or the processing pipeline from this repository, do not forget to cite the official SUMseq paper (in preparation, link will be updated here once available).
+If you use the SUMseq protocol and /or the processing pipeline from this repository, do not forget to cite the official SUMseq paper:
+<https://www.biorxiv.org/content/10.1101/2023.12.26.573253v4>
+
+The final publication and link will be updated here soon, we are currently finalizing the manuscript ("acceptance in principle").
