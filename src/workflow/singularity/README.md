@@ -16,8 +16,8 @@ However, in case you do not want to run with Singularity, you can easily adapt t
 
 Although the user normally never directly needs to access and download the Singularity images (as Snakemake takes care of that in the background), the imageas can nevertheless also be manually downloaded. For this, simply use the `push` command for apptainer / Singularity:
 
-- `apptainer pull oras://registry.git.embl.de/grp-zaugg/singularity-reg/sumseq_conda:stable`
-- `apptainer pull oras://registry.git.embl.de/grp-zaugg/singularity-reg/sumseq_r:stable`
+- `apptainer pull oras://registry.git.embl.org/grp-zaugg/singularity-reg/sumseq_conda:stable`
+- `apptainer pull oras://registry.git.embl.org/grp-zaugg/singularity-reg/sumseq_r:stable`
 
 The containers are stored as `sif` and can be used normally as any other Singularity container (e.g., via the `run` or `shell` subcommands).
 

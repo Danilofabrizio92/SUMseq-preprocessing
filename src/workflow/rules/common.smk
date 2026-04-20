@@ -22,8 +22,8 @@ onstart:
     if config["general"]["processATAC"]: print ("Running workflow for the following samples for ATAC:\n " + ' \n '.join(map(str, allSamplesUnique_ATAC_orig)))
 
 # Singularity images
-singularity_conda = "oras://registry.git.embl.de/grp-zaugg/singularity-reg/sumseq_conda:stable"
-singularity_R     = "oras://registry.git.embl.de/grp-zaugg/singularity-reg/sumseq_r:stable"
+singularity_conda = "oras://registry.git.embl.org/grp-zaugg/singularity-reg/sumseq_conda:stable"
+singularity_R     = "oras://registry.git.embl.org/grp-zaugg/singularity-reg/sumseq_r:stable"
 
 
 
