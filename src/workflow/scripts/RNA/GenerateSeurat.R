@@ -19,7 +19,7 @@ xargs <- list()
 xargs <- parser$parse_args()
 
 # Save xargs object to disk for easier debugging in R
-qs::qsave(xargs, paste0(dirname(xargs$output), "/xargs.qs"))
+saveRDS(xargs, paste0(dirname(xargs$output), "/xargs.rds")) # qs::qsave(xargs, paste0(dirname(xargs$output), "/xargs.qs"))
 
 
 results_list <- list()
@@ -53,7 +53,7 @@ seurat_obj_mrg <- scCustomize::Merge_Seurat_List(
   project = "MegredSeuratProject"
 )
 
-qs::qsave(seurat_obj_mrg, xargs$output)
+saveRDS(seurat_obj_mrg, xargs$output) # qs::qsave(seurat_obj_mrg, xargs$output)
 
 
 

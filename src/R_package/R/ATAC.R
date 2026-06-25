@@ -33,8 +33,8 @@ run_ArchR <- function() {
                                  outputDirectory = paste0(dir2),
                                  copyArrows = F)
     
-    qsave(ArchRProject, "ArchRProject.unfiltered.qs")
-    ArchRProject <- qread("ArchRProject.unfiltered.qs")
+    saveRDS(ArchRProject,"ArchRProject.unfiltered.rds") # qsave(ArchRProject, "ArchRProject.unfiltered.qs")
+    ArchRProject <- readRDS("ArchRProject.unfiltered.rds") # ArchRProject <- qread("ArchRProject.unfiltered.qs")
     
     df <- getCellColData(ArchRProject, select = c("nFrags", "TSSEnrichment", "PromoterRatio"))
     df$log10nFrags <- log10(df$nFrags)
@@ -66,7 +66,7 @@ run_ArchR <- function() {
                                     groupBy = "Sample",
                                     maxSize = 750,
                                     returnDF = TRUE)
-    qsave(fragPlotDf, "fragPlotDf.qs")
+    saveRDS(fragPlotDf, "fragPlotDf.rds") # qsave(fragPlotDf, "fragPlotDf.qs")
     
     pdf("fragmentPlot.pdf")
     ggplot(data.frame(fragPlotDf), aes(fragmentSize, fragmentPercent)) + geom_line() + theme_minimal() + ylab("")
@@ -76,7 +76,7 @@ run_ArchR <- function() {
     tssDf <- plotTSSEnrichment(ArchRProj = ArchRProject,
                                groupBy = "Sample",
                                returnDF = TRUE)
-    qsave(tssDf, "tssDf.qs")
+    saveRDS(tssDf, "tssDf.rds") # qsave(tssDf, "tssDf.qs")
     
     pdf("fragmentPlot.pdf")
     tssPlot <- ggplot(data.frame(tssDf), aes(x,smoothValue)) + geom_line() + theme_minimal() +
@@ -123,8 +123,8 @@ run_ArchR <- function() {
         metric = "cosine",
         force = T)
     
-    qsave(ArchRProject, "ArchRProject.qs")
-    ArchRProject <- qread("ArchRProject.qs")
+    saveRDS(ArchRProject, "ArchRProject.rds") # qsave(ArchRProject, "ArchRProject.qs")
+    ArchRProject <- readRDS("ArchRProject.rds") # ArchRProject <- qread("ArchRProject.qs")
     
     # add metadata
     ArchRProject$sampleID <- str_after_first(rownames(ArchRProject@cellColData), "_")
@@ -136,7 +136,7 @@ run_ArchR <- function() {
     
     ArchRProject$replicate <- str_after_last(ArchRProject$sampleID, "_")
     
-    qsave(ArchRProject, "ArchRProject.qs")
+    saveRDS(ArchRProject, "ArchRProject.rds") # qsave(ArchRProject, "ArchRProject.qs")
     
     
     p <- plotEmbedding(ArchRProj = ArchRProject,
@@ -188,7 +188,7 @@ run_ArchR <- function() {
                                       groupBy = "stateTime",
                                       force = F)
     
-    qsave(ArchRProject, "ArchRProject.peakCall.qs")
+    saveRDS(ArchRProject, "ArchRProject.peakCall.rds") # qsave(ArchRProject, "ArchRProject.peakCall.qs")
     
     pathToMacs2 <- findMacs2()
     
@@ -204,8 +204,8 @@ run_ArchR <- function() {
     
     ArchRProject <- addPeakMatrix(ArchRProject)
     
-    qsave(ArchRProject, "ArchRProject.peakCall.qs")
-    ArchRProject <- qread("ArchRProject.peakCall.qs")
+    saveRDS(ArchRProject, "ArchRProject.peakCall.rds") # qsave(ArchRProject, "ArchRProject.peakCall.qs")
+    ArchRProject <- readRDS("ArchRProject.peakCall.rds") # ArchRProject <- qread("ArchRProject.peakCall.qs")
     
     png("peakCallQC.png")
     ArchRProject$log10nFrags <- log10(ArchRProject$nFrags)
@@ -270,7 +270,7 @@ run_ArchR <- function() {
         peakAnnotation = "Motif",
         force = TRUE)
     
-    qsave(ArchRProject, "ArchRProject.peakCall.qs")
+    saveRDS(ArchRProject, "ArchRProject.peakCall.qs") # qsave(ArchRProject, "ArchRProject.peakCall.qs")
     
     
 }

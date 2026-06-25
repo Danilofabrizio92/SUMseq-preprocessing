@@ -20,7 +20,7 @@ parser$add_argument('--threads', help= 'Number of threads', nargs= 1, type = "in
 xargs <- list()
 xargs <- parser$parse_args()
 # Save xargs object to disk for easier debugging in R
-qs::qsave(xargs, paste0(xargs$outputDir, "/xargs.qs"))
+saveRDS(xargs, paste0(xargs$outputDir, "/xargs.rds") # qs::qsave(xargs, paste0(xargs$outputDir, "/xargs.qs"))
 
 
 outdir <- xargs$outputDir
@@ -104,4 +104,4 @@ ArchRProject <- ArchRProject(ArrowFiles = ArrowFiles,
                              threads = 1)
 
 
-qs::qsave(ArchRProject, paste0(outdir, "/ArchRProject.minFrags", xargs$minFrags, ".qs"), nthreads = xargs$threads)
+saveRDS(ArchRProject, paste0(outdir, "/ArchRProject.minFrags", xargs$minFrags, ".rds"))# qs::qsave(ArchRProject, paste0(outdir, "/ArchRProject.minFrags", xargs$minFrags, ".qs"), nthreads = xargs$threads)

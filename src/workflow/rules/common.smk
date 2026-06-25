@@ -144,7 +144,7 @@ def generateAllInputFiles(includeRNA, includeATAC):
                     "{dir3}/{sample}_{read}.html",
                     "{dir4}/kneeplot.pdf",
                     "{dir5}/heatmap.pdf",
-                    "{dir6}/seurat_obj_mrg.qs"
+                    "{dir6}/seurat_obj_mrg.rds"
                 ],
                 dir = STARDir,
                 dir2 = fastpDir,

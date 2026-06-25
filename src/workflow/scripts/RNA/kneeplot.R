@@ -27,7 +27,7 @@ xargs <- list()
 xargs <- parser$parse_args()
 
 # Save xargs object to disk for easier debugging in R
-qs::qsave(xargs, paste0(dirname(xargs$output), "/xargs.qs"))
+saveRDS(xargs, paste0(dirname(xargs$output), "/xargs.rds") # qs::qsave(xargs, paste0(dirname(xargs$output), "/xargs.qs"))
 
 # Function to read matrix and determine knee/inflection
 processSample = function(i, xargs) {
@@ -135,7 +135,7 @@ matrix_class = lapply(processed_matrix, function(x) {
 # Name the matrices
 names(matrix_class) = xargs$sampleNames
 
-qs::qsave(matrix_class, xargs$list)
+saveRDS(matrix_class, xargs$list) # qs::qsave(matrix_class, xargs$list)
 
 # Save the unsuccesfull sample names and Filter out NULL elements
 keep_names <- names(matrix_class[sapply(matrix_class, is.null)])
@@ -230,4 +230,4 @@ if (length(keep_names) > 0) {
   cat(combined_message)
 }
 
-qs::qsave(df, xargs$dataframe)
+saveRDS(df, xargs$dataframe) # qs::qsave(df, xargs$dataframe)

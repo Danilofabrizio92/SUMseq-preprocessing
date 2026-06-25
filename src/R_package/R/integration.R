@@ -15,7 +15,7 @@ createSeuratObject <- function() {
     if (redoPreprocessing) {
         
         outputDir = "/g/zaugg/carnold/Projects/misc/scifi_data_August23"
-        file_seurat = "/g/scb/zaugg/marttine/BM_atlas/combined/seuratObj.qs"
+        file_seurat = "/g/scb/zaugg/marttine/BM_atlas/combined/seuratObj.rds"
         
         assayName_RNA = "RNA"
         assayName_ATAC = "ATAC"
@@ -23,7 +23,7 @@ createSeuratObject <- function() {
         dimensionsToIgnore_LSI_ATAC = 1
         returnOnlyVarGenes = TRUE
         
-        seu.s = qs::qread(file_seurat)
+        seu.s <- readRDS(file_seurat) # seu.s = qs::qread(file_seurat)
         
         futile.logger::flog.info(paste0("Preparing RNA and ATAC data (RNA: SCTransform, PCA, UMAP; ATAC: TFID, FindTopFeatures, SVD, UMAP; combined: FindMultiModalNeighbors, UMAP). This may take a while."))
         
@@ -95,13 +95,13 @@ createSeuratObject <- function() {
         
         
         
-        file_seurat = paste0(outputDir, "/seuratObject.qs")
-        qs::qsave(seu.s,  file_seurat)
+        file_seurat = paste0(outputDir, "/seuratObject.rds")
+        saveRDS(seu.s,  file_seurat) # qs::qsave(seu.s,  file_seurat)
         
     } else {
         
-        file_seurat = paste0(outputDir, "/seuratObject.qs")
-        seu.s = qs::qread(file_seurat)
+        file_seurat = paste0(outputDir, "/seuratObject.rds")
+        seu.s <- readRDS(file_seurat) # seu.s = qs::qread(file_seurat)
         
     }
     
@@ -242,8 +242,8 @@ createSeuratObject <- function() {
     
     seu.RNA.s[["RNA.percent.mt"]] <- PercentageFeatureSet(seu.RNA.s, pattern = "^MT-", assay = "SCT")
     
-    file_seurat = paste0(outputDir, "/seuratObject_RNA.qs")
-    qs::qsave(seu.RNA.s,  file_seurat)
+    file_seurat = paste0(outputDir, "/seuratObject_RNA.rds")
+    saveRDS(seu.RNA.s,  file_seurat) # qs::qsave(seu.RNA.s,  file_seurat)
     
     
     pdfFile = paste0(outputDir, "/dimPlots_RNA.pdf")
@@ -343,8 +343,8 @@ createSeuratObject <- function() {
     
     
     
-    file_seurat = paste0(outputDir, "/seuratObject_ATAC.qs")
-    qs::qsave(seu.ATAC.s,  file_seurat)
+    file_seurat = paste0(outputDir, "/seuratObject_ATAC.rds")
+    saveRDS(seu.ATAC.s,  file_seurat) # qs::qsave(seu.ATAC.s,  file_seurat)
     
     
     pdfFile = paste0(outputDir, "/dimPlots_ATAC.pdf")

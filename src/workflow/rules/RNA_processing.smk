@@ -520,9 +520,9 @@ if config["general"]["processRNA"]:
             barcode  = expand('{dir}/{sample}/Solo.out/' + config["RNA"]["countQuantificationType"] + "/raw/barcodes.tsv",  dir = STARDir, sample = allSamplesUnique_RNA),
             matrix   = expand('{dir}/{sample}/Solo.out/' + config["RNA"]["countQuantificationType"] + "/raw/matrix.mtx",   dir = STARDir, sample = allSamplesUnique_RNA)
         output:
-            dataframe = kneeplotDir + "/merged_dataframe.qs",
+            dataframe = kneeplotDir + "/merged_dataframe.rds",
             kneeplot  = kneeplotDir + "/kneeplot.pdf",
-            matrix_list  = kneeplotDir + "/matrix_list.qs"
+            matrix_list  = kneeplotDir + "/matrix_list.rds"
         benchmark: benchmarkDir + "/kneeplot_cell_identification.benchmark"
         envmodules: "R-bundle-Bioconductor/3.16-foss-2022b-R-4.2.2"
         singularity: singularity_R
@@ -548,7 +548,7 @@ if config["general"]["processRNA"]:
             summary   = expand('{dir}/{sample}/Solo.out/' + config["RNA"]["countQuantificationType"] + "/Summary.csv", dir = STARDir, sample = allSamplesUnique_RNA)
         output:
             heatmap  = heatmapDir + "/heatmap.pdf",
-            dataframe = heatmapDir + "/dataframe.qs",
+            dataframe = heatmapDir + "/dataframe.rds",
         benchmark: benchmarkDir + "/heatmap_cell_identification.benchmark"
         envmodules: "R-bundle-Bioconductor/3.16-foss-2022b-R-4.2.2"
         singularity: singularity_R
@@ -576,7 +576,7 @@ if config["general"]["processRNA"]:
             barcode  = expand('{dir}/{sample}/Solo.out/' + config["RNA"]["countQuantificationType"] + "/raw/barcodes.tsv",  dir = STARDir, sample = allSamplesUnique_RNA),
             matrix   = expand('{dir}/{sample}/Solo.out/' + config["RNA"]["countQuantificationType"] + "/raw/matrix.mtx",   dir = STARDir, sample = allSamplesUnique_RNA)
         output:
-            merged_seurat  = SeuratDir + "/seurat_obj_mrg.qs",
+            merged_seurat  = SeuratDir + "/seurat_obj_mrg.rds",
         benchmark: benchmarkDir + "/generate_seurat.benchm  ark"
         envmodules: "R-bundle-Bioconductor/3.16-foss-2022b-R-4.2.2"
         singularity: singularity_R
