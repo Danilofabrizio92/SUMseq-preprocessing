@@ -270,7 +270,7 @@ run_ArchR <- function() {
         peakAnnotation = "Motif",
         force = TRUE)
     
-    saveRDS(ArchRProject, "ArchRProject.peakCall.qs") # qsave(ArchRProject, "ArchRProject.peakCall.qs")
+    saveRDS(ArchRProject, "ArchRProject.peakCall.rds") # qsave(ArchRProject, "ArchRProject.peakCall.qs")
     
     
 }
