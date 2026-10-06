@@ -22,7 +22,7 @@ xargs <- list()
 xargs <- parser$parse_args()
 
 # Save xargs object to disk for easier debugging in R
-saveRDS(xargs, paste0(dirname(xargs$output), "/xargs.rds") # qs::qsave(xargs, paste0(dirname(xargs$output), "/xargs.qs"))
+saveRDS(xargs, paste0(dirname(xargs$output), "/xargs.rds")) # qs::qsave(xargs, paste0(dirname(xargs$output), "/xargs.qs"))
 # xargs = qs:qread("path/to/xargs.qs")
 
 #This all produces a dir with mapping stats, per cell stats, and then needed file for reading into seurat. In case it help, here I parse the STAR output to pull key metrics:

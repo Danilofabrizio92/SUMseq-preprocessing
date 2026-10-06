@@ -27,7 +27,7 @@ xargs <- list()
 xargs <- parser$parse_args()
 
 # Save xargs object to disk for easier debugging in R
-saveRDS(xargs, paste0(dirname(xargs$output), "/xargs.rds") # qs::qsave(xargs, paste0(dirname(xargs$output), "/xargs.qs"))
+saveRDS(xargs, paste0(dirname(xargs$output), "/xargs.rds")) # qs::qsave(xargs, paste0(dirname(xargs$output), "/xargs.qs"))
 
 # Function to read matrix and determine knee/inflection
 processSample = function(i, xargs) {
